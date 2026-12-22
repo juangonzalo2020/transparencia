@@ -1,0 +1,69 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<div class="module"
+     style="max-width: 850px; padding: 25px;">
+
+    <h2>IMPORTACIÓN DE DENUNCIAS</h2>
+
+    <p>
+        Seleccione el archivo Excel que contiene
+        la información actualizada de denuncias.
+    </p>
+
+    <form method="post"
+          enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {{ formulario.as_p }}
+
+        <div style="
+            background: #F3EEDD;
+            border-left: 4px solid #BCA45E;
+            padding: 16px;
+            margin: 20px 0;
+            color: #303030;
+        ">
+
+            <strong>Información importante</strong>
+
+            <ul>
+
+                <li>Formato permitido: XLSX.</li>
+
+                <li>Tamaño máximo: 30 MB.</li>
+
+                <li>Se verificará la integridad del archivo.</li>
+
+                <li>Se realizará una simulación de importación.</li>
+
+                <li>No se eliminarán registros existentes.</li>
+
+                <li>La validación no modificará los datos del dashboard.</li>
+
+            </ul>
+
+        </div>
+
+        <div class="submit-row">
+
+            <input type="submit"
+                   value="Cargar y validar archivo"
+                   class="default">
+
+            <a class="button"
+               href="{% url 'admin:denuncias_bi_importaciondenuncia_changelist' %}">
+
+                Volver al historial
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

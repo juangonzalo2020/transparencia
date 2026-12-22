@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificación de seguridad</title>
+</head>
+
+<body style="margin:0; padding:0; background-color:#f2f4f7; font-family:Arial,Helvetica,sans-serif; color:#303030;">
+
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f2f4f7;">
+        <tr>
+            <td align="center" style="padding:25px 10px;">
+
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:640px; background-color:#ffffff; border:1px solid #dddddd;">
+
+                    <!-- ENCABEZADO INSTITUCIONAL -->
+
+                    <tr>
+                        <td align="center" style="background-color:#303030; padding:28px 20px;">
+
+                            <div style="color:#BCA45E; font-size:16px; font-weight:bold; line-height:24px;">
+                                PRESIDENCIA DEL ESTADO<br>
+                                PLURINACIONAL DE BOLIVIA
+                            </div>
+
+                            <div style="color:#ffffff; font-size:13px; line-height:20px; margin-top:12px;">
+                                Plataforma Institucional de<br>
+                                Inteligencia de Negocios
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="background-color:#BCA45E; height:5px; font-size:0; line-height:0;">
+                            &nbsp;
+                        </td>
+                    </tr>
+
+                    <!-- CONTENIDO PRINCIPAL -->
+
+                    <tr>
+                        <td style="padding:30px 25px;">
+
+                            <div style="font-size:11px; font-weight:bold; letter-spacing:1px; color:#777777;">
+                                NOTIFICACIÓN AUTOMÁTICA DE SEGURIDAD
+                            </div>
+
+                            <h1 style="font-size:25px; line-height:32px; color:#303030; margin:15px 0;">
+                                Alerta de seguridad detectada
+                            </h1>
+
+                            <!-- NIVEL DE CRITICIDAD -->
+
+                            {% if criticidad == "CRITICA" %}
+
+                                <span style="display:inline-block; background-color:#fce8e8; color:#991b1b; padding:10px 15px; font-size:13px; font-weight:bold;">
+                                    CRITICIDAD CRÍTICA
+                                </span>
+
+                            {% elif criticidad == "ALTA" %}
+
+                                <span style="display:inline-block; background-color:#fff0df; color:#9a3412; padding:10px 15px; font-size:13px; font-weight:bold;">
+                                    CRITICIDAD ALTA
+                                </span>
+
+                            {% elif criticidad == "MEDIA" %}
+
+                                <span style="display:inline-block; background-color:#fff6d9; color:#854d0e; padding:10px 15px; font-size:13px; font-weight:bold;">
+                                    CRITICIDAD MEDIA
+                                </span>
+
+                            {% elif criticidad == "BAJA" %}
+
+                                <span style="display:inline-block; background-color:#e8f5e9; color:#166534; padding:10px 15px; font-size:13px; font-weight:bold;">
+                                    CRITICIDAD BAJA
+                                </span>
+
+                            {% else %}
+
+                                <span style="display:inline-block; background-color:#eeeeee; color:#303030; padding:10px 15px; font-size:13px; font-weight:bold;">
+                                    CRITICIDAD NO CLASIFICADA
+                                </span>
+
+                            {% endif %}
+
+                            <p style="font-size:14px; line-height:23px; margin-top:25px;">
+                                Estimado/a destinatario/a:
+                            </p>
+
+                            <p style="font-size:14px; line-height:23px;">
+                                El módulo de monitoreo y seguridad de la Plataforma Institucional de Inteligencia de Negocios ha identificado un evento que requiere su revisión.
+                            </p>
+
+                            <!-- INFORMACIÓN GENERAL -->
+
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:25px 0; border:1px solid #dddddd;">
+
+                                <tr>
+                                    <td colspan="2" style="background-color:#f1f1f1; padding:13px; font-size:14px; font-weight:bold;">
+                                        Información general de la alerta
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width:35%; padding:12px; border-top:1px solid #dddddd; font-size:13px; color:#666666;">
+                                        Código de alerta
+                                    </td>
+
+                                    <td style="padding:12px; border-top:1px solid #dddddd; font-size:13px; font-weight:bold; word-break:break-all;">
+                                        {{ codigo_alerta }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="padding:12px; border-top:1px solid #dddddd; font-size:13px; color:#666666;">
+                                        Fecha de detección
+                                    </td>
+
+                                    <td style="padding:12px; border-top:1px solid #dddddd; font-size:13px;">
+                                        {{ fecha_deteccion|date:"d/m/Y H:i" }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="padding:12px; border-top:1px solid #dddddd; font-size:13px; color:#666666;">
+                                        Criticidad
+                                    </td>
+
+                                    <td style="padding:12px; border-top:1px solid #dddddd; font-size:13px;">
+                                        {{ criticidad_nombre }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="padding:12px; border-top:1px solid #dddddd; font-size:13px; color:#666666;">
+                                        Estado
+                                    </td>
+
+                                    <td style="padding:12px; border-top:1px solid #dddddd; font-size:13px;">
+                                        {{ estado_nombre }}
+                                    </td>
+                                </tr>
+
+                            </table>
+
+                            <p style="font-size:14px; line-height:23px;">
+                                Para consultar el detalle de la alerta y realizar las acciones correspondientes, ingrese a la plataforma utilizando sus credenciales institucionales.
+                            </p>
+
+                            <!-- BOTÓN DE ACCESO -->
+
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                <tr>
+                                    <td align="center" style="padding:20px 0;">
+
+                                        <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                                            <tr>
+                                                <td align="center" bgcolor="#303030" style="border-radius:5px;">
+
+                                                    <a href="{{ url_alerta }}"
+                                                       style="display:inline-block; padding:16px 24px; color:#ffffff; font-size:14px; font-weight:bold; text-decoration:none;">
+                                                        Consultar alerta de seguridad
+                                                    </a>
+
+                                                </td>
+                                            </tr>
+                                        </table>
+
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- ENLACE ALTERNATIVO -->
+
+                            <p style="font-size:12px; line-height:20px; color:#666666;">
+                                Si el botón no funciona, copie y pegue la siguiente dirección en su navegador:
+                            </p>
+
+                            <p style="font-size:12px; line-height:20px; word-break:break-all;">
+                                <a href="{{ url_alerta }}" style="color:#555555;">
+                                    {{ url_alerta }}
+                                </a>
+                            </p>
+
+                            <!-- AVISO DE SEGURIDAD -->
+
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:25px;">
+                                <tr>
+                                    <td style="background-color:#f8f5eb; border-left:4px solid #BCA45E; padding:15px;">
+
+                                        <div style="font-size:13px; font-weight:bold; color:#303030;">
+                                            Aviso de seguridad
+                                        </div>
+
+                                        <p style="font-size:12px; line-height:20px; color:#555555; margin-bottom:0;">
+                                            Por razones de seguridad, esta notificación no contiene información detallada del evento detectado. La información completa se encuentra disponible únicamente para usuarios autorizados dentro de la plataforma.
+                                        </p>
+
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <p style="font-size:12px; line-height:20px; color:#777777; margin-top:25px;">
+                                Este mensaje ha sido generado automáticamente. Por favor, no responda a este correo electrónico.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- PIE INSTITUCIONAL -->
+
+                    <tr>
+                        <td style="background-color:#BCA45E; height:4px; font-size:0; line-height:0;">
+                            &nbsp;
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td align="center" style="background-color:#303030; padding:25px 15px;">
+
+                            <div style="font-size:12px; font-weight:bold; color:#BCA45E;">
+                                MÓDULO DE MONITOREO Y SEGURIDAD
+                            </div>
+
+                            <div style="font-size:11px; line-height:19px; color:#ffffff; margin-top:10px;">
+                                Presidencia del Estado Plurinacional de Bolivia
+                            </div>
+
+                            <div style="font-size:11px; color:#cccccc; margin-top:8px;">
+                                Uso institucional restringido
+                            </div>
+
+                            <div style="font-size:11px; color:#cccccc; margin-top:8px;">
+                                &copy; {{ anio }}
+                            </div>
+
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>

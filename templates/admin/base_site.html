@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+{% load static i18n %}
+
+
+{% block title %}
+
+    {% if subtitle %}
+        {{ subtitle }} |
+    {% endif %}
+
+    {{ title }} | Plataforma BI Institucional
+
+{% endblock %}
+
+
+{% block extrastyle %}
+
+    {{ block.super }}
+
+    <link rel="stylesheet"
+          href="{% static 'css/admin_institucional.css' %}">
+
+{% endblock %}
+
+
+{% block branding %}
+
+    <div class="admin-marca-institucional">
+
+        <a href="{% url 'admin:index' %}"
+           class="admin-logo-enlace">
+
+            <img src="{% static 'img/logo.png' %}"
+                 class="admin-logo"
+                 alt="Logotipo institucional">
+
+        </a>
+
+        <div class="admin-marca-texto">
+
+            <div id="site-name">
+
+                <a href="{% url 'admin:index' %}">
+
+                    PLATAFORMA INSTITUCIONAL
+                    DE INTELIGENCIA DE NEGOCIOS
+
+                </a>
+
+            </div>
+
+            <div class="admin-subtitulo">
+
+                PRESIDENCIA DEL ESTADO
+                PLURINACIONAL DE BOLIVIA
+
+            </div>
+
+        </div>
+
+    </div>
+
+{% endblock %}
+
+
+{% block nav-global %}
+{% endblock %}

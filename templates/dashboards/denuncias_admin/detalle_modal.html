@@ -1,0 +1,741 @@
+<div class="da-ficha">
+
+    <!-- ENCABEZADO -->
+
+    <div class="da-ficha-encabezado">
+
+        <span>Código de denuncia</span>
+
+        <h3>
+
+            {{ ficha.general.codigo|default:"Sin código" }}
+
+        </h3>
+
+        <span class="da-estado">
+
+            {{ ficha.general.estado|default:"SIN INFORMACIÓN" }}
+
+        </span>
+
+    </div>
+
+
+    <!-- INFORMACION GENERAL -->
+
+    <details class="da-ficha-seccion" open>
+
+        <summary>
+
+            Información general
+
+        </summary>
+
+        <div class="da-ficha-grid">
+
+            <div>
+
+                <label>Gestión</label>
+
+                <strong>
+
+                    {{ ficha.general.gestion|default_if_none:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Fecha de registro</label>
+
+                <strong>
+
+                    {{ ficha.general.fecha_registro|date:"d/m/Y"|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Fecha de recepción</label>
+
+                <strong>
+
+                    {{ ficha.general.fecha_recepcion|date:"d/m/Y"|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Fecha del hecho</label>
+
+                <strong>
+
+                    {{ ficha.general.fecha_hecho_corrupcion|date:"d/m/Y"|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Estado de admisión</label>
+
+                <strong>
+
+                    {{ ficha.general.estado_admision|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Estado de investigación</label>
+
+                <strong>
+
+                    {{ ficha.general.estado_investigacion|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Denunciante anónimo</label>
+
+                <strong>
+
+                    {{ ficha.general.denunciante_anonimo|yesno:"Sí,No,Sin información" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Fecha de creación</label>
+
+                <strong>
+
+                    {{ ficha.general.created_at|date:"d/m/Y H:i:s"|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Última modificación</label>
+
+                <strong>
+
+                    {{ ficha.general.updated_at|date:"d/m/Y H:i:s"|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Fecha de eliminación</label>
+
+                <strong>
+
+                    {{ ficha.general.deleted_at|date:"d/m/Y H:i:s"|default:"—" }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </details>
+
+
+    <!-- DESCRIPCION -->
+
+    <details class="da-ficha-seccion" open>
+
+        <summary>
+
+            Denominación y hecho denunciado
+
+        </summary>
+
+        {% if ficha.detalle %}
+
+            <div class="da-ficha-texto">
+
+                <label>Denominación</label>
+
+                <p>
+
+                    {{ ficha.detalle.denominacion|default:"Sin información" }}
+
+                </p>
+
+            </div>
+
+
+            <div class="da-ficha-texto">
+
+                <label>Hecho denunciado</label>
+
+                <p>
+
+                    {{ ficha.detalle.hecho_denunciado|default:"Sin información" }}
+
+                </p>
+
+            </div>
+
+
+            {% if ficha.detalle.justificacion_siiarbe %}
+
+                <div class="da-ficha-texto">
+
+                    <label>Justificación SIIARBE</label>
+
+                    <p>{{ ficha.detalle.justificacion_siiarbe }}</p>
+
+                </div>
+
+            {% endif %}
+
+
+            {% if ficha.detalle.hecho_generador_siiarbe %}
+
+                <div class="da-ficha-texto">
+
+                    <label>Hecho generador SIIARBE</label>
+
+                    <p>{{ ficha.detalle.hecho_generador_siiarbe }}</p>
+
+                </div>
+
+            {% endif %}
+
+
+            {% if ficha.detalle.codigo_denuncia_linea %}
+
+                <div class="da-ficha-texto">
+
+                    <label>Código de denuncia en línea</label>
+
+                    <p>{{ ficha.detalle.codigo_denuncia_linea }}</p>
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="da-ficha-texto">
+
+                Información detallada no disponible
+                para esta consulta.
+
+            </div>
+
+        {% endif %}
+
+    </details>
+
+
+    <!-- INFORMACION INSTITUCIONAL -->
+
+    <details class="da-ficha-seccion">
+
+        <summary>
+
+            Información institucional y territorial
+
+        </summary>
+
+        <div class="da-ficha-grid">
+
+            <div>
+
+                <label>Entidad registradora</label>
+
+                <strong>
+
+                    {{ ficha.general.entidad_registradora|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Entidad involucrada</label>
+
+                <strong>
+
+                    {{ ficha.general.entidad_involucrada|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Entidad asignada</label>
+
+                <strong>
+
+                    {{ ficha.general.entidad_asignada|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Departamento de registro</label>
+
+                <strong>
+
+                    {{ ficha.general.departamento_registro|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Departamento del hecho</label>
+
+                <strong>
+
+                    {{ ficha.general.departamento_hecho|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Municipio</label>
+
+                <strong>
+
+                    {{ ficha.general.municipio_hecho|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Identificador de área registradora</label>
+
+                <strong>
+
+                    {{ ficha.general.id_area_registradora|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Identificador de área asignada</label>
+
+                <strong>
+
+                    {{ ficha.general.id_area_actual_asignada|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Identificador de forma de recepción</label>
+
+                <strong>
+
+                    {{ ficha.general.id_forma_recepcion|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <label>Identificador de forma de presentación</label>
+
+                <strong>
+
+                    {{ ficha.general.id_forma_presentacion|default:"—" }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </details>
+
+
+    <!-- PARTICIPANTES -->
+
+    {% if puede_ver_participantes %}
+
+        <details class="da-ficha-seccion">
+
+            <summary>
+
+                Participantes — {{ ficha.participantes|length }}
+
+            </summary>
+
+
+            {% for persona in ficha.participantes %}
+
+                <article class="da-persona">
+
+                    <h4>
+
+                        {{ persona.nombres|default:"" }}
+
+                        {{ persona.apellidos|default:"" }}
+
+                    </h4>
+
+
+                    <div class="da-ficha-grid">
+
+                        <div>
+
+                            <label>Calidad de persona</label>
+
+                            <strong>
+
+                                {{ persona.calidad_persona|default:"—" }}
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <label>Cargo</label>
+
+                            <strong>
+
+                                {{ persona.cargo|default:"—" }}
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <label>Entidad</label>
+
+                            <strong>
+
+                                {{ persona.entidad|default:"—" }}
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <label>Identificador del tipo de participante</label>
+
+                            <strong>
+
+                                {{ persona.id_tipo_participante|default:"—" }}
+
+                            </strong>
+
+                        </div>
+
+
+                        {% if puede_ver_documentos %}
+
+                            <div>
+
+                                <label>Documento de identidad</label>
+
+                                <strong>
+
+                                    {{ persona.numero_documento|default:"—" }}
+
+                                </strong>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        {% if puede_ver_contactos %}
+
+                            <div>
+
+                                <label>Teléfono</label>
+
+                                <strong>
+
+                                    {{ persona.telefono|default:"—" }}
+
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <label>Celular</label>
+
+                                <strong>
+
+                                    {{ persona.celular|default:"—" }}
+
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <label>Correo electrónico</label>
+
+                                <strong>
+
+                                    {{ persona.correo_electronico|default:"—" }}
+
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <label>Dirección</label>
+
+                                <strong>
+
+                                    {{ persona.direccion|default:"—" }}
+
+                                </strong>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="da-ficha-texto">
+
+                    No existen participantes disponibles
+                    para esta consulta.
+
+                </div>
+
+            {% endfor %}
+
+        </details>
+
+    {% endif %}
+
+
+    <!-- RESPONSABLES -->
+
+    {% if puede_ver_responsables %}
+
+        <details class="da-ficha-seccion">
+
+            <summary>
+
+                Funcionarios responsables
+
+            </summary>
+
+            <div class="da-ficha-grid">
+
+                <div>
+
+                    <label>Identificador de usuario asignado</label>
+
+                    <strong>
+
+                        {{ ficha.responsables.id_usuario_actual_asignado|default:"—" }}
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <label>Identificador de usuario creador</label>
+
+                    <strong>
+
+                        {{ ficha.responsables.user_created|default:"—" }}
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <label>Identificador de usuario que actualizó</label>
+
+                    <strong>
+
+                        {{ ficha.responsables.user_updated|default:"—" }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </details>
+
+    {% endif %}
+
+
+    <!-- PRESUNTOS HECHOS -->
+
+    <details class="da-ficha-seccion">
+
+        <summary>
+
+            Presuntos hechos
+
+        </summary>
+
+        {% for hecho in ficha.presuntos_hechos %}
+
+            <div class="da-ficha-texto">
+
+                <label>
+
+                    {{ hecho.codigo|default:"Presunto hecho" }}
+
+                </label>
+
+                <p>
+
+                    {{ hecho.descripcion|default:"Sin descripción" }}
+
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <div class="da-ficha-texto">
+
+                No existen presuntos hechos disponibles.
+
+            </div>
+
+        {% endfor %}
+
+    </details>
+
+
+    <!-- ACTOS -->
+
+    <details class="da-ficha-seccion">
+
+        <summary>
+
+            Actos registrados
+
+        </summary>
+
+        <div class="da-ficha-texto">
+
+            Total informado:
+
+            <strong>
+
+                {{ ficha.general.cantidad_actos }}
+
+            </strong>
+
+        </div>
+
+
+        {% for acto in ficha.actos %}
+
+            <article class="da-persona">
+
+                <div class="da-ficha-grid">
+
+                    <div>
+
+                        <label>Identificador del acto</label>
+
+                        <strong>{{ acto.id_acto|default:"—" }}</strong>
+
+                    </div>
+
+                    <div>
+
+                        <label>Fecha de creación</label>
+
+                        <strong>
+
+                            {{ acto.created_at|date:"d/m/Y H:i:s"|default:"—" }}
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <label>Fecha de actualización</label>
+
+                        <strong>
+
+                            {{ acto.updated_at|date:"d/m/Y H:i:s"|default:"—" }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="da-ficha-texto">
+
+                No existen actos disponibles
+                para esta consulta.
+
+            </div>
+
+        {% endfor %}
+
+    </details>
+
+
+    <!-- IDENTIFICADOR -->
+
+    <div class="da-ficha-nota">
+
+        Identificador SITPRECO:
+
+        {{ ficha.general.id }}
+
+    </div>
+
+</div>

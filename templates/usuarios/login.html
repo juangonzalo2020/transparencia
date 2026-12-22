@@ -1,0 +1,352 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+Inicio de sesión | Plataforma BI
+{% endblock %}
+
+{% block contenido %}
+
+<style>
+
+    .captcha-contenedor {
+        margin-top: 10px;
+        margin-bottom: 20px;
+    }
+
+    /* ======================================
+       DISTRIBUCION DEL CAPTCHA
+       ====================================== */
+
+    .captcha-fila {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 48px;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+    }
+
+    .captcha-fila img.captcha {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        display: block;
+        width: 220px;
+        max-width: 100%;
+        height: auto;
+        justify-self: center;
+        margin: 8px auto;
+        border: 1px solid #D8D2C2;
+        border-radius: 8px;
+        background: #F7F5EF;
+    }
+
+    /* ======================================
+       CAMPO DEL CODIGO
+       ====================================== */
+
+    .captcha-fila #id_captcha_1 {
+        grid-column: 1;
+        grid-row: 2;
+        width: 100%;
+        min-width: 0;
+        height: 48px;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 12px;
+        border: 1px solid #CCCCCC;
+        border-radius: 6px;
+        font-size: 16px;
+        text-align: center;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+    }
+
+    .captcha-fila #id_captcha_1:focus {
+        outline: none;
+        border-color: #BCA45E;
+        box-shadow: 0 0 0 3px rgba(188, 164, 94, 0.15);
+    }
+
+    /* ======================================
+       BOTON DE RENOVACION
+       ====================================== */
+
+    .captcha-renovar {
+        grid-column: 2;
+        grid-row: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        min-width: 48px;
+        height: 48px;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        background: #17365D;
+        border: 1px solid #17365D;
+        border-radius: 6px;
+        color: #FFFFFF;
+        font-size: 0;
+        cursor: pointer;
+        transition: background 0.2s ease,
+                    border-color 0.2s ease;
+    }
+
+    .captcha-renovar::before {
+        content: "\21BB";
+        display: block;
+        font-family: Arial, sans-serif;
+        font-size: 30px;
+        line-height: 1;
+        font-weight: bold;
+    }
+
+    .captcha-renovar:hover {
+        background: #102844;
+        border-color: #BCA45E;
+    }
+
+    .captcha-renovar:focus-visible {
+        outline: 3px solid #BCA45E;
+        outline-offset: 3px;
+    }
+
+    .captcha-renovar:disabled {
+        opacity: 0.65;
+        cursor: wait;
+    }
+
+    .captcha-renovar:disabled::before {
+        animation: girar-captcha 0.8s linear infinite;
+    }
+
+    @keyframes girar-captcha {
+
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .captcha-renovar:disabled::before {
+            animation: none;
+        }
+
+    }
+
+    /* ======================================
+       TEXTOS Y MENSAJES DEL CAPTCHA
+       ====================================== */
+
+    .captcha-ayuda {
+        font-size: 12px;
+        color: #666666;
+        text-align: center;
+        line-height: 1.5;
+        margin-top: 10px;
+    }
+
+    .captcha-titulo {
+        font-weight: 600;
+        color: #303030;
+        margin-bottom: 8px;
+    }
+
+    .captcha-mensaje {
+        font-size: 12px;
+        color: #16836B;
+        text-align: center;
+        line-height: 1.5;
+        margin-top: 8px;
+    }
+
+    .captcha-mensaje-error {
+        color: #B91C1C;
+    }
+
+    .login-card .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0;
+        color: #B91C1C;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+</style>
+
+<main class="login-contenedor">
+
+    <div class="login-card">
+
+        <img class="login-logo"
+             src="{% static 'img/logo.png' %}"
+             alt="Logotipo institucional">
+
+        <h2>Plataforma BI</h2>
+
+        <p class="subtitulo">
+            Sistema Institucional de Inteligencia de Negocios
+        </p>
+
+        {% if form.non_field_errors %}
+
+            {% if acceso_bloqueado %}
+
+                <div class="alerta-error"
+                     role="alert"
+                     style="
+                        border-left: 4px solid #B91C1C;
+                        padding: 15px;
+                        margin-bottom: 20px;
+                        line-height: 1.6;
+                     ">
+
+                    <strong>
+                        Acceso temporalmente bloqueado
+                    </strong>
+
+                    <p style="margin-bottom: 0;">
+
+                        {{ mensaje_bloqueo }}
+
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+            <div class="alerta-error">
+
+                {% for error in form.non_field_errors %}
+
+                    <div>{{ error }}</div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+        <form method="post"
+              id="formulario-login">
+
+            {% csrf_token %}
+
+            <!-- USUARIO -->
+
+            <div class="campo">
+
+                <label for="id_username">
+                    Usuario
+                </label>
+
+                {{ form.username }}
+                {{ form.username.errors }}
+
+            </div>
+
+            <!-- CONTRASENA -->
+
+            <div class="campo">
+
+                <label for="id_password">
+                    Contraseña
+                </label>
+
+                {{ form.password }}
+                {{ form.password.errors }}
+
+            </div>
+
+            <!-- CAPTCHA DE SEGURIDAD -->
+
+            <div class="campo captcha-contenedor">
+
+                <label class="captcha-titulo"
+                       for="id_captcha_1">
+
+                    Código de seguridad
+
+                </label>
+
+                <div class="captcha-fila">
+
+                    {{ form.captcha }}
+
+                    <button type="button"
+                            id="renovar-captcha"
+                            class="captcha-renovar"
+                            data-url="{% url 'captcha-refresh' %}"
+                            title="Generar nuevo código"
+                            aria-label="Generar nuevo código de seguridad">
+
+                        Generar nuevo código
+
+                    </button>
+
+                </div>
+
+                {{ form.captcha.errors }}
+
+                <div id="captcha-mensaje"
+                     class="captcha-mensaje"
+                     role="status"
+                     aria-live="polite">
+
+                </div>
+
+                <noscript>
+
+                    <a href="{% url 'usuarios:login' %}">
+                        Generar nuevo código
+                    </a>
+
+                </noscript>
+
+                <p class="captcha-ayuda">
+
+                    Ingrese los caracteres que aparecen
+                    en la imagen de seguridad.
+
+                    <br>
+
+                    El código tiene una vigencia
+                    de 5 minutos.
+
+                </p>
+
+            </div>
+
+            <!-- BOTON DE INGRESO -->
+
+            <button type="submit"
+                    class="boton boton-completo">
+
+                Iniciar sesión
+
+            </button>
+
+        </form>
+
+        <p class="subtitulo"
+           style="margin-top:25px; margin-bottom:0;">
+
+            Acceso exclusivo para personal autorizado.
+
+        </p>
+
+    </div>
+
+</main>
+
+<script src="{% static 'js/usuarios/login.js' %}?v=91" defer></script>
+
+{% endblock %}

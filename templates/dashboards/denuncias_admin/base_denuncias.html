@@ -1,0 +1,856 @@
+{% extends 'base_sistema.html' %}
+{% load static %}
+
+{% block titulo %}
+Gestión Administrativa de Denuncias | Plataforma BI
+{% endblock %}
+
+{% block contenido_sistema %}
+
+<link rel="stylesheet"
+      href="{% static 'css/denuncias_admin.css' %}">
+
+<div class="da-dashboard">
+
+    <!-- ======================================
+         ENCABEZADO
+    ======================================= -->
+
+    <div class="da-encabezado">
+
+        <div>
+
+            <h2>
+
+                Gestión Administrativa de Denuncias
+
+            </h2>
+
+            <p>
+
+                Sistema de Transparencia, Prevención
+                y Lucha contra la Corrupción — SITPRECO
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         PESTAÑAS DE NAVEGACION
+    ======================================= -->
+
+    <nav class="da-pestanas">
+
+        <a href="{% url 'dashboards:denuncias_admin:inicio' %}?{{ querystring }}"
+
+           class="da-pestana {% if pestana_activa == 'inicio' %}activa{% endif %}">
+
+            Resumen estadístico
+
+        </a>
+
+        <a href="{% url 'dashboards:denuncias_admin:consulta' %}?{{ querystring }}"
+
+           class="da-pestana {% if pestana_activa == 'consulta' %}activa{% endif %}">
+
+            Consulta de denuncias
+
+        </a>
+
+    </nav>
+
+
+    <!-- ======================================
+         MENSAJES DE VALIDACION
+    ======================================= -->
+
+    {% if errores %}
+
+        <div class="da-alerta da-alerta-error">
+
+            {% for error in errores %}
+
+                <p>{{ error }}</p>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ======================================
+         PANEL DE FILTROS
+    ======================================= -->
+
+    <section class="da-panel">
+
+        <h3>Filtros de consulta</h3>
+
+        <form method="{% if pestana_activa == 'consulta' %}post{% else %}get{% endif %}"
+              action="{{ request.path }}"
+              id="form-filtros-denuncias">
+
+            {% if pestana_activa == 'consulta' %}
+
+                {% csrf_token %}
+
+            {% endif %}
+
+            <div class="da-filtros">
+
+
+                <!-- BUSQUEDA RESTRINGIDA -->
+
+                {% if pestana_activa == 'consulta' %}
+
+                    
+{% if puede_ver_participantes %}
+
+    <div class="da-campo da-campo-amplio">
+
+        <label for="participante">
+
+            Buscar participante
+
+        </label>
+
+        <div class="da-autocompletar">
+
+            <input type="search"
+
+                   name="participante"
+
+                   id="participante"
+
+                   maxlength="200"
+
+                   autocomplete="off"
+
+                   role="combobox"
+
+                   aria-autocomplete="list"
+
+                   aria-expanded="false"
+
+                   aria-controls="sugerencias-participantes"
+
+                   data-url="{% url 'dashboards:denuncias_admin:autocompletar_participantes' %}"
+
+                   value="{{ busqueda_privada.participante|default:'' }}"
+
+                   placeholder="Escriba nombres o apellidos">
+
+            <div id="sugerencias-participantes"
+
+                 class="da-sugerencias"
+
+                 role="listbox"
+
+                 hidden>
+
+            </div>
+
+        </div>
+
+    </div>
+
+{% endif %}
+
+                    {% if puede_ver_detalle %}
+
+                        <div class="da-campo da-campo-amplio">
+
+                            <label for="denominacion">
+
+                                Denominación de la denuncia
+
+                            </label>
+
+                            <input type="search"
+
+                                   name="denominacion"
+
+                                   id="denominacion"
+
+                                   maxlength="200"
+
+                                   autocomplete="off"
+
+                                   value="{{ busqueda_privada.denominacion|default:'' }}"
+
+                                   placeholder="Buscar denominación">
+
+                        </div>
+
+                    {% endif %}
+
+                {% endif %}
+
+
+
+
+                <!-- ==================================
+                     GESTION
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="gestion">
+
+                        Gestión
+
+                    </label>
+
+                    <select name="gestion"
+                            id="gestion">
+
+                        <option value="">
+
+                            Todas las gestiones
+
+                        </option>
+
+                        {% for item in catalogos.gestiones %}
+
+                            <option value="{{ item.gestion }}"
+
+                                {% if filtros.gestion == item.gestion %}
+                                    selected
+                                {% endif %}>
+
+                                {{ item.gestion }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     CODIGO DE DENUNCIA
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="codigo">
+
+                        Código de denuncia
+
+                    </label>
+
+                    <input type="search"
+
+                           name="codigo"
+
+                           id="codigo"
+
+                           maxlength="200"
+
+                           value="{{ filtros.codigo }}"
+
+                           placeholder="Buscar código"
+
+                           autocomplete="off">
+
+                </div>
+
+
+                <!-- ==================================
+                     FECHA DESDE
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="fecha_desde">
+
+                        Fecha de registro desde
+
+                    </label>
+
+                    <input type="date"
+
+                           name="fecha_desde"
+
+                           id="fecha_desde"
+
+                           value="{{ filtros.fecha_desde|date:'Y-m-d' }}">
+
+                </div>
+
+
+                <!-- ==================================
+                     FECHA HASTA
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="fecha_hasta">
+
+                        Fecha de registro hasta
+
+                    </label>
+
+                    <input type="date"
+
+                           name="fecha_hasta"
+
+                           id="fecha_hasta"
+
+                           value="{{ filtros.fecha_hasta|date:'Y-m-d' }}">
+
+                </div>
+
+
+                <!-- ==================================
+                     ENTIDAD REGISTRADORA
+                =================================== -->
+
+                <div class="da-campo da-campo-amplio">
+
+                    <label for="entidad_registradora">
+
+                        Entidad registradora
+
+                    </label>
+
+                    <select name="entidad_registradora"
+
+                            id="entidad_registradora"
+
+                            data-entidad="true">
+
+                        <option value="">
+
+                            Todas las entidades
+
+                        </option>
+
+                        {% for entidad in catalogos.entidades %}
+
+                            <option value="{{ entidad.id }}"
+
+                                    data-codigo="{{ entidad.codigo|default_if_none:'' }}"
+
+                                {% if entidad.id|stringformat:"s" == filtros.entidad_registradora %}
+                                    selected
+                                {% endif %}>
+
+                                {{ entidad.nombre }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     ENTIDAD INVOLUCRADA
+                =================================== -->
+
+                <div class="da-campo da-campo-amplio">
+
+                    <label for="entidad_involucrada">
+
+                        Entidad involucrada
+
+                    </label>
+
+                    <select name="entidad_involucrada"
+
+                            id="entidad_involucrada"
+
+                            data-entidad="true">
+
+                        <option value="">
+
+                            Todas las entidades
+
+                        </option>
+
+                        {% for entidad in catalogos.entidades %}
+
+                            <option value="{{ entidad.id }}"
+
+                                    data-codigo="{{ entidad.codigo|default_if_none:'' }}"
+
+                                {% if entidad.id|stringformat:"s" == filtros.entidad_involucrada %}
+                                    selected
+                                {% endif %}>
+
+                                {{ entidad.nombre }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     ENTIDAD ASIGNADA
+                =================================== -->
+
+                <div class="da-campo da-campo-amplio">
+
+                    <label for="entidad_asignada">
+
+                        Entidad asignada
+
+                    </label>
+
+                    <select name="entidad_asignada"
+
+                            id="entidad_asignada"
+
+                            data-entidad="true">
+
+                        <option value="">
+
+                            Todas las entidades
+
+                        </option>
+
+                        {% for entidad in catalogos.entidades %}
+
+                            <option value="{{ entidad.id }}"
+
+                                    data-codigo="{{ entidad.codigo|default_if_none:'' }}"
+
+                                {% if entidad.id|stringformat:"s" == filtros.entidad_asignada %}
+                                    selected
+                                {% endif %}>
+
+                                {{ entidad.nombre }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     DEPARTAMENTO DE REGISTRO
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="departamento_registro">
+
+                        Departamento de registro
+
+                    </label>
+
+                    <select name="departamento_registro"
+
+                            id="departamento_registro">
+
+                        <option value="">
+
+                            Todos los departamentos
+
+                        </option>
+
+                        {% for item in catalogos.departamentos %}
+
+                            <option value="{{ item.id }}"
+
+                                {% if item.id|stringformat:"s" == filtros.departamento_registro %}
+                                    selected
+                                {% endif %}>
+
+                                {{ item.nombre }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     DEPARTAMENTO DEL HECHO
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="departamento_hecho">
+
+                        Departamento del hecho
+
+                    </label>
+
+                    <select name="departamento_hecho"
+
+                            id="departamento_hecho">
+
+                        <option value="">
+
+                            Todos los departamentos
+
+                        </option>
+
+                        {% for item in catalogos.departamentos %}
+
+                            <option value="{{ item.id }}"
+
+                                {% if item.id|stringformat:"s" == filtros.departamento_hecho %}
+                                    selected
+                                {% endif %}>
+
+                                {{ item.nombre }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     MUNICIPIO DEL HECHO
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="municipio">
+
+                        Municipio del hecho
+
+                    </label>
+
+                    <select name="municipio"
+
+                            id="municipio">
+
+                        <option value="">
+
+                            Todos los municipios
+
+                        </option>
+
+                        {% for item in catalogos.municipios %}
+
+                            <option value="{{ item.id }}"
+
+                                    data-departamento="{{ item.id_departamento }}"
+
+                                {% if item.id|stringformat:"s" == filtros.municipio %}
+                                    selected
+                                {% endif %}>
+
+                                {{ item.nombre }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     ESTADO DE DENUNCIA
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="estado">
+
+                        Estado de denuncia
+
+                    </label>
+
+                    <select name="estado"
+
+                            id="estado">
+
+                        <option value="">
+
+                            Todos los estados
+
+                        </option>
+
+                        {% for item in catalogos.estado %}
+
+                            <option value="{{ item.valor }}"
+
+                                {% if filtros.estado == item.valor %}
+                                    selected
+                                {% endif %}>
+
+                                {{ item.valor }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     ESTADO DE ADMISION
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="estado_admision">
+
+                        Estado de admisión
+
+                    </label>
+
+                    <select name="estado_admision"
+
+                            id="estado_admision">
+
+                        <option value="">
+
+                            Todos los estados
+
+                        </option>
+
+                        {% for item in catalogos.estado_admision %}
+
+                            <option value="{{ item.valor }}"
+
+                                {% if filtros.estado_admision == item.valor %}
+                                    selected
+                                {% endif %}>
+
+                                {{ item.valor }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     ESTADO DE INVESTIGACION
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="estado_investigacion">
+
+                        Estado de investigación
+
+                    </label>
+
+                    <select name="estado_investigacion"
+
+                            id="estado_investigacion">
+
+                        <option value="">
+
+                            Todos los estados
+
+                        </option>
+
+                        {% for item in catalogos.estado_investigacion %}
+
+                            <option value="{{ item.valor }}"
+
+                                {% if filtros.estado_investigacion == item.valor %}
+                                    selected
+                                {% endif %}>
+
+                                {{ item.valor }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ==================================
+                     DENUNCIANTE ANONIMO
+                =================================== -->
+
+                
+
+
+                <!-- ==================================
+                     CANCELACION
+                =================================== -->
+
+                
+
+
+                <!-- ==================================
+                     REGISTROS ELIMINADOS
+                =================================== -->
+
+                <div class="da-campo">
+
+                    <label for="eliminado">
+
+                        Registros eliminados
+
+                    </label>
+
+                    <select name="eliminado"
+
+                            id="eliminado">
+
+                        <option value="">
+
+                            Todos
+
+                        </option>
+
+                        <option value="SI"
+
+                            {% if filtros.eliminado == 'SI' %}
+                                selected
+                            {% endif %}>
+
+                            Sí
+
+                        </option>
+
+                        <option value="NO"
+
+                            {% if filtros.eliminado == 'NO' %}
+                                selected
+                            {% endif %}>
+
+                            No
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================
+                 ACCIONES DE FILTROS
+            =================================== -->
+
+            <div class="da-acciones">
+
+                <button type="submit"
+
+                        class="da-boton">
+
+                    Aplicar filtros
+
+                </button>
+
+                <a href="{{ request.path }}"
+
+                   class="da-boton-secundario">
+
+                    Limpiar filtros
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- ======================================
+         CONTENIDO DE LAS PESTAÑAS
+    ======================================= -->
+
+    {% block contenido_denuncias %}
+
+<script src="{% static 'js/dashboards/participantes_admin.js' %}"
+        defer>
+</script>
+
+    {% endblock %}
+
+</div>
+
+
+<!-- ==========================================
+     VENTANA DE ESPERA
+=========================================== -->
+
+<div id="da-cargando"
+
+     class="da-cargando"
+
+     role="status"
+
+     aria-live="polite"
+
+     hidden>
+
+    <div class="da-cargando-contenido">
+
+        <div class="da-spinner"
+
+             aria-hidden="true">
+
+        </div>
+
+        <strong>
+
+            Procesando consulta...
+
+        </strong>
+
+        <p>
+
+            Por favor, espere.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     ARCHIVOS JAVASCRIPT
+=========================================== -->
+
+<script src="{% static 'js/plotly.min.js' %}"
+
+        defer>
+
+</script>
+
+<script src="{% static 'js/dashboards/denuncias_admin.js' %}"
+
+        defer>
+
+</script>
+
+{% endblock %}

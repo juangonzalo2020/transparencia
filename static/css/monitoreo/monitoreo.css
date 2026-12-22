@@ -1,0 +1,929 @@
+/* ==========================================
+   PANEL CENTRALIZADO DE MONITOREO
+   PRESIDENCIA DEL ESTADO PLURINACIONAL
+   DE BOLIVIA
+   ========================================== */
+
+.monitoreo-panel {
+
+    --mon-dorado: #BCA45E;
+    --mon-dorado-oscuro: #80692F;
+    --mon-dorado-claro: #E5D8B0;
+
+    --mon-gris: #303030;
+    --mon-gris-medio: #666666;
+    --mon-gris-claro: #E5E5E5;
+
+    --mon-blanco: #FFFFFF;
+    --mon-marfil: #F7F5EF;
+
+    --mon-verde: #16836B;
+    --mon-rojo: #B91C1C;
+    --mon-naranja: #D97706;
+
+    min-width: 0;
+    max-width: 100%;
+
+    font-family: Montserrat, Arial, sans-serif;
+
+}
+
+
+/* ==========================================
+   CABECERA INSTITUCIONAL
+   ========================================== */
+
+.monitoreo-panel .auditoria-cabecera {
+
+    border-bottom: 3px solid var(--mon-dorado);
+
+    padding-bottom: 18px;
+
+    margin-bottom: 22px;
+
+}
+
+
+.mon-etiqueta-institucional {
+
+    display: inline-block;
+
+    margin-top: 12px;
+
+    padding: 7px 12px;
+
+    background: var(--mon-marfil);
+
+    border: 1px solid var(--mon-dorado-claro);
+
+    border-radius: 5px;
+
+    color: var(--mon-dorado-oscuro);
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.4px;
+
+}
+
+
+/* ==========================================
+   INDICADORES PRINCIPALES
+   ========================================== */
+
+.monitoreo-panel .mon-kpi-naranja {
+
+    border-top: 4px solid var(--mon-naranja);
+
+}
+
+
+.monitoreo-panel .mon-kpi-naranja strong {
+
+    color: #92400E;
+
+}
+
+
+.mon-texto-verde {
+
+    color: var(--mon-verde) !important;
+
+}
+
+
+/* ==========================================
+   INDICADORES DE GESTION
+   ========================================== */
+
+.mon-resumen-gestion {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+
+    gap: 15px;
+
+    margin: 18px 0;
+
+}
+
+
+.mon-gestion-item {
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    gap: 9px;
+
+    padding: 18px;
+
+    min-width: 0;
+
+    background: var(--mon-marfil);
+
+    border: 1px solid #E7E1D2;
+
+    border-left: 4px solid var(--mon-dorado);
+
+    border-radius: 8px;
+
+}
+
+
+.mon-gestion-item span {
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    color: var(--mon-gris-medio);
+
+}
+
+
+.mon-gestion-item strong {
+
+    font-size: 26px;
+
+    font-weight: 700;
+
+    color: var(--mon-gris);
+
+    overflow-wrap: anywhere;
+
+}
+
+
+.mon-gestion-item small {
+
+    font-size: 11px;
+
+    line-height: 1.5;
+
+    color: var(--mon-gris-medio);
+
+}
+
+
+/* ==========================================
+   ALERTAS PRIORITARIAS
+   ========================================== */
+
+.mon-aviso-prioritario {
+
+    margin: 20px 0;
+
+    padding: 18px;
+
+    background: #FEF2F2;
+
+    border: 1px solid #FECACA;
+
+    border-left: 5px solid var(--mon-rojo);
+
+    border-radius: 8px;
+
+    color: #991B1B;
+
+}
+
+
+.mon-aviso-prioritario strong {
+
+    display: block;
+
+    margin-bottom: 6px;
+
+    font-size: 15px;
+
+}
+
+
+.mon-aviso-prioritario p {
+
+    margin: 0;
+
+    font-size: 13px;
+
+    line-height: 1.6;
+
+}
+
+
+/* ==========================================
+   INSIGNIAS DE CRITICIDAD Y ESTADO
+   ========================================== */
+
+.mon-insignia {
+
+    display: inline-block;
+
+    padding: 6px 10px;
+
+    border-radius: 5px;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+
+}
+
+
+.criticidad-critica {
+
+    background: #FEE2E2;
+
+    color: #991B1B;
+
+}
+
+
+.criticidad-alta {
+
+    background: #FFEDD5;
+
+    color: #9A3412;
+
+}
+
+
+.criticidad-media {
+
+    background: #F4ECD6;
+
+    color: #705820;
+
+}
+
+
+.criticidad-baja {
+
+    background: #DCFCE7;
+
+    color: #166534;
+
+}
+
+
+.mon-estado-nueva {
+
+    background: #F4ECD6;
+
+    color: #705820;
+
+}
+
+
+.mon-estado-en_revision {
+
+    background: #EDE9FE;
+
+    color: #5B21B6;
+
+}
+
+
+.mon-estado-en_atencion {
+
+    background: #FFEDD5;
+
+    color: #9A3412;
+
+}
+
+
+.mon-estado-resuelta,
+.mon-estado-activo {
+
+    background: #DCFCE7;
+
+    color: #166534;
+
+}
+
+
+.mon-estado-descartada,
+.mon-estado-inactivo {
+
+    background: #E5E7EB;
+
+    color: #4B5563;
+
+}
+
+
+/* ==========================================
+   TABLAS
+   ========================================== */
+
+.monitoreo-panel .auditoria-tabla-scroll {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+}
+
+
+.monitoreo-panel .mon-tabla-alertas {
+
+    min-width: 1100px;
+
+}
+
+
+.monitoreo-panel .auditoria-tabla td {
+
+    vertical-align: middle;
+
+}
+
+
+.mon-texto-secundario {
+
+    display: block;
+
+    margin-top: 5px;
+
+    font-size: 11px;
+
+    color: var(--mon-gris-medio);
+
+    line-height: 1.5;
+
+}
+
+
+.monitoreo-panel .auditoria-enlace {
+
+    white-space: nowrap;
+
+}
+
+
+/* ==========================================
+   ESTADO DEL MOTOR
+   ========================================== */
+
+.mon-estado-motor {
+
+    margin: 18px 0;
+
+}
+
+
+.mon-etiqueta-global {
+
+    display: inline-block;
+
+    padding: 5px 9px;
+
+    background: var(--mon-marfil);
+
+    border: 1px solid var(--mon-dorado-claro);
+
+    border-radius: 4px;
+
+    color: var(--mon-dorado-oscuro);
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+}
+
+
+.mon-datos-motor {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(230px, 1fr));
+
+    gap: 15px;
+
+    margin: 20px 0;
+
+}
+
+
+.mon-datos-motor > div {
+
+    padding: 15px;
+
+    background: #FAFAFA;
+
+    border: 1px solid var(--mon-gris-claro);
+
+    border-radius: 6px;
+
+}
+
+
+.mon-datos-motor dt {
+
+    margin-bottom: 8px;
+
+    font-size: 12px;
+
+    color: var(--mon-gris-medio);
+
+}
+
+
+.mon-datos-motor dd {
+
+    margin: 0;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: var(--mon-gris);
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   GRAFICOS ESTADISTICOS
+   ========================================== */
+
+.monitoreo-panel .auditoria-graficos {
+
+    min-width: 0;
+
+}
+
+
+.monitoreo-panel .auditoria-grafico {
+
+    min-width: 0;
+
+    overflow: hidden;
+
+}
+
+
+.monitoreo-panel .auditoria-grafico > div {
+
+    width: 100%;
+
+    min-width: 0;
+
+}
+
+
+.monitoreo-panel [hidden] {
+
+    display: none !important;
+
+}
+
+
+/* ==========================================
+   NOTAS INFORMATIVAS
+   ========================================== */
+
+.mon-nota {
+
+    margin: 15px 0 5px;
+
+    padding: 12px 15px;
+
+    background: var(--mon-marfil);
+
+    border-left: 3px solid var(--mon-dorado);
+
+    color: var(--mon-gris-medio);
+
+    font-size: 12px;
+
+    line-height: 1.7;
+
+    border-radius: 4px;
+
+}
+
+
+/* ==========================================
+   DISENO ADAPTABLE
+   ========================================== */
+
+@media (max-width: 900px) {
+
+    .mon-resumen-gestion {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+    }
+
+    .monitoreo-panel .auditoria-graficos {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+}
+
+
+@media (max-width: 560px) {
+
+    .mon-resumen-gestion,
+    .mon-datos-motor {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+    .mon-gestion-item strong {
+
+        font-size: 23px;
+
+    }
+
+    .monitoreo-panel .auditoria-tabla-cabecera {
+
+        flex-wrap: wrap;
+
+        gap: 10px;
+
+    }
+
+}
+/* ==========================================
+   DETALLE INDIVIDUAL DE ALERTAS
+   ========================================== */
+
+.mon-detalle-cabecera {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 15px;
+
+    padding-bottom: 15px;
+
+    border-bottom: 1px solid var(--mon-gris-claro);
+
+}
+
+
+.mon-detalle-cabecera h3 {
+
+    margin: 0 0 8px;
+
+    font-size: 19px;
+
+    color: var(--mon-gris);
+
+}
+
+
+.mon-detalle-insignias {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+}
+
+
+.mon-codigo-alerta {
+
+    font-family: Consolas, monospace;
+
+    font-size: 12px;
+
+    color: var(--mon-gris-medio);
+
+    overflow-wrap: anywhere;
+
+    word-break: break-word;
+
+}
+
+
+.mon-descripcion {
+
+    margin: 18px 0;
+
+    padding: 16px;
+
+    background: var(--mon-marfil);
+
+    border-left: 4px solid var(--mon-dorado);
+
+    border-radius: 5px;
+
+    color: var(--mon-gris);
+
+    font-size: 13px;
+
+    line-height: 1.8;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   INFORMACION TECNICA
+   ========================================== */
+
+.mon-hash {
+
+    font-family: Consolas, monospace;
+
+    font-size: 12px;
+
+    overflow-wrap: anywhere;
+
+    word-break: break-all;
+
+}
+
+
+.monitoreo-panel .auditoria-detalle-grid dd {
+
+    overflow-wrap: anywhere;
+
+}
+
+
+.monitoreo-panel .auditoria-json {
+
+    max-height: 450px;
+
+    overflow: auto;
+
+    white-space: pre-wrap;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   TABLAS DE EVIDENCIAS Y NOTIFICACIONES
+   ========================================== */
+
+.mon-tabla-evidencias {
+
+    min-width: 1100px;
+
+}
+
+
+.mon-tabla-notificaciones {
+
+    min-width: 1150px;
+
+}
+
+
+/* ==========================================
+   HISTORIAL DE ACTUACIONES
+   ========================================== */
+
+.mon-linea-tiempo {
+
+    position: relative;
+
+    margin: 22px 0;
+
+    padding-left: 22px;
+
+    border-left: 2px solid var(--mon-dorado);
+
+}
+
+
+.mon-actuacion {
+
+    position: relative;
+
+    margin-bottom: 20px;
+
+    padding: 18px;
+
+    background: #FAFAFA;
+
+    border: 1px solid var(--mon-gris-claro);
+
+    border-radius: 8px;
+
+}
+
+
+.mon-actuacion::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 22px;
+
+    left: -30px;
+
+    width: 12px;
+
+    height: 12px;
+
+    background: var(--mon-dorado);
+
+    border: 2px solid var(--mon-blanco);
+
+    border-radius: 50%;
+
+}
+
+
+.mon-actuacion-cabecera {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-bottom: 10px;
+
+}
+
+
+.mon-actuacion-cabecera strong {
+
+    color: var(--mon-gris);
+
+    font-size: 14px;
+
+}
+
+
+.mon-actuacion-cabecera time {
+
+    color: var(--mon-gris-medio);
+
+    font-size: 11px;
+
+}
+
+
+.mon-actuacion-usuario {
+
+    margin-bottom: 10px;
+
+    color: var(--mon-dorado-oscuro);
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+}
+
+
+.mon-actuacion-descripcion {
+
+    color: var(--mon-gris);
+
+    font-size: 13px;
+
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+.mon-transicion {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-top: 15px;
+
+}
+
+
+/* ==========================================
+   ESTADOS DE NOTIFICACIONES
+   ========================================== */
+
+.mon-notificacion-pendiente {
+
+    background: #F4ECD6;
+
+    color: #705820;
+
+}
+
+
+.mon-notificacion-procesando {
+
+    background: #FFEDD5;
+
+    color: #9A3412;
+
+}
+
+
+.mon-notificacion-enviada {
+
+    background: #DCFCE7;
+
+    color: #166534;
+
+}
+
+
+.mon-notificacion-fallida {
+
+    background: #FEE2E2;
+
+    color: #991B1B;
+
+}
+
+
+.mon-notificacion-cancelada {
+
+    background: #E5E7EB;
+
+    color: #4B5563;
+
+}
+
+
+/* ==========================================
+   DETALLE ADAPTABLE
+   ========================================== */
+
+@media (max-width: 560px) {
+
+    .mon-detalle-cabecera {
+
+        flex-direction: column;
+
+    }
+
+    .mon-detalle-cabecera h3 {
+
+        font-size: 17px;
+
+    }
+
+    .mon-actuacion {
+
+        padding: 12px;
+
+    }
+
+    .mon-actuacion-cabecera {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+    }
+
+    .mon-linea-tiempo {
+
+        padding-left: 15px;
+
+    }
+
+    .mon-actuacion::before {
+
+        left: -23px;
+
+    }
+
+}

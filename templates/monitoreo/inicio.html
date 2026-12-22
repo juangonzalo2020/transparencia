@@ -1,0 +1,1107 @@
+{% extends 'base_sistema.html' %}
+{% load static l10n %}
+
+{% block titulo %}
+Monitoreo de seguridad | Plataforma BI
+{% endblock %}
+
+{% block estilos %}
+
+<link rel="stylesheet"
+      href="{% static 'css/auditoria/panel.css' %}?v=2">
+
+<link rel="stylesheet"
+      href="{% static 'css/monitoreo/monitoreo.css' %}?v=1">
+
+{% endblock %}
+
+{% block contenido_sistema %}
+
+<div class="auditoria-panel monitoreo-panel">
+
+    <!-- CABECERA -->
+
+    <div class="auditoria-cabecera">
+
+        <h2>Panel centralizado de monitoreo y seguridad</h2>
+
+        <p>
+            Detección, seguimiento y análisis de alertas
+            de seguridad de la Plataforma Institucional
+            de Inteligencia de Negocios.
+        </p>
+
+        <span class="mon-etiqueta-institucional">
+            INFORMACIÓN DE USO INSTITUCIONAL RESTRINGIDO
+        </span>
+
+    </div>
+
+    <!-- FILTROS -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Filtros de consulta</h3>
+
+        <form method="get"
+              action="{% url 'monitoreo:inicio' %}">
+
+            <div class="auditoria-filtros">
+
+                <div class="auditoria-campo">
+
+                    <label for="fecha_desde">
+                        Fecha desde
+                    </label>
+
+                    <input type="date"
+                           id="fecha_desde"
+                           name="fecha_desde"
+                           value="{{ filtros.fecha_desde|date:'Y-m-d' }}">
+
+                </div>
+
+                <div class="auditoria-campo">
+
+                    <label for="fecha_hasta">
+                        Fecha hasta
+                    </label>
+
+                    <input type="date"
+                           id="fecha_hasta"
+                           name="fecha_hasta"
+                           value="{{ filtros.fecha_hasta|date:'Y-m-d' }}">
+
+                </div>
+
+                <div class="auditoria-campo">
+
+                    <label for="criticidad">
+                        Criticidad
+                    </label>
+
+                    <select id="criticidad"
+                            name="criticidad">
+
+                        <option value="">
+                            Todas las criticidades
+                        </option>
+
+                        {% for codigo, nombre in catalogos.criticidades %}
+
+                            <option value="{{ codigo }}"
+                                {% if filtros.criticidad == codigo %}selected{% endif %}>
+                                {{ nombre }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="auditoria-campo">
+
+                    <label for="estado">
+                        Estado de alerta
+                    </label>
+
+                    <select id="estado"
+                            name="estado">
+
+                        <option value="">
+                            Todos los estados
+                        </option>
+
+                        {% for codigo, nombre in catalogos.estados %}
+
+                            <option value="{{ codigo }}"
+                                {% if filtros.estado == codigo %}selected{% endif %}>
+                                {{ nombre }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="auditoria-campo">
+
+                    <label for="regla">
+                        Regla de detección
+                    </label>
+
+                    <select id="regla"
+                            name="regla">
+
+                        <option value="">
+                            Todas las reglas
+                        </option>
+
+                        {% for regla in catalogos.reglas %}
+
+                            <option value="{{ regla.codigo }}"
+                                {% if filtros.regla == regla.codigo %}selected{% endif %}>
+
+                                {{ regla.nombre }}
+
+                                {% if not regla.activa %}
+                                    (Inactiva)
+                                {% endif %}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="auditoria-campo">
+
+                    <label for="usuario">
+                        Usuario afectado
+                    </label>
+
+                    <input type="text"
+                           id="usuario"
+                           name="usuario"
+                           maxlength="150"
+                           value="{{ filtros.usuario }}"
+                           placeholder="Usuario o nombre">
+
+                </div>
+
+                <div class="auditoria-campo">
+
+                    <label for="direccion_ip">
+                        Dirección IP
+                    </label>
+
+                    <input type="text"
+                           id="direccion_ip"
+                           name="direccion_ip"
+                           maxlength="45"
+                           value="{{ filtros.direccion_ip }}"
+                           placeholder="IPv4 o IPv6">
+
+                </div>
+
+                <div class="auditoria-campo">
+
+                    <label for="responsable">
+                        Responsable asignado
+                    </label>
+
+                    <input type="text"
+                           id="responsable"
+                           name="responsable"
+                           maxlength="150"
+                           value="{{ filtros.responsable }}"
+                           placeholder="Usuario o nombre">
+
+                </div>
+
+                <div class="auditoria-campo">
+
+                    <label for="codigo">
+                        Código de alerta
+                    </label>
+
+                    <input type="text"
+                           id="codigo"
+                           name="codigo"
+                           maxlength="36"
+                           value="{{ filtros.codigo }}"
+                           placeholder="Código UUID">
+
+                </div>
+
+            </div>
+
+            <div class="auditoria-acciones">
+
+                <button type="submit"
+                        class="auditoria-boton">
+                    Aplicar filtros
+                </button>
+
+                <a href="{% url 'monitoreo:inicio' %}"
+                   class="auditoria-boton-secundario">
+                    Limpiar filtros
+                </a>
+
+            </div>
+
+        </form>
+
+        {% if filtros.errores %}
+
+            <div class="auditoria-error"
+                 role="alert">
+
+                {% for error in filtros.errores %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    {% if not filtros.errores %}
+
+    <!-- PERIODO CONSULTADO -->
+
+    <div class="auditoria-periodo">
+
+        Periodo de detección:
+
+        <strong>
+
+            {{ filtros.fecha_desde|date:"d/m/Y"|default:"Sin límite inicial" }}
+
+            al
+
+            {{ filtros.fecha_hasta|date:"d/m/Y"|default:"Sin límite final" }}
+
+        </strong>
+
+    </div>
+
+    <!-- INDICADORES PRINCIPALES -->
+
+    <div class="auditoria-indicadores">
+
+        <article class="auditoria-kpi">
+
+            <span>Total de alertas</span>
+
+            <strong>
+                {{ indicadores.total_alertas }}
+            </strong>
+
+        </article>
+
+        <article class="auditoria-kpi mon-kpi-naranja">
+
+            <span>Alertas abiertas</span>
+
+            <strong>
+                {{ indicadores.alertas_abiertas }}
+            </strong>
+
+        </article>
+
+        <article class="auditoria-kpi kpi-rojo">
+
+            <span>Alertas críticas abiertas</span>
+
+            <strong>
+                {{ indicadores.alertas_criticas_abiertas }}
+            </strong>
+
+        </article>
+
+        <article class="auditoria-kpi mon-kpi-naranja">
+
+            <span>Alertas altas abiertas</span>
+
+            <strong>
+                {{ indicadores.alertas_altas_abiertas }}
+            </strong>
+
+        </article>
+
+        <article class="auditoria-kpi kpi-verde">
+
+            <span>Alertas resueltas</span>
+
+            <strong>
+                {{ indicadores.alertas_resueltas }}
+            </strong>
+
+        </article>
+
+        <article class="auditoria-kpi">
+
+            <span>Alertas descartadas</span>
+
+            <strong>
+                {{ indicadores.alertas_descartadas }}
+            </strong>
+
+        </article>
+
+        <article class="auditoria-kpi mon-kpi-naranja">
+
+            <span>Alertas abiertas sin asignar</span>
+
+            <strong>
+                {{ indicadores.alertas_sin_asignar }}
+            </strong>
+
+        </article>
+
+        <article class="auditoria-kpi">
+
+            <span>Usuarios identificados</span>
+
+            <strong>
+                {{ indicadores.usuarios_afectados }}
+            </strong>
+
+        </article>
+
+    </div>
+
+    <!-- INDICADORES DE GESTION -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Indicadores de gestión de alertas</h3>
+
+        <div class="mon-resumen-gestion">
+
+            <article class="mon-gestion-item">
+
+                <span>Porcentaje de resolución</span>
+
+                <strong class="mon-texto-verde">
+                    {{ indicadores.porcentaje_resolucion|floatformat:2 }} %
+                </strong>
+
+                <small>
+                    Alertas resueltas respecto al total
+                </small>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Porcentaje de cierre</span>
+
+                <strong>
+                    {{ indicadores.porcentaje_cierre|floatformat:2 }} %
+                </strong>
+
+                <small>
+                    Resueltas y descartadas
+                </small>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Asignación de responsables</span>
+
+                <strong>
+                    {{ indicadores.porcentaje_asignacion|floatformat:2 }} %
+                </strong>
+
+                <small>
+                    Alertas abiertas asignadas
+                </small>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Tiempo promedio de resolución</span>
+
+                <strong>
+
+                    {% if indicadores.tiempo_promedio_resolucion_horas is not None %}
+
+                        {{ indicadores.tiempo_promedio_resolucion_horas|floatformat:2 }} h
+
+                    {% else %}
+
+                        N/D
+
+                    {% endif %}
+
+                </strong>
+
+                <small>
+                    Desde la detección hasta la resolución
+                </small>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ALERTAS PRIORITARIAS -->
+
+    {% if indicadores.alertas_prioritarias %}
+
+        <div class="mon-aviso-prioritario"
+             role="status">
+
+            <strong>
+                {{ indicadores.alertas_prioritarias }}
+                alertas prioritarias abiertas
+            </strong>
+
+            <p>
+                Existen alertas de criticidad alta o crítica
+                que requieren revisión y atención.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <!-- GRAFICOS ESTADISTICOS -->
+
+    {% if sin_resultados %}
+
+        <div class="auditoria-aviso">
+
+            No existen alertas de seguridad
+            para los filtros seleccionados.
+
+            La ausencia de alertas no garantiza
+            la ausencia de incidentes.
+
+        </div>
+
+    {% else %}
+
+        <section class="auditoria-seccion">
+
+            <h3>Análisis estadístico de alertas</h3>
+
+            <div id="monitoreo-error-graficos"
+                 class="auditoria-error"
+                 role="alert"
+                 hidden>
+            </div>
+
+            <div class="auditoria-graficos">
+
+                <div class="auditoria-grafico grafico-completo">
+
+                    <div id="grafico-evolucion"></div>
+
+                </div>
+
+                <div class="auditoria-grafico">
+
+                    <div id="grafico-criticidad"></div>
+
+                </div>
+
+                <div class="auditoria-grafico">
+
+                    <div id="grafico-estados"></div>
+
+                </div>
+
+                <div class="auditoria-grafico grafico-completo">
+
+                    <div id="grafico-reglas"></div>
+
+                </div>
+
+                <div class="auditoria-grafico">
+
+                    <div id="grafico-usuarios"></div>
+
+                </div>
+
+                <div class="auditoria-grafico">
+
+                    <div id="grafico-direcciones-ip"></div>
+
+                </div>
+
+            </div>
+
+            <p class="mon-nota">
+
+                Los usuarios y direcciones IP representan
+                asociaciones con alertas detectadas,
+                no atribuciones definitivas de incidentes.
+
+            </p>
+
+        </section>
+
+    {% endif %}
+
+    <!-- HISTORIAL DE ALERTAS -->
+
+    <section class="auditoria-seccion"
+             id="historial">
+
+        <div class="auditoria-tabla-cabecera">
+
+            <h3>Historial de alertas de seguridad</h3>
+
+            <span>
+                {{ total_registros }} alertas encontradas
+            </span>
+
+        </div>
+
+        <div class="auditoria-tabla-scroll">
+
+            <table class="auditoria-tabla mon-tabla-alertas">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Fecha de detección</th>
+                        <th>Alerta</th>
+                        <th>Criticidad</th>
+                        <th>Estado</th>
+                        <th>Usuario</th>
+                        <th>Dirección IP</th>
+                        <th>Eventos</th>
+                        <th>Responsable</th>
+                        <th>Detalle</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for alerta in registros %}
+
+                        <tr>
+
+                            <td class="auditoria-fecha">
+
+                                {{ alerta.fecha_deteccion|date:"d/m/Y H:i:s" }}
+
+                            </td>
+
+                            <td>
+
+                                <strong>
+                                    {{ alerta.titulo }}
+                                </strong>
+
+                                <small class="mon-texto-secundario">
+
+                                    {{ alerta.regla.nombre }}
+
+                                </small>
+
+                            </td>
+
+                            <td>
+
+                                <span class="mon-insignia criticidad-{{ alerta.criticidad|lower }}">
+
+                                    {{ alerta.get_criticidad_display }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <span class="mon-insignia mon-estado-{{ alerta.estado|lower }}">
+
+                                    {{ alerta.get_estado_display }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {% if alerta.usuario_afectado %}
+
+                                    {{ alerta.usuario_afectado.username }}
+
+                                {% else %}
+
+                                    {{ alerta.nombre_usuario|default:"Sin identificar" }}
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {{ alerta.direccion_ip|default:"—" }}
+
+                            </td>
+
+                            <td>
+
+                                {{ alerta.cantidad_eventos }}
+
+                            </td>
+
+                            <td>
+
+                                {% if alerta.responsable %}
+
+                                    {{ alerta.responsable.get_full_name|default:alerta.responsable.username }}
+
+                                {% else %}
+
+                                    <span class="mon-texto-secundario">
+                                        Sin asignar
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a class="auditoria-enlace"
+                                   href="{% url 'monitoreo:detalle' alerta.codigo %}">
+
+                                    Ver detalle
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="auditoria-vacio">
+
+                                No existen alertas disponibles.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- PAGINACION -->
+
+        {% if pagina.paginator.num_pages > 1 %}
+
+            <nav class="auditoria-paginacion"
+                 aria-label="Paginación de alertas">
+
+                {% if pagina.has_previous %}
+
+                    <a href="?{% if consulta_url %}{{ consulta_url }}&amp;{% endif %}pagina=1#historial">
+                        Primera
+                    </a>
+
+                    <a href="?{% if consulta_url %}{{ consulta_url }}&amp;{% endif %}pagina={{ pagina.previous_page_number|unlocalize }}#historial">
+                        Anterior
+                    </a>
+
+                {% endif %}
+
+                <span class="auditoria-pagina-actual">
+
+                    Página {{ pagina.number }}
+                    de {{ pagina.paginator.num_pages }}
+
+                </span>
+
+                {% if pagina.has_next %}
+
+                    <a href="?{% if consulta_url %}{{ consulta_url }}&amp;{% endif %}pagina={{ pagina.next_page_number|unlocalize }}#historial">
+                        Siguiente
+                    </a>
+
+                    <a href="?{% if consulta_url %}{{ consulta_url }}&amp;{% endif %}pagina={{ pagina.paginator.num_pages|unlocalize }}#historial">
+                        Última
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+    <!-- ESTADO GLOBAL DEL MOTOR -->
+
+    <section class="auditoria-seccion">
+
+        <div class="auditoria-tabla-cabecera">
+
+            <h3>Estado del motor de monitoreo</h3>
+
+            <span class="mon-etiqueta-global">
+                Información global
+            </span>
+
+        </div>
+
+        <div class="mon-estado-motor">
+
+            {% if not estado_motor.disponible %}
+
+                <span class="mon-insignia mon-estado-inactivo">
+                    No configurado
+                </span>
+
+            {% elif estado_motor.estado == 'EJECUCION_REGISTRADA' %}
+
+                <span class="mon-insignia mon-estado-en_atencion">
+                    Ejecución registrada
+                </span>
+
+            {% elif estado_motor.estado == 'SIN_EJECUCIONES' %}
+
+                <span class="mon-insignia mon-estado-inactivo">
+                    Sin ejecuciones
+                </span>
+
+            {% elif estado_motor.estado == 'CON_ERRORES' %}
+
+                <span class="mon-insignia criticidad-critica">
+                    Con errores registrados
+                </span>
+
+            {% elif estado_motor.estado == 'SIN_PROCESAMIENTO_EXITOSO' %}
+
+                <span class="mon-insignia criticidad-alta">
+                    Sin procesamiento exitoso
+                </span>
+
+            {% else %}
+
+                <span class="mon-insignia mon-estado-activo">
+                    Sin error registrado
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="mon-resumen-gestion">
+
+            <article class="mon-gestion-item">
+
+                <span>Eventos procesados acumulados</span>
+
+                <strong>
+                    {{ estado_motor.eventos_procesados }}
+                </strong>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Alertas generadas acumuladas</span>
+
+                <strong>
+                    {{ estado_motor.alertas_generadas }}
+                </strong>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Errores acumulados</span>
+
+                <strong>
+                    {{ estado_motor.errores }}
+                </strong>
+
+            </article>
+
+        </div>
+
+        <dl class="mon-datos-motor">
+
+            <div>
+
+                <dt>Última ejecución registrada</dt>
+
+                <dd>
+                    {{ estado_motor.ultima_ejecucion|date:"d/m/Y H:i:s"|default:"Sin ejecuciones" }}
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Último procesamiento exitoso</dt>
+
+                <dd>
+                    {{ estado_motor.ultimo_procesamiento_exitoso|date:"d/m/Y H:i:s"|default:"Sin registro" }}
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Última fecha de evento procesado</dt>
+
+                <dd>
+                    {{ estado_motor.ultima_fecha_evento|date:"d/m/Y H:i:s"|default:"Sin registro" }}
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Último identificador de evento</dt>
+
+                <dd>
+                    {{ estado_motor.ultimo_evento_id|unlocalize }}
+                </dd>
+
+            </div>
+
+        </dl>
+
+        {% if estado_motor.ultimo_error %}
+
+            <div class="auditoria-error">
+
+                <strong>Último error registrado:</strong>
+
+                <p>{{ estado_motor.ultimo_error }}</p>
+
+            </div>
+
+        {% endif %}
+
+        <p class="mon-nota">
+
+            El estado corresponde a los registros
+            almacenados por el motor. No constituye
+            una comprobación de disponibilidad en tiempo real.
+
+            Los eventos procesados acumulados pueden incluir
+            eventos revisados en más de una ejecución.
+
+        </p>
+
+    </section>
+
+    <!-- ESTADO GLOBAL DE REGLAS -->
+
+    <section class="auditoria-seccion"
+             id="reglas">
+
+        <div class="auditoria-tabla-cabecera">
+
+            <h3>Reglas de detección de seguridad</h3>
+
+            <span class="mon-etiqueta-global">
+                Información global
+            </span>
+
+        </div>
+
+        <div class="mon-resumen-gestion">
+
+            <article class="mon-gestion-item">
+
+                <span>Total de reglas</span>
+
+                <strong>
+                    {{ estado_reglas.total_reglas }}
+                </strong>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Reglas activas</span>
+
+                <strong class="mon-texto-verde">
+                    {{ estado_reglas.reglas_activas }}
+                </strong>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Reglas inactivas</span>
+
+                <strong>
+                    {{ estado_reglas.reglas_inactivas }}
+                </strong>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Activas con notificación</span>
+
+                <strong>
+                    {{ estado_reglas.reglas_con_notificacion }}
+                </strong>
+
+            </article>
+
+        </div>
+
+        <div class="auditoria-tabla-scroll">
+
+            <table class="auditoria-tabla">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Regla</th>
+                        <th>Criticidad</th>
+                        <th>Umbral</th>
+                        <th>Ventana</th>
+                        <th>Repetición</th>
+                        <th>Estado</th>
+                        <th>Notificación</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for regla in estado_reglas.reglas %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    {{ regla.nombre }}
+                                </strong>
+
+                                <small class="mon-texto-secundario">
+                                    {{ regla.codigo }}
+                                </small>
+
+                            </td>
+
+                            <td>
+
+                                <span class="mon-insignia criticidad-{{ regla.criticidad|lower }}">
+
+                                    {{ regla.criticidad|capfirst|lower|capfirst }}
+
+                                </span>
+
+                            </td>
+
+                            <td>{{ regla.umbral }}</td>
+
+                            <td>
+                                {{ regla.ventana_minutos }} min
+                            </td>
+
+                            <td>
+                                {{ regla.intervalo_repeticion_minutos }} min
+                            </td>
+
+                            <td>
+
+                                {% if regla.activa %}
+
+                                    <span class="mon-insignia mon-estado-activo">
+                                        Activa
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="mon-insignia mon-estado-inactivo">
+                                        Inactiva
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if regla.notificar %}
+
+                                    Habilitada
+
+                                {% else %}
+
+                                    Deshabilitada
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="7"
+                                class="auditoria-vacio">
+
+                                No existen reglas configuradas.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="auditoria-acciones">
+
+            <a class="auditoria-boton-secundario"
+               href="{% url 'admin:monitoreo_regladeteccion_changelist' %}">
+
+                Administrar reglas de detección
+
+            </a>
+
+        </div>
+
+        <p class="mon-nota">
+
+            La activación de una regla no implica
+            que el motor se ejecute automáticamente.
+
+        </p>
+
+    </section>
+
+</div>
+
+{{ graficos|json_script:"datos-graficos-monitoreo" }}
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{% static 'js/plotly.min.js' %}"
+        defer></script>
+
+<script src="{% static 'js/monitoreo/monitoreo.js' %}?v=1"
+        defer></script>
+
+{% endblock %}

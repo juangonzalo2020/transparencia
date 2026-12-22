@@ -1,0 +1,504 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+
+    {{ block.super }}
+
+    <link rel="stylesheet"
+          href="{% static 'css/admin_importaciones.css' %}">
+
+{% endblock %}
+
+
+{% block extrahead %}
+
+    {{ block.super }}
+
+    {% if importacion.estado == 'SOLICITADA' or importacion.estado == 'PROCESANDO' %}
+
+        <script defer
+                src="{% static 'js/admin/importacion_revision.js' %}">
+        </script>
+
+    {% endif %}
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="bi-importacion">
+
+    <!-- INFORMACION GENERAL -->
+
+    <div class="bi-panel">
+
+        <h2 class="bi-titulo">
+            RESULTADOS DE IMPORTACIÓN
+        </h2>
+
+        <div class="bi-linea"></div>
+
+        <div class="bi-info-grid">
+
+            <div>
+
+                <span class="bi-label">Archivo Excel</span>
+
+                <div class="bi-valor">
+                    {{ importacion.nombre_archivo }}
+                </div>
+
+            </div>
+
+            <div>
+
+                <span class="bi-label">Estado</span>
+
+                <span class="bi-estado {{ importacion.estado }}">
+                    {{ importacion.get_estado_display }}
+                </span>
+
+            </div>
+
+            <div>
+
+                <span class="bi-label">Registrado por</span>
+
+                <div class="bi-valor">
+                    {{ importacion.usuario }}
+                </div>
+
+            </div>
+
+            <div>
+
+                <span class="bi-label">Fecha de carga</span>
+
+                <div class="bi-valor">
+                    {{ importacion.fecha_creacion|date:"d/m/Y H:i:s" }}
+                </div>
+
+            </div>
+
+            {% if importacion.confirmado_por %}
+
+                <div>
+
+                    <span class="bi-label">Autorizado por</span>
+
+                    <div class="bi-valor">
+                        {{ importacion.confirmado_por }}
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+            {% if importacion.fecha_finalizacion %}
+
+                <div>
+
+                    <span class="bi-label">
+                        Fecha de finalización
+                    </span>
+
+                    <div class="bi-valor">
+                        {{ importacion.fecha_finalizacion|date:"d/m/Y H:i:s" }}
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- RESULTADOS DE SIMULACION -->
+
+    {% if resumen and importacion.estado != 'APLICADA' %}
+
+        <div class="bi-panel">
+
+            <h2 class="bi-titulo">
+                RESULTADOS DE VALIDACIÓN
+            </h2>
+
+            <div class="bi-linea"></div>
+
+            <div class="bi-indicadores">
+
+                <div class="bi-indicador">
+
+                    <span class="bi-label">Registros válidos</span>
+
+                    <div class="bi-cantidad">
+                        {{ resumen.registros_validos }}
+                    </div>
+
+                </div>
+
+                <div class="bi-indicador">
+
+                    <span class="bi-label">Registros nuevos</span>
+
+                    <div class="bi-cantidad bi-verde">
+                        {{ resumen.nuevos }}
+                    </div>
+
+                </div>
+
+                <div class="bi-indicador">
+
+                    <span class="bi-label">Registros actualizados</span>
+
+                    <div class="bi-cantidad bi-dorado">
+                        {{ resumen.actualizados }}
+                    </div>
+
+                </div>
+
+                <div class="bi-indicador">
+
+                    <span class="bi-label">Sin cambios</span>
+
+                    <div class="bi-cantidad">
+                        {{ resumen.sin_cambios }}
+                    </div>
+
+                </div>
+
+                <div class="bi-indicador">
+
+                    <span class="bi-label">Registros eliminados</span>
+
+                    <div class="bi-cantidad">
+                        {{ resumen.eliminados }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- RESULTADOS DEFINITIVOS -->
+
+    {% if importacion.estado == 'APLICADA' %}
+
+        <div class="bi-panel">
+
+            <h2 class="bi-titulo">
+                RESULTADOS DE LA ACTUALIZACIÓN
+            </h2>
+
+            <div class="bi-linea"></div>
+
+            {% with resultado=importacion.resumen_aplicacion %}
+
+                <div class="bi-indicadores">
+
+                    <div class="bi-indicador">
+
+                        <span class="bi-label">
+                            Registros procesados
+                        </span>
+
+                        <div class="bi-cantidad">
+                            {{ resultado.registros_validos }}
+                        </div>
+
+                    </div>
+
+                    <div class="bi-indicador">
+
+                        <span class="bi-label">
+                            Registros nuevos
+                        </span>
+
+                        <div class="bi-cantidad bi-verde">
+                            {{ resultado.nuevos }}
+                        </div>
+
+                    </div>
+
+                    <div class="bi-indicador">
+
+                        <span class="bi-label">
+                            Registros actualizados
+                        </span>
+
+                        <div class="bi-cantidad bi-dorado">
+                            {{ resultado.actualizados }}
+                        </div>
+
+                    </div>
+
+                    <div class="bi-indicador">
+
+                        <span class="bi-label">
+                            Registros sin cambios
+                        </span>
+
+                        <div class="bi-cantidad">
+                            {{ resultado.sin_cambios }}
+                        </div>
+
+                    </div>
+
+                    <div class="bi-indicador">
+
+                        <span class="bi-label">
+                            Registros eliminados
+                        </span>
+
+                        <div class="bi-cantidad">
+                            {{ resultado.eliminados }}
+                        </div>
+
+                    </div>
+
+                    <div class="bi-indicador">
+
+                        <span class="bi-label">
+                            Total anterior
+                        </span>
+
+                        <div class="bi-cantidad">
+                            {{ resultado.total_antes }}
+                        </div>
+
+                    </div>
+
+                    <div class="bi-indicador">
+
+                        <span class="bi-label">
+                            Total actualizado
+                        </span>
+
+                        <div class="bi-cantidad bi-verde">
+                            {{ resultado.total_despues }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endwith %}
+
+            <div class="bi-mensaje bi-mensaje-exito">
+
+                <strong>
+                    Importación completada satisfactoriamente.
+                </strong>
+
+                <p>
+                    Los datos fueron actualizados y la ejecución
+                    quedó registrada en auditoría institucional.
+                </p>
+
+            </div>
+
+            <a class="button"
+               href="/dashboards/seguimiento-denuncias/">
+
+                Consultar dashboard actualizado
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- PROCESAMIENTO AUTOMATICO -->
+
+    {% if importacion.estado == 'SOLICITADA' or importacion.estado == 'PROCESANDO' %}
+
+        <div id="bi-procesamiento-automatico"
+             class="bi-mensaje bi-procesamiento"
+             role="status">
+
+            <div class="bi-spinner"
+                 aria-hidden="true">
+            </div>
+
+            <div>
+
+                <strong>
+                    IMPORTACIÓN PENDIENTE O EN PROCESAMIENTO
+                </strong>
+
+                <p>
+                    El motor automático atenderá la solicitud.
+                    Esta página actualizará el estado automáticamente.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- CONFIRMAR IMPORTACION -->
+
+    {% if importacion.estado == 'VALIDADA' %}
+
+        <div class="bi-panel">
+
+            <h2 class="bi-titulo">
+                CONFIRMAR IMPORTACIÓN
+            </h2>
+
+            <p>
+
+                El archivo superó la validación.
+                Autorice su procesamiento automático.
+
+            </p>
+
+            <form method="post"
+                  action="{% url 'admin:denuncias_bi_importaciondenuncia_confirmar' importacion.codigo %}">
+
+                {% csrf_token %}
+
+                <p>
+
+                    <label>
+
+                        <input type="checkbox"
+                               name="confirmacion"
+                               value="SI"
+                               required>
+
+                        He revisado la información y autorizo
+                        la actualización de los datos.
+
+                    </label>
+
+                </p>
+
+                <button type="submit"
+                        class="bi-boton bi-boton-confirmar">
+
+                    Confirmar importación
+
+                </button>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- CANCELAR IMPORTACION -->
+
+    {% if importacion.estado == 'RECIBIDA' or importacion.estado == 'VALIDADA' or importacion.estado == 'SOLICITADA' %}
+
+        <div class="bi-panel">
+
+            <h2 class="bi-titulo">
+                CANCELAR IMPORTACIÓN
+            </h2>
+
+            <form method="post"
+                  action="{% url 'admin:denuncias_bi_importaciondenuncia_cancelar' importacion.codigo %}">
+
+                {% csrf_token %}
+
+                <p>
+
+                    <label>
+
+                        <input type="checkbox"
+                               name="cancelacion"
+                               value="SI"
+                               required>
+
+                        Confirmo que deseo cancelar
+                        esta importación.
+
+                    </label>
+
+                </p>
+
+                <button type="submit"
+                        class="bi-boton bi-boton-cancelar">
+
+                    Cancelar importación
+
+                </button>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- IMPORTACION CANCELADA -->
+
+    {% if importacion.estado == 'CANCELADA' %}
+
+        <div class="bi-mensaje">
+
+            <strong>IMPORTACIÓN CANCELADA</strong>
+
+            <p>
+
+                La operación fue cancelada y no puede
+                volver a ser confirmada.
+
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- IMPORTACION FALLIDA -->
+
+    {% if importacion.mensaje_error %}
+
+        <div class="bi-mensaje bi-mensaje-error">
+
+            <strong>IMPORTACIÓN NO COMPLETADA</strong>
+
+            <p>{{ importacion.mensaje_error }}</p>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- NAVEGACION -->
+
+    <div class="submit-row">
+
+        <a class="button"
+           href="{% url 'admin:denuncias_bi_importaciondenuncia_changelist' %}">
+
+            Volver al historial
+
+        </a>
+
+        <a class="button"
+           href="{% url 'admin:denuncias_bi_importaciondenuncia_cargar' %}">
+
+            Cargar otro archivo
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

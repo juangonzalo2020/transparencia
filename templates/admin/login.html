@@ -1,0 +1,263 @@
+﻿
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}
+    {% if form.errors %}
+        {% translate "Error:" %}
+    {% endif %}
+    {{ block.super }}
+{% endblock %}
+
+{% block extrastyle %}
+
+    {{ block.super }}
+
+    <link rel="stylesheet"
+          href="{% static 'admin/css/login.css' %}">
+
+    {{ form.media }}
+
+    <style>
+
+        .login #container {
+            width: 420px;
+            max-width: 95%;
+        }
+
+        .logo-institucional {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-institucional img {
+            max-width: 110px;
+            height: auto;
+        }
+
+        .captcha-contenedor {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .captcha-contenedor img.captcha {
+            display: block;
+            width: 220px;
+            max-width: 100%;
+            height: auto;
+            margin: 12px auto;
+            border: 1px solid #BCA45E;
+            border-radius: 6px;
+        }
+
+        .captcha-contenedor input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            padding: 10px;
+        }
+
+        .captcha-renovar {
+            display: block;
+            margin: 12px auto;
+            padding: 9px 15px;
+            border: 1px solid #BCA45E;
+            border-radius: 6px;
+            background: #F7F5EF;
+            color: #80692F;
+            cursor: pointer;
+        }
+
+        .captcha-renovar:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .captcha-mensaje {
+            font-size: 12px;
+            text-align: center;
+            color: #16836B;
+        }
+
+        .captcha-mensaje-error {
+            color: #B91C1C;
+        }
+
+        .captcha-ayuda {
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .acceso-institucional {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+    </style>
+
+{% endblock %}
+
+{% block bodyclass %}
+    {{ block.super }} login
+{% endblock %}
+
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+
+<div class="logo-institucional">
+
+    <img src="{% static 'img/logo.png' %}"
+         alt="Logotipo institucional">
+
+</div>
+
+{% if form.errors and not form.non_field_errors %}
+
+    <p class="errornote">
+
+        Corrija los errores del formulario.
+
+    </p>
+
+{% endif %}
+
+{% for error in form.non_field_errors %}
+
+    <p class="errornote">
+
+        {{ error }}
+
+    </p>
+
+{% endfor %}
+
+<div id="content-main">
+
+    {% if user.is_authenticated %}
+
+        <p class="errornote">
+
+            El usuario actual no tiene autorización
+            para acceder a esta página.
+
+        </p>
+
+    {% endif %}
+
+    <form action="{{ app_path }}"
+          method="post"
+          id="login-form">
+
+        {% csrf_token %}
+
+        <div class="form-row">
+
+            {{ form.username.errors }}
+
+            {{ form.username.label_tag }}
+
+            {{ form.username }}
+
+        </div>
+
+        <div class="form-row">
+
+            {{ form.password.errors }}
+
+            {{ form.password.label_tag }}
+
+            {{ form.password }}
+
+            <input type="hidden"
+                   name="next"
+                   value="{{ next }}">
+
+        </div>
+
+        <div class="form-row captcha-contenedor">
+
+            <label for="id_captcha_1">
+
+                Código de seguridad:
+
+            </label>
+
+            {{ form.captcha }}
+
+            {{ form.captcha.errors }}
+
+            <button type="button"
+                    id="renovar-captcha"
+                    class="captcha-renovar"
+                    data-url="{% url 'captcha-refresh' %}">
+
+                &#8635; Generar nuevo código
+
+            </button>
+
+            <div id="captcha-mensaje"
+                 class="captcha-mensaje"
+                 role="status"
+                 aria-live="polite">
+
+            </div>
+
+            <noscript>
+
+                <a href="{% url 'admin:login' %}">
+                    Generar nuevo código
+                </a>
+
+            </noscript>
+
+            <p class="captcha-ayuda">
+
+                Ingrese los caracteres de la imagen.
+
+                <br>
+
+                Vigencia del código: 5 minutos.
+
+            </p>
+
+        </div>
+
+        <div class="submit-row">
+
+            <input type="submit"
+                   value="Iniciar sesión">
+
+        </div>
+
+    </form>
+
+    <div class="acceso-institucional">
+
+        <a href="{% url 'usuarios:login' %}">
+
+            Volver al acceso institucional
+
+        </a>
+
+    </div>
+
+    <p style="text-align:center; font-size:12px;">
+
+        Acceso exclusivo para personal autorizado.
+
+    </p>
+
+</div>
+
+<script src="{% static 'js/usuarios/login.js' %}?v=91" defer></script>
+
+{% endblock %}
+

@@ -1,0 +1,1971 @@
+
+{% extends 'base_sistema.html' %}
+{% load humanize %}
+
+{% block titulo %}
+{{ titulo }} | Plataforma BI
+{% endblock %}
+
+{% block contenido_sistema %}
+
+<style>
+
+    .funcionarios-dashboard {
+        --dorado: #b8a15a;
+        --oscuro: #303030;
+        --borde: #e1e1e1;
+        --verde: #16836b;
+        --rojo: #c62828;
+    }
+
+    .funcionarios-dashboard * {
+        box-sizing: border-box;
+    }
+
+    .funcionarios-encabezado {
+        margin-bottom: 24px;
+    }
+
+    .funcionarios-encabezado h2 {
+        text-transform: uppercase;
+        color: var(--oscuro);
+        margin-bottom: 10px;
+    }
+
+    .funcionarios-encabezado p {
+        color: #666;
+        font-size: 13px;
+    }
+
+    .funcionarios-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 25px;
+    }
+
+    .funcionarios-tab {
+        padding: 13px 23px;
+        border: 1px solid #ddd;
+        background: white;
+        color: #303030;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .funcionarios-tab.activo {
+        background: var(--oscuro);
+        border-color: var(--dorado);
+        color: white;
+        border-bottom: 3px solid var(--dorado);
+    }
+
+    .funcionarios-kpis {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(160px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .funcionarios-kpi {
+        padding: 20px;
+        background: white;
+        border-radius: 7px;
+        border-left: 4px solid var(--dorado);
+        box-shadow: 0 3px 10px #00000008;
+    }
+
+    .funcionarios-kpi span {
+        display: block;
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 9px;
+    }
+
+    .funcionarios-kpi strong {
+        font-size: 28px;
+        color: var(--oscuro);
+        font-weight: 800;
+    }
+
+    .funcionarios-kpi.verde {
+        border-left-color: var(--verde);
+    }
+
+    .funcionarios-kpi.verde strong {
+        color: var(--verde);
+    }
+
+    .funcionarios-kpi.rojo {
+        border-left-color: var(--rojo);
+    }
+
+    .funcionarios-kpi.rojo strong {
+        color: var(--rojo);
+    }
+
+    .funcionarios-panel {
+        background: white;
+        border: 1px solid var(--borde);
+        border-top: 3px solid var(--dorado);
+        border-radius: 8px;
+        padding: 22px;
+        margin-bottom: 24px;
+        box-shadow: 0 3px 12px #00000008;
+    }
+
+    .funcionarios-panel h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 17px;
+        color: var(--oscuro);
+        text-transform: uppercase;
+    }
+
+    .funcionarios-filtros {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(210px, 1fr));
+        gap: 18px;
+    }
+
+    .funcionarios-campo {
+        position: relative;
+        min-width: 0;
+    }
+
+    .funcionarios-campo label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #444;
+    }
+
+    .funcionarios-campo input,
+    .funcionarios-campo select {
+        width: 100%;
+        height: 43px;
+        border: 1px solid #d5d5d5;
+        border-radius: 5px;
+        padding: 10px 12px;
+        color: #303030;
+        background: #fff;
+        font-family: inherit;
+        font-size: 12px;
+    }
+
+    .funcionarios-campo input:focus,
+    .funcionarios-campo select:focus {
+        outline: none;
+        border-color: var(--dorado);
+        box-shadow: 0 0 0 3px #b8a15a22;
+    }
+
+    .funcionarios-acciones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .funcionarios-boton {
+        background: var(--dorado);
+        color: #242424;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 5px;
+        font-weight: 700;
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .funcionarios-boton:hover {
+        background: #a48d4b;
+    }
+
+    .funcionarios-boton.secundario {
+        background: #ededed;
+        color: #444;
+    }
+
+    .resultados-autocompletado {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        max-height: 280px;
+        overflow-y: auto;
+        box-shadow: 0 5px 14px #00000020;
+        z-index: 100;
+    }
+
+    .resultados-autocompletado[hidden] {
+        display: none !important;
+    }
+
+    .sugerencia-funcionario {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-bottom: 1px solid #eee;
+        background: #fff;
+        color: #303030;
+        text-align: left;
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .sugerencia-funcionario:hover,
+    .sugerencia-funcionario:focus {
+        background: #f3efdf;
+        outline: none;
+    }
+
+    .mensaje-autocompletado {
+        padding: 12px;
+        font-size: 12px;
+        color: #777;
+    }
+
+    .funcionarios-tabla-contenedor {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .funcionarios-tabla {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+    .funcionarios-tabla th {
+        background: var(--oscuro);
+        color: #fff;
+        text-align: left;
+        padding: 15px 12px;
+        border-bottom: 3px solid var(--dorado);
+        font-size: 11px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .funcionarios-tabla td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #e3e3e3;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+    }
+
+    .funcionarios-tabla tbody tr:nth-child(even) {
+        background: #f8f8f8;
+    }
+
+    .funcionarios-tabla tbody tr:hover {
+        background: #f3efdf;
+    }
+
+    .nombre-funcionario {
+        font-weight: 700;
+        min-width: 220px;
+    }
+
+    .estado-funcionario {
+        display: inline-block;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        background: #eeeeee;
+        color: #555;
+    }
+
+    .estado-funcionario.activo {
+        background: #e4f4ee;
+        color: #16836b;
+    }
+
+    .estado-funcionario.inactivo {
+        background: #fde9e9;
+        color: #c62828;
+    }
+
+    .resumen-resultados {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 17px;
+        color: #666;
+        font-size: 12px;
+    }
+
+    .funcionarios-paginacion {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 25px;
+    }
+
+    .funcionarios-paginacion a,
+    .funcionarios-paginacion span {
+        min-width: 37px;
+        padding: 10px 13px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        color: #333;
+        font-size: 12px;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .funcionarios-paginacion .actual {
+        background: var(--dorado);
+        color: #222;
+        border-color: var(--dorado);
+        font-weight: 700;
+    }
+
+    .funcionarios-paginacion a:hover {
+        background: #f3efdf;
+    }
+
+    /* CONSULTA INICIAL */
+
+    .consulta-inicial {
+        padding: 55px 25px;
+        text-align: center;
+        color: #666;
+    }
+
+    .consulta-inicial-icono {
+        margin-bottom: 20px;
+        color: var(--dorado);
+    }
+
+    .consulta-inicial h3 {
+        font-size: 20px;
+        text-transform: none;
+        color: #444;
+        margin-bottom: 12px;
+    }
+
+    .consulta-inicial p {
+        font-size: 13px;
+        line-height: 1.8;
+        max-width: 650px;
+        margin: auto;
+    }
+
+    .sin-resultados {
+        padding: 40px !important;
+        text-align: center;
+        color: #777;
+    }
+
+    /* PANTALLA DE ESPERA */
+
+    .carga-dashboard {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: rgba(0, 0, 0, 0.48);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(2px);
+    }
+
+    .carga-dashboard[hidden] {
+        display: none !important;
+    }
+
+    .carga-contenido {
+        width: 340px;
+        max-width: 90%;
+        padding: 35px;
+        background: white;
+        border-top: 4px solid #b8a15a;
+        border-radius: 10px;
+        box-shadow: 0 12px 45px #00000030;
+        text-align: center;
+    }
+
+    .carga-spinner {
+        width: 55px;
+        height: 55px;
+        border: 5px solid #eee;
+        border-top-color: #b8a15a;
+        border-right-color: #b8a15a;
+        border-radius: 50%;
+        margin: 0 auto 23px;
+        animation: girar 0.8s linear infinite;
+    }
+
+    .carga-contenido h3 {
+        color: #303030;
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .carga-contenido p {
+        color: #777;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    @keyframes girar {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @media (max-width: 700px) {
+
+        .funcionarios-filtros {
+            grid-template-columns: 1fr;
+        }
+
+        .funcionarios-kpis {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .funcionarios-panel {
+            padding: 15px;
+        }
+
+    }
+
+</style>
+
+
+<!-- ======================================
+     PANTALLA DE ESPERA
+======================================= -->
+
+<div id="carga-dashboard"
+     class="carga-dashboard"
+     role="status"
+     aria-live="polite"
+     hidden>
+
+    <div class="carga-contenido">
+
+        <div class="carga-spinner"></div>
+
+        <h3>Procesando consulta</h3>
+
+        <p>
+            Consultando información institucional.
+            Por favor, espere un momento.
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="funcionarios-dashboard"
+     id="funcionarios-dashboard">
+
+    <!-- ENCABEZADO -->
+
+    <div class="funcionarios-encabezado">
+
+        <h2>{{ titulo }}</h2>
+
+        <p>{{ descripcion }}</p>
+{% include 'dashboards/funcionarios/estado_sincronizacion.html' %}
+
+    </div>
+
+
+    <!-- PESTAÑAS -->
+
+    <div class="funcionarios-tabs">
+
+        {% if acceso_publicos %}
+
+        <a href="{% url 'dashboards:funcionarios:publicos' %}"
+           class="funcionarios-tab {% if tipo == 'publicos' %}activo{% endif %} enlace-carga">
+
+            Funcionarios públicos
+
+        </a>
+
+        {% endif %}
+
+        {% if acceso_financieros %}
+
+        <a href="{% url 'dashboards:funcionarios:financieros' %}"
+           class="funcionarios-tab {% if tipo == 'financieros' %}activo{% endif %} enlace-carga">
+
+            Funcionarios financieros
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- INDICADORES -->
+
+    <div class="funcionarios-kpis">
+
+        <div class="funcionarios-kpi">
+
+            <span>Total funcionarios</span>
+
+            <strong>
+                {{ indicadores.total_funcionarios|default:0|intcomma }}
+            </strong>
+
+        </div>
+
+        <div class="funcionarios-kpi verde">
+
+            <span>Funcionarios activos</span>
+
+            <strong>
+                {{ indicadores.activos|default:0|intcomma }}
+            </strong>
+
+        </div>
+
+        <div class="funcionarios-kpi rojo">
+
+            <span>Funcionarios inactivos</span>
+
+            <strong>
+                {{ indicadores.inactivos|default:0|intcomma }}
+            </strong>
+
+        </div>
+
+        <div class="funcionarios-kpi">
+
+            <span>Total entidades</span>
+
+            <strong>
+                {{ indicadores.total_entidades|default:0|intcomma }}
+            </strong>
+
+        </div>
+
+        <div class="funcionarios-kpi verde">
+
+            <span>Porcentaje de activos</span>
+
+            <strong>
+                {{ indicadores.porcentaje_activos|default:0|floatformat:2 }}%
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTROS -->
+
+    <section class="funcionarios-panel">
+
+        <h3>Filtros de consulta</h3>
+
+        <form method="post"
+              id="form-funcionarios"
+              autocomplete="off"
+              data-autocomplete-url="{% if tipo == 'publicos' %}{% url 'dashboards:funcionarios:autocompletar_publicos' %}{% else %}{% url 'dashboards:funcionarios:autocompletar_financieros' %}{% endif %}">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="entidad_id"
+                   id="entidad_id"
+                   value="{{ filtros.entidad_id|default_if_none:'' }}">
+
+
+            <div class="funcionarios-filtros">
+
+                {% if tipo == 'publicos' %}
+
+                <div class="funcionarios-campo">
+
+                    <label for="departamento">
+                        Departamento de la entidad
+                    </label>
+
+                    <select name="departamento"
+                            id="departamento">
+
+                        <option value="">
+                            Todos los departamentos
+                        </option>
+
+                        {% for item in departamentos %}
+
+                        <option value="{{ item.departamento }}"
+                            {% if filtros.departamento == item.departamento %}selected{% endif %}>
+
+                            {{ item.departamento }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="funcionarios-campo">
+                    <label for="nivel_organizacion">Nivel de organización</label>
+                    <select name="nivel_organizacion" id="nivel_organizacion">
+                        <option value="">Todos los niveles</option>
+                        {% for item in niveles_organizacion %}
+                        <option value="{{ item.nivel_organizacion }}"
+                            {% if filtros.nivel_organizacion == item.nivel_organizacion %}selected{% endif %}>
+                            {{ item.nivel_organizacion }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% endif %}
+
+
+                <!-- ENTIDAD -->
+
+                <div class="funcionarios-campo">
+
+                    <label for="entidad_texto">
+                        Entidad
+                    </label>
+
+                    <input type="text"
+                           id="entidad_texto"
+                           data-campo="entidad"
+                           value="{% if entidad_seleccionada.nombre_entidad %}{{ entidad_seleccionada.nombre_entidad }}{% else %}{{ entidad_seleccionada.nombre|default:'' }}{% endif %}"
+                           placeholder="Buscar entidad..."
+                           maxlength="200"
+                           autocomplete="off">
+
+                    <div id="resultados-entidad"
+                         class="resultados-autocompletado"
+                         hidden>
+                    </div>
+
+                </div>
+
+
+                <!-- CODIGO ENTIDAD -->
+
+                <div class="funcionarios-campo">
+
+                    <label for="codigo_entidad">
+                        Código de entidad
+                    </label>
+
+                    <input type="text"
+                           name="codigo_entidad"
+                           id="codigo_entidad"
+                           data-campo="codigo"
+                           value="{{ filtros.codigo_entidad }}"
+                           placeholder="Código de entidad..."
+                           maxlength="50"
+                           autocomplete="off">
+
+                    <div id="resultados-codigo"
+                         class="resultados-autocompletado"
+                         hidden>
+                    </div>
+
+                </div>
+
+
+                <!-- NOMBRE -->
+
+                <div class="funcionarios-campo">
+
+                    <label for="busqueda">
+                        Nombre del funcionario
+                    </label>
+
+                    <input type="text"
+                           name="busqueda"
+                           id="busqueda"
+                           data-campo="nombre"
+                           value="{{ filtros.busqueda }}"
+                           placeholder="Nombres o apellidos..."
+                           maxlength="200"
+                           autocomplete="off">
+
+                    <div id="resultados-nombre"
+                         class="resultados-autocompletado"
+                         hidden>
+                    </div>
+
+                </div>
+
+
+                <!-- USUARIO -->
+
+                <div class="funcionarios-campo">
+
+                    <label for="usuario">
+                        Usuario
+                    </label>
+
+                    <input type="text"
+                           name="usuario"
+                           id="usuario"
+                           value="{{ filtros.usuario }}"
+                           placeholder="Ingrese usuario exacto..."
+                           maxlength="200"
+                           autocomplete="off">
+
+                </div>
+
+
+                <!-- CARGO -->
+
+                <div class="funcionarios-campo">
+
+                    <label for="cargo">
+                        Cargo
+                    </label>
+
+                    <input type="text"
+                           name="cargo"
+                           id="cargo"
+                           data-campo="cargo"
+                           value="{{ filtros.cargo }}"
+                           placeholder="Buscar cargo..."
+                           maxlength="200"
+                           autocomplete="off">
+
+                    <div id="resultados-cargo"
+                         class="resultados-autocompletado"
+                         hidden>
+                    </div>
+
+                </div>
+
+
+                <!-- ROL -->
+
+                <div class="funcionarios-campo">
+
+                    <label for="rol">
+                        Rol
+                    </label>
+
+                    <select name="rol"
+                            id="rol">
+
+                        <option value="">
+                            Todos los roles
+                        </option>
+
+                        {% for rol in roles %}
+
+                        <option value="{{ rol }}"
+                            {% if filtros.rol == rol %}selected{% endif %}>
+
+                            {{ rol }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ESTADO -->
+
+                <div class="funcionarios-campo">
+
+                    <label for="estado">
+                        Estado
+                    </label>
+
+                    <select name="estado"
+                            id="estado">
+
+                        <option value="">
+                            Todos los estados
+                        </option>
+
+                        {% for estado in estados %}
+
+                        <option value="{{ estado }}"
+                            {% if filtros.estado == estado %}selected{% endif %}>
+
+                            {{ estado }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- BOTONES -->
+
+            <div class="funcionarios-acciones">
+
+                <button type="submit"
+                        class="funcionarios-boton">
+
+                    Buscar funcionarios
+
+                </button>
+
+                <button type="submit"
+                        name="limpiar"
+                        value="1"
+                        class="funcionarios-boton secundario"
+                        formnovalidate>
+
+                    Limpiar filtros
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    {% if tipo == 'publicos' %}
+        {% include 'dashboards/funcionarios/estadisticas_organizacion.html' %}
+        {% include 'dashboards/funcionarios/estadisticas_departamentales.html' %}
+        {% include 'dashboards/funcionarios/mapa_departamental.html' %}
+    {% endif %}
+
+
+    <!-- ======================================
+         RESULTADOS SOLO CON FILTROS
+    ======================================= -->
+
+    {% if hay_filtros %}
+
+    <section class="funcionarios-panel"
+             id="resultados-funcionarios">
+
+        <h3>Listado de funcionarios</h3>
+        {% if filtros.nivel_organizacion %}
+            {% if puede_exportar %}
+                <p style="color:#64748b;font-size:.85rem">
+                    La exportación por nivel de organización se habilitará al actualizar el módulo de reportes.
+                </p>
+            {% endif %}
+        {% else %}
+            {% include 'dashboards/funcionarios/exportaciones.html' %}
+        {% endif %}
+
+        <div class="resumen-resultados">
+
+            <span>
+
+                Mostrando
+
+                <strong>
+                    {{ registro_desde|intcomma }}
+                    -
+                    {{ registro_hasta|intcomma }}
+                </strong>
+
+                de
+
+                <strong>
+                    {{ total_registros|intcomma }}
+                </strong>
+
+                registros
+
+            </span>
+
+            <span>
+
+                Página {{ pagina }}
+
+                de {{ total_paginas|intcomma }}
+
+            </span>
+
+        </div>
+
+
+        <div class="funcionarios-tabla-contenedor">
+
+            <table class="funcionarios-tabla">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Nombre completo</th>
+
+                        <th>Código</th>
+
+                        <th>Entidad</th>
+
+                        {% if tipo == 'publicos' %}
+
+                        <th>Departamento</th>
+                        <th>Nivel de organización</th>
+
+                        {% endif %}
+
+                        <th>Cargo</th>
+
+                        {% if puede_ver_contactos %}
+
+                        <th>Celular</th>
+
+                        <th>Correo electrónico</th>
+
+                        {% endif %}
+
+                        <th>Roles</th>
+
+                        <th>Estado</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for funcionario in funcionarios %}
+
+                    <tr>
+
+                        <td class="nombre-funcionario">
+
+                            {{ funcionario.nombre_completo|default:"—" }}
+
+                        </td>
+
+                        <td>
+
+                            {{ funcionario.codigo_entidad|default:"—" }}
+
+                        </td>
+
+                        <td>
+
+                            {{ funcionario.nombre_entidad|default:"—" }}
+
+                        </td>
+
+                        {% if tipo == 'publicos' %}
+
+                        <td>
+
+                            {{ funcionario.departamento|default:"SIN DEPARTAMENTO REGISTRADO" }}
+
+                        </td>
+
+                        <td>{{ funcionario.nivel_organizacion|default:"SIN CLASIFICACION" }}</td>
+
+                        {% endif %}
+
+                        <td>
+
+                            {{ funcionario.cargo|default:"—" }}
+
+                        </td>
+
+                        {% if puede_ver_contactos %}
+
+                        <td>
+
+                            {{ funcionario.celular|default:"—" }}
+
+                        </td>
+
+                        <td>
+
+                            {{ funcionario.correo_electronico|default:"—" }}
+
+                        </td>
+
+                        {% endif %}
+
+                        <td>
+
+                            {{ funcionario.roles|default:"—" }}
+
+                        </td>
+
+                        <td>
+
+                            <span class="estado-funcionario {% if funcionario.estado == 'ACTIVO' %}activo{% elif funcionario.estado == 'INACTIVO' %}inactivo{% endif %}">
+
+                                {{ funcionario.estado|default:"—" }}
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="{% if tipo == 'publicos' %}{% if puede_ver_contactos %}10{% else %}8{% endif %}{% else %}{% if puede_ver_contactos %}8{% else %}6{% endif %}{% endif %}"
+                            class="sin-resultados">
+
+                            No se encontraron funcionarios
+                            con los filtros seleccionados.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- ==================================
+             PAGINACION
+        =================================== -->
+
+        {% if total_paginas > 1 %}
+
+        <nav class="funcionarios-paginacion"
+             aria-label="Paginación de funcionarios">
+
+            {% if pagina_anterior %}
+
+            <a href="?{{ querystring }}&amp;pagina=1"
+               class="enlace-paginacion">
+
+                « Primera
+
+            </a>
+
+            <a href="?{{ querystring }}&amp;pagina={{ pagina_anterior }}"
+               class="enlace-paginacion">
+
+                ‹ Anterior
+
+            </a>
+
+            {% endif %}
+
+
+            {% for numero in paginas %}
+
+                {% if numero == pagina %}
+
+                <span class="actual"
+                      aria-current="page">
+
+                    {{ numero }}
+
+                </span>
+
+                {% else %}
+
+                <a href="?{{ querystring }}&amp;pagina={{ numero }}"
+                   class="enlace-paginacion">
+
+                    {{ numero }}
+
+                </a>
+
+                {% endif %}
+
+            {% endfor %}
+
+
+            {% if pagina_siguiente %}
+
+            <a href="?{{ querystring }}&amp;pagina={{ pagina_siguiente }}"
+               class="enlace-paginacion">
+
+                Siguiente ›
+
+            </a>
+
+            <a href="?{{ querystring }}&amp;pagina={{ total_paginas }}"
+               class="enlace-paginacion">
+
+                Última »
+
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        {% endif %}
+
+    </section>
+
+
+    {% else %}
+
+
+    <!-- ======================================
+         PANTALLA INICIAL SIN FUNCIONARIOS
+    ======================================= -->
+
+    <section class="funcionarios-panel consulta-inicial">
+
+        <div class="consulta-inicial-icono">
+
+            <svg width="60"
+                 height="60"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <circle cx="10.5"
+                        cy="10.5"
+                        r="7.5">
+                </circle>
+
+                <path d="M16 16 L22 22"></path>
+
+            </svg>
+
+        </div>
+
+        <h3>Realice una consulta de funcionarios</h3>
+
+        <p>
+
+            Seleccione una entidad, código, nombre,
+            usuario, cargo, rol o estado para visualizar
+            los funcionarios correspondientes.
+
+        </p>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const formulario = document.getElementById(
+        "form-funcionarios"
+    );
+
+    const dashboard = document.getElementById(
+        "funcionarios-dashboard"
+    );
+
+    const carga = document.getElementById(
+        "carga-dashboard"
+    );
+
+    const entidadId = document.getElementById(
+        "entidad_id"
+    );
+
+    const entidadTexto = document.getElementById(
+        "entidad_texto"
+    );
+
+    const urlAutocomplete = formulario.dataset.autocompleteUrl;
+
+    let procesandoConsulta = false;
+
+    let temporizador = null;
+
+    let controlador = null;
+
+    let secuencia = 0;
+
+    const claveScroll = "funcionarios-scroll-" + location.pathname;
+
+
+    // ======================================
+    // MOSTRAR PANTALLA DE ESPERA
+    // ======================================
+
+    function mostrarCarga() {
+
+        if (procesandoConsulta) {
+            return;
+        }
+
+        procesandoConsulta = true;
+
+        cancelarAutocompletado();
+
+        cerrarSugerencias();
+
+        carga.hidden = false;
+
+        dashboard.setAttribute(
+            "aria-busy",
+            "true"
+        );
+
+        dashboard.inert = true;
+
+    }
+
+
+    function ocultarCarga() {
+
+        procesandoConsulta = false;
+
+        carga.hidden = true;
+
+        dashboard.inert = false;
+
+        dashboard.removeAttribute(
+            "aria-busy"
+        );
+
+    }
+
+
+    window.addEventListener(
+        "pageshow",
+        ocultarCarga
+    );
+
+
+    // ======================================
+    // CONSERVAR POSICION VERTICAL
+    // ======================================
+
+    function guardarScroll() {
+
+        try {
+
+            sessionStorage.setItem(
+                claveScroll,
+                String(window.scrollY)
+            );
+
+        } catch (error) {
+            // Almacenamiento no disponible.
+        }
+
+    }
+
+
+    try {
+
+        const posicion = sessionStorage.getItem(
+            claveScroll
+        );
+
+        if (posicion !== null) {
+
+            sessionStorage.removeItem(
+                claveScroll
+            );
+
+            window.scrollTo(
+                0,
+                Number(posicion)
+            );
+
+        }
+
+    } catch (error) {
+        // Almacenamiento no disponible.
+    }
+
+
+    // ======================================
+    // ENVIAR FORMULARIO
+    // ======================================
+
+    function aplicarFiltros() {
+
+        if (procesandoConsulta) {
+            return;
+        }
+
+        formulario.requestSubmit();
+
+    }
+
+
+    formulario.addEventListener(
+        "submit",
+        function (evento) {
+
+            if (procesandoConsulta) {
+
+                evento.preventDefault();
+
+                return;
+
+            }
+
+            const limpiando = (
+                evento.submitter &&
+                evento.submitter.name === "limpiar"
+            );
+
+            if (
+                !limpiando &&
+                entidadTexto.value.trim() &&
+                !entidadId.value
+            ) {
+
+                evento.preventDefault();
+
+                alert(
+                    "Seleccione una entidad de la lista de sugerencias."
+                );
+
+                entidadTexto.focus();
+
+                return;
+
+            }
+
+            guardarScroll();
+
+            mostrarCarga();
+
+        }
+    );
+
+
+    // ======================================
+    // CAMBIO AUTOMATICO DE ROL Y ESTADO
+    // ======================================
+
+
+    ["departamento", "nivel_organizacion"].forEach(function (id) {
+
+        const selector = document.getElementById(id);
+
+        if (!selector) return;
+
+        selector.addEventListener(
+            "change",
+            function () {
+
+                if (procesandoConsulta) {
+                    return;
+                }
+
+                cancelarAutocompletado();
+
+                cerrarSugerencias();
+
+                entidadId.value = "";
+
+                entidadTexto.value = "";
+
+                const codigoEntidad = formulario.querySelector(
+                    '[name="codigo_entidad"]'
+                );
+
+                if (codigoEntidad) {
+                    codigoEntidad.value = "";
+                }
+
+                aplicarFiltros();
+
+            }
+        );
+
+    });
+
+
+    ["rol", "estado"].forEach(function (id) {
+
+
+        document.getElementById(id)
+            .addEventListener(
+                "change",
+                aplicarFiltros
+            );
+
+    });
+
+
+    // ======================================
+    // AUTOCOMPLETADO
+    // ======================================
+
+    function cancelarAutocompletado() {
+
+        clearTimeout(temporizador);
+
+        secuencia++;
+
+        if (controlador) {
+
+            controlador.abort();
+
+            controlador = null;
+
+        }
+
+    }
+
+
+    function cerrarSugerencias() {
+
+        document.querySelectorAll(
+            ".resultados-autocompletado"
+        ).forEach(function (contenedor) {
+
+            contenedor.hidden = true;
+
+        });
+
+    }
+
+
+    function mostrarMensaje(
+        contenedor,
+        mensaje
+    ) {
+
+        contenedor.replaceChildren();
+
+        const elemento = document.createElement(
+            "div"
+        );
+
+        elemento.className = "mensaje-autocompletado";
+
+        elemento.textContent = mensaje;
+
+        contenedor.appendChild(elemento);
+
+        contenedor.hidden = false;
+
+    }
+
+
+    function crearParametros(
+        campo,
+        termino
+    ) {
+
+        const parametros = new URLSearchParams();
+
+        parametros.set("campo", campo);
+
+        parametros.set("q", termino);
+
+        const datos = new FormData(formulario);
+
+        const excluir = [
+            "csrfmiddlewaretoken",
+            "usuario"
+        ];
+
+        if (campo === "nombre") {
+            excluir.push("busqueda");
+        }
+
+        if (campo === "cargo") {
+            excluir.push("cargo");
+        }
+
+        if (campo === "entidad") {
+            excluir.push("entidad_id");
+        }
+
+        if (campo === "codigo") {
+            excluir.push("codigo_entidad");
+        }
+
+        for (const [nombre, valor] of datos.entries()) {
+
+            if (
+                !excluir.includes(nombre) &&
+                valor
+            ) {
+
+                parametros.set(
+                    nombre,
+                    valor
+                );
+
+            }
+
+        }
+
+        return parametros;
+
+    }
+
+
+    function seleccionarResultado(
+        campo,
+        resultado,
+        input
+    ) {
+
+        if (procesandoConsulta) {
+            return;
+        }
+
+        if (campo === "entidad") {
+
+            entidadId.value = resultado.id || "";
+
+            entidadTexto.value = resultado.nombre || "";
+
+        } else if (campo === "codigo") {
+
+            input.value = resultado.codigo || "";
+
+        } else {
+
+            input.value = resultado.valor || "";
+
+        }
+
+        cerrarSugerencias();
+
+        aplicarFiltros();
+
+    }
+
+
+    async function buscarSugerencias(
+        input,
+        campo,
+        contenedor
+    ) {
+
+        if (procesandoConsulta) {
+            return;
+        }
+
+        cancelarAutocompletado();
+
+        const termino = input.value.trim();
+
+        const minimos = {
+
+            entidad: 2,
+
+            codigo: 1,
+
+            nombre: 3,
+
+            cargo: 3
+
+        };
+
+        if (termino.length < minimos[campo]) {
+
+            contenedor.hidden = true;
+
+            return;
+
+        }
+
+        controlador = new AbortController();
+
+        const numeroSolicitud = secuencia;
+
+        mostrarMensaje(
+            contenedor,
+            "Buscando..."
+        );
+
+        try {
+
+            const parametros = crearParametros(
+                campo,
+                termino
+            );
+
+            const respuesta = await fetch(
+
+                urlAutocomplete + "?" + parametros.toString(),
+
+                {
+
+                    signal: controlador.signal,
+
+                    credentials: "same-origin",
+
+                    cache: "no-store",
+
+                    headers: {
+                        "Accept": "application/json"
+                    }
+
+                }
+
+            );
+
+            if (!respuesta.ok) {
+
+                throw new Error(
+                    "Error en la consulta"
+                );
+
+            }
+
+            const datos = await respuesta.json();
+
+            if (
+                procesandoConsulta ||
+                numeroSolicitud !== secuencia
+            ) {
+
+                return;
+
+            }
+
+            contenedor.replaceChildren();
+
+            const resultados = datos.resultados || [];
+
+            if (!resultados.length) {
+
+                mostrarMensaje(
+                    contenedor,
+                    "No se encontraron coincidencias."
+                );
+
+                return;
+
+            }
+
+            resultados.forEach(function (resultado) {
+
+                const boton = document.createElement(
+                    "button"
+                );
+
+                boton.type = "button";
+
+                boton.className = "sugerencia-funcionario";
+
+                if (campo === "entidad") {
+
+                    boton.textContent = resultado.nombre;
+
+                } else if (campo === "codigo") {
+
+                    boton.textContent = resultado.codigo;
+
+                } else {
+
+                    boton.textContent = resultado.valor;
+
+                }
+
+                boton.addEventListener(
+                    "click",
+                    function () {
+
+                        seleccionarResultado(
+                            campo,
+                            resultado,
+                            input
+                        );
+
+                    }
+                );
+
+                contenedor.appendChild(boton);
+
+            });
+
+            contenedor.hidden = false;
+
+        } catch (error) {
+
+            if (
+                error.name === "AbortError" ||
+                numeroSolicitud !== secuencia ||
+                procesandoConsulta
+            ) {
+
+                return;
+
+            }
+
+            mostrarMensaje(
+                contenedor,
+                "No fue posible completar la búsqueda."
+            );
+
+        }
+
+    }
+
+
+    // ======================================
+    // EVENTOS DE CAMPOS AUTOCOMPLETABLES
+    // ======================================
+
+    document.querySelectorAll(
+        "[data-campo]"
+    ).forEach(function (input) {
+
+        const campo = input.dataset.campo;
+
+        const contenedor = document.getElementById(
+            "resultados-" + campo
+        );
+
+        let valorAplicado = input.value.trim();
+
+        input.addEventListener(
+            "input",
+            function () {
+
+                if (procesandoConsulta) {
+                    return;
+                }
+
+                cancelarAutocompletado();
+
+                cerrarSugerencias();
+
+                if (campo === "entidad") {
+
+                    entidadId.value = "";
+
+                }
+
+                if (!input.value.trim()) {
+
+                    if (
+                        valorAplicado &&
+                        (
+                            campo === "entidad" ||
+                            campo === "codigo"
+                        )
+                    ) {
+
+                        aplicarFiltros();
+
+                    }
+
+                    return;
+
+                }
+
+                temporizador = setTimeout(
+                    function () {
+
+                        buscarSugerencias(
+                            input,
+                            campo,
+                            contenedor
+                        );
+
+                    },
+                    450
+                );
+
+            }
+        );
+
+
+        // NAVEGACION CON TECLADO
+
+        input.addEventListener(
+            "keydown",
+            function (evento) {
+
+                if (evento.key === "Escape") {
+
+                    cancelarAutocompletado();
+
+                    cerrarSugerencias();
+
+                }
+
+                if (
+                    evento.key === "ArrowDown" &&
+                    !contenedor.hidden
+                ) {
+
+                    const primeraSugerencia =
+                        contenedor.querySelector("button");
+
+                    if (primeraSugerencia) {
+
+                        evento.preventDefault();
+
+                        primeraSugerencia.focus();
+
+                    }
+
+                }
+
+            }
+        );
+
+
+        contenedor.addEventListener(
+            "keydown",
+            function (evento) {
+
+                const botones = Array.from(
+                    contenedor.querySelectorAll("button")
+                );
+
+                const indice = botones.indexOf(
+                    document.activeElement
+                );
+
+                if (evento.key === "ArrowDown") {
+
+                    evento.preventDefault();
+
+                    botones[
+                        Math.min(
+                            indice + 1,
+                            botones.length - 1
+                        )
+                    ]?.focus();
+
+                }
+
+                if (evento.key === "ArrowUp") {
+
+                    evento.preventDefault();
+
+                    if (indice <= 0) {
+
+                        input.focus();
+
+                    } else {
+
+                        botones[indice - 1].focus();
+
+                    }
+
+                }
+
+                if (evento.key === "Escape") {
+
+                    cerrarSugerencias();
+
+                    input.focus();
+
+                }
+
+            }
+        );
+
+    });
+
+
+    // ======================================
+    // CERRAR SUGERENCIAS AL HACER CLIC FUERA
+    // ======================================
+
+    document.addEventListener(
+        "click",
+        function (evento) {
+
+            if (!evento.target.closest(
+                ".funcionarios-campo"
+            )) {
+
+                cancelarAutocompletado();
+
+                cerrarSugerencias();
+
+            }
+
+        }
+    );
+
+
+    // ======================================
+    // PAGINACION Y CAMBIO DE DASHBOARD
+    // ======================================
+
+    document.querySelectorAll(
+        ".enlace-paginacion, .enlace-carga"
+    ).forEach(function (enlace) {
+
+        enlace.addEventListener(
+            "click",
+            function (evento) {
+
+                if (
+                    evento.ctrlKey ||
+                    evento.metaKey ||
+                    evento.shiftKey ||
+                    evento.altKey
+                ) {
+
+                    return;
+
+                }
+
+                if (procesandoConsulta) {
+
+                    evento.preventDefault();
+
+                    return;
+
+                }
+
+                if (enlace.classList.contains(
+                    "enlace-paginacion"
+                )) {
+
+                    guardarScroll();
+
+                }
+
+                mostrarCarga();
+
+            }
+        );
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

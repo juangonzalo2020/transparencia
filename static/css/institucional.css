@@ -1,0 +1,664 @@
+
+/* ==========================================
+   TIPOGRAFIA INSTITUCIONAL
+   ========================================== */
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-ExtraBold.ttf') format('truetype');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Black.ttf') format('truetype');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+
+/* ==========================================
+   COLORES INSTITUCIONALES
+   ========================================== */
+
+:root {
+    --dorado: #BCA45E;
+    --dorado-oscuro: #80692F;
+    --dorado-claro: #F3EEDD;
+
+    --gris-oscuro: #303030;
+    --gris-negro: #242424;
+    --gris-medio: #666666;
+
+    --fondo: #F4F4F4;
+    --blanco: #FFFFFF;
+    --texto: #303030;
+    --borde: #E0E0E0;
+
+    --verde: #16836B;
+    --rojo: #B91C1C;
+
+    /* Compatibilidad con estilos anteriores */
+
+    --azul: var(--gris-oscuro);
+    --azul-oscuro: var(--gris-negro);
+
+    --fuente: 'Montserrat', Arial, sans-serif;
+}
+
+
+/* ==========================================
+   CONFIGURACION GENERAL
+   ========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font-family: var(--fuente);
+    font-size: 14px;
+    font-weight: 400;
+    background: var(--fondo);
+    color: var(--texto);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--fuente);
+    color: var(--gris-oscuro);
+    font-weight: 800;
+}
+
+p {
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+    color: var(--gris-oscuro);
+}
+
+button, input, select, textarea {
+    font-family: var(--fuente);
+}
+
+button, a, input, select {
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+:focus-visible {
+    outline: 2px solid var(--dorado-oscuro);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   BANDERA Y PORTADA INSTITUCIONAL
+   ========================================== */
+
+.tricolor {
+    height: 6px;
+    flex-shrink: 0;
+    background: linear-gradient(
+        to right,
+        #C62828 33.33%,
+        #FBC02D 33.33%,
+        #FBC02D 66.66%,
+        #388E3C 66.66%
+    );
+}
+
+.portada {
+    width: 100%;
+    display: block;
+    height: auto;
+}
+
+
+/* ==========================================
+   CABECERA INSTITUCIONAL
+   ========================================== */
+
+.cabecera {
+    background: var(--blanco);
+    padding: 18px 30px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 3px solid var(--dorado);
+}
+
+.logo {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.cabecera h1 {
+    color: var(--gris-oscuro);
+    font-size: 24px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+    margin: 0 0 5px;
+}
+
+.cabecera p {
+    margin: 0;
+    color: var(--dorado-oscuro);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+
+/* ==========================================
+   INICIO DE SESION
+   ========================================== */
+
+.login-contenedor {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--blanco);
+    padding: 35px;
+    border-radius: 12px;
+    border-top: 5px solid var(--dorado);
+    box-shadow: 0 8px 30px #00000012;
+}
+
+.login-logo {
+    display: block;
+    width: 95px;
+    height: 95px;
+    object-fit: contain;
+    margin: 0 auto 20px;
+}
+
+.login-card h2 {
+    color: var(--gris-oscuro);
+    text-align: center;
+    font-weight: 800;
+    font-size: 23px;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+}
+
+.subtitulo {
+    text-align: center;
+    color: var(--gris-medio);
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 25px;
+}
+
+
+/* ==========================================
+   FORMULARIOS Y FILTROS
+   ========================================== */
+
+.campo {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gris-oscuro);
+    margin-bottom: 8px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background: var(--blanco);
+    color: var(--gris-oscuro);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid #BCA45E35;
+    border-color: var(--dorado-oscuro);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #777777;
+    font-weight: 400;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+    background: #EEEEEE;
+    color: #777777;
+    cursor: not-allowed;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    width: auto;
+    accent-color: var(--dorado-oscuro);
+}
+
+
+/* ==========================================
+   BOTONES
+   ========================================== */
+
+.boton {
+    display: inline-block;
+    background: var(--dorado);
+    color: var(--gris-negro);
+    border: none;
+    border-radius: 6px;
+    padding: 13px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+}
+
+.boton:hover {
+    background: var(--gris-oscuro);
+    color: var(--blanco);
+}
+
+.boton-completo {
+    width: 100%;
+}
+
+.boton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   MENSAJES Y ALERTAS
+   ========================================== */
+
+.alerta {
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    background: var(--dorado-claro);
+    color: var(--gris-oscuro);
+    border-left: 4px solid var(--dorado);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.alerta-error, .errorlist {
+    background: #FDECEC;
+    color: var(--rojo);
+    padding: 12px 25px;
+    border-radius: 6px;
+    font-size: 13px;
+    border-left: 4px solid var(--rojo);
+}
+
+.helptext {
+    display: block;
+    font-size: 12px;
+    color: var(--gris-medio);
+    margin-top: 8px;
+}
+
+
+/* ==========================================
+   ESTRUCTURA PRINCIPAL
+   ========================================== */
+
+.sistema {
+    display: flex;
+    flex: 1;
+    min-height: 500px;
+}
+
+
+/* ==========================================
+   MENU LATERAL
+   ========================================== */
+
+.sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--gris-oscuro);
+    color: var(--blanco);
+    padding: 25px 15px;
+    border-right: 3px solid var(--dorado);
+}
+
+.sidebar h3 {
+    color: var(--blanco);
+    font-size: 16px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin: 0 0 25px;
+    padding: 0 12px;
+}
+
+.menu-titulo {
+    font-size: 11px;
+    color: #D6BF7C;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 25px 12px 10px;
+}
+
+.menu-link {
+    display: block;
+    color: var(--blanco);
+    padding: 13px 12px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.menu-link:hover,
+.menu-link.activo {
+    background: var(--dorado);
+    color: var(--gris-negro);
+    font-weight: 700;
+}
+
+.usuario-info {
+    margin-top: 30px;
+    padding: 15px 12px;
+    border-top: 1px solid #FFFFFF30;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.usuario-info strong {
+    display: block;
+    color: #D6BF7C;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.boton-salir {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--dorado);
+    color: var(--blanco);
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 15px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.boton-salir:hover {
+    background: var(--dorado);
+    color: var(--gris-negro);
+}
+
+
+/* ==========================================
+   CONTENIDO PRINCIPAL
+   ========================================== */
+
+.contenido {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+}
+
+.contenido h2 {
+    color: var(--gris-oscuro);
+    font-size: 24px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+.contenido h2::after {
+    content: '';
+    display: block;
+    width: 65px;
+    height: 4px;
+    background: var(--dorado);
+    margin-top: 10px;
+}
+
+.contenido h3 {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+
+/* ==========================================
+   INDICADORES GENERALES
+   ========================================== */
+
+.indicador {
+    background: var(--blanco);
+    border-left: 5px solid var(--dorado);
+    padding: 22px;
+    border-radius: 8px;
+    box-shadow: 0 3px 12px #00000008;
+    margin: 25px 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.indicador strong {
+    display: block;
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--gris-oscuro);
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================
+   TARJETAS DE DASHBOARDS
+   ========================================== */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 20px;
+}
+
+.dashboard-card {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-top: 4px solid var(--dorado);
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 3px 12px #00000008;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #00000012;
+}
+
+.dashboard-card h3 {
+    color: var(--gris-oscuro);
+    font-weight: 800;
+    font-size: 17px;
+    margin: 15px 0 10px;
+}
+
+.dashboard-card p {
+    font-size: 13px;
+    line-height: 1.7;
+    flex: 1;
+}
+
+.dashboard-icono {
+    font-size: 34px;
+    color: var(--dorado);
+}
+
+.categoria {
+    color: var(--dorado-oscuro);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+
+/* ==========================================
+   PIE DE PAGINA
+   ========================================== */
+
+.pie {
+    background: var(--gris-negro);
+    color: var(--blanco);
+    text-align: center;
+    padding: 18px;
+    font-size: 11px;
+    font-weight: 500;
+    border-top: 3px solid var(--dorado);
+}
+
+
+/* ==========================================
+   DISPOSITIVOS MOVILES
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    .sistema {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 3px solid var(--dorado);
+    }
+
+    .contenido {
+        padding: 20px;
+    }
+
+    .contenido h2 {
+        font-size: 20px;
+    }
+
+    .cabecera {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .cabecera h1 {
+        font-size: 17px;
+    }
+
+    .cabecera p {
+        font-size: 10px;
+    }
+
+    .logo {
+        width: 55px;
+        height: 55px;
+    }
+
+    .login-card {
+        padding: 25px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* ==========================================
+   ACCESIBILIDAD
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .dashboard-card:hover {
+        transform: none;
+    }
+
+}

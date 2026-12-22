@@ -1,0 +1,86 @@
+{% load humanize %}
+
+<section class="funcionarios-panel fno-panel" aria-labelledby="fno-titulo">
+    <h3 id="fno-titulo">Funcionarios por nivel de organización</h3>
+    <p class="fno-descripcion">
+        Distribución según los filtros aplicados. El nivel de organización no sustituye al departamento de la entidad.
+    </p>
+
+    {% if estadisticas_organizacion.niveles %}
+    <div class="fno-resumen">
+        <div>
+            <span>Funcionarios</span>
+            <strong>{{ estadisticas_organizacion.total|intcomma }}</strong>
+        </div>
+        <div>
+            <span>Categorías mostradas</span>
+            <strong>{{ estadisticas_organizacion.total_niveles|intcomma }}</strong>
+        </div>
+        <div>
+            <span>Sin clasificación</span>
+            <strong>{{ estadisticas_organizacion.sin_clasificacion|intcomma }}</strong>
+        </div>
+    </div>
+
+    <div class="fno-tabla-wrap">
+        <table class="fno-tabla">
+            <thead>
+                <tr>
+                    <th scope="col">Nivel de organización</th>
+                    <th scope="col">Funcionarios</th>
+                    <th scope="col">% del total</th>
+                    <th scope="col">Entidades</th>
+                    <th scope="col">Activos</th>
+                    <th scope="col">Inactivos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in estadisticas_organizacion.niveles %}
+                <tr>
+                    <th scope="row">{{ item.nivel_organizacion }}</th>
+                    <td>
+                        <div class="fno-barra-fila">
+                            <div class="fno-barra" aria-hidden="true">
+                                <div style="width:{% widthratio item.total_funcionarios estadisticas_organizacion.maximo_funcionarios 100 %}%"
+                                     class="{% if item.nivel_organizacion == 'SIN CLASIFICACION' %}fno-sin{% endif %}"></div>
+                            </div>
+                            <strong>{{ item.total_funcionarios|intcomma }}</strong>
+                        </div>
+                    </td>
+                    <td>{{ item.porcentaje_total|floatformat:2 }}%</td>
+                    <td>{{ item.total_entidades|intcomma }}</td>
+                    <td class="fno-activo">{{ item.activos|intcomma }}</td>
+                    <td class="fno-inactivo">{{ item.inactivos|intcomma }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <p class="fno-descripcion">No se encontraron funcionarios con los filtros seleccionados.</p>
+    {% endif %}
+</section>
+
+<style>
+.fno-panel { margin-top:18px; }
+.fno-descripcion { font-size:.86rem;color:#64748b;line-height:1.5; }
+.fno-resumen { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0; }
+.fno-resumen > div { padding:14px;border:1px solid #dce3eb;border-radius:8px;background:#f8fafc; }
+.fno-resumen span { display:block;color:#64748b;font-size:.8rem; }
+.fno-resumen strong { display:block;font-size:1.45rem;color:#17365d;margin-top:5px; }
+.fno-tabla-wrap { overflow-x:auto; }
+.fno-tabla { width:100%;border-collapse:collapse;min-width:720px;font-size:.83rem; }
+.fno-tabla th,.fno-tabla td { padding:11px 10px;border-bottom:1px solid #e2e8f0;text-align:right; }
+.fno-tabla th:first-child,.fno-tabla td:first-child { text-align:left; }
+.fno-tabla thead th { background:#f4f6f9;color:#334155;font-weight:600; }
+.fno-tabla tbody th { color:#334155;font-weight:500; }
+.fno-barra-fila { display:flex;align-items:center;gap:10px; }
+.fno-barra { background:#edf2f7;height:12px;border-radius:4px;flex:1;min-width:90px;overflow:hidden; }
+.fno-barra > div { height:100%;background:#17365d;border-radius:4px; }
+.fno-barra > div.fno-sin { background:#c5a059; }
+.fno-barra-fila strong { min-width:44px;text-align:right;color:#17365d; }
+.fno-activo { color:#16836b; }
+.fno-inactivo { color:#c62828; }
+@media(max-width:600px) { .fno-resumen { grid-template-columns:1fr; } }
+</style>

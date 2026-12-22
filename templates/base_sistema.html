@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block contenido %}
+
+<header class="cabecera">
+
+    <img class="logo"
+         src="{% static 'img/logo.png' %}"
+         alt="Logotipo institucional">
+
+    <div>
+
+        <h1>
+            Plataforma Institucional de Inteligencia de Negocios
+        </h1>
+
+        <p>
+            Presidencia del Estado Plurinacional de Bolivia
+        </p>
+
+    </div>
+
+</header>
+
+<div class="sistema">
+
+    <aside class="sidebar">
+
+        <h3>PLATAFORMA BI</h3>
+
+        <!-- MENU PRINCIPAL -->
+
+        <div class="menu-titulo">
+            MENÚ PRINCIPAL
+        </div>
+
+        <a class="menu-link"
+           href="{% url 'panel:inicio' %}">
+
+            Inicio
+
+        </a>
+
+        <a class="menu-link"
+           href="{% url 'panel:inicio' %}#dashboards">
+
+            Mis dashboards
+
+        </a>
+
+        <!-- ADMINISTRACION -->
+
+        {% if request.user.is_superuser %}
+
+            <div class="menu-titulo">
+                ADMINISTRACIÓN
+            </div>
+
+            <a class="menu-link"
+               href="{% url 'admin:usuarios_usuario_changelist' %}">
+
+                Usuarios
+
+            </a>
+
+            <a class="menu-link"
+               href="{% url 'admin:dashboards_dashboard_changelist' %}">
+
+                Dashboards
+
+            </a>
+
+            <a class="menu-link"
+               href="{% url 'admin:dashboards_permisodashboard_changelist' %}">
+
+                Permisos de acceso
+
+            </a>
+
+            <a class="menu-link"
+               href="{% url 'admin:index' %}">
+
+                Administración general
+            </a>
+{% if request.user.is_authenticated and request.user.is_active and request.user.is_staff and request.user.is_superuser and not request.user.debe_cambiar_password %}
+
+    <a class="menu-link"
+       href="{% url 'sincronizacion:inicio' %}"
+
+       {% if request.resolver_match.namespace == 'sincronizacion' %}
+           aria-current="page"
+       {% endif %}>
+
+        Sincronización SITPRECO
+
+    </a>
+
+{% endif %}
+
+        {% endif %}
+
+        <!-- AUDITORIA Y CONTROL -->
+
+        {% if request.user.is_authenticated and request.user.is_active and request.user.is_staff and request.user.is_superuser and not request.user.debe_cambiar_password %}
+
+            <div class="menu-titulo">
+                AUDITORÍA Y CONTROL
+            </div>
+
+            <a class="menu-link"
+               href="{% url 'auditoria:inicio' %}"
+               {% if request.resolver_match.namespace == 'auditoria' %}
+                   aria-current="page"
+               {% endif %}>
+
+                Auditoría y trazabilidad
+
+            </a>
+
+            <a class="menu-link"
+               href="{% url 'monitoreo:inicio' %}"
+               {% if request.resolver_match.namespace == 'monitoreo' %}
+                   aria-current="page"
+               {% endif %}>
+
+                Monitoreo y seguridad
+
+            </a>
+
+        {% endif %}
+
+        <!-- MI CUENTA -->
+
+        <div class="menu-titulo">
+            MI CUENTA
+        </div>
+
+        <a class="menu-link"
+           href="{% url 'usuarios:cambiar_password' %}">
+
+            Cambiar contraseña
+
+        </a>
+
+        <!-- INFORMACION DEL USUARIO -->
+
+        <div class="usuario-info">
+
+            <strong>
+                {{ request.user.get_full_name|default:request.user.username }}
+            </strong>
+
+            {{ request.user.get_rol_display }}
+
+            <br>
+
+            {{ request.user.unidad }}
+
+            <form method="post"
+                  action="{% url 'usuarios:logout' %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="boton-salir">
+
+                    Cerrar sesión
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <main class="contenido">
+
+        {% for mensaje in messages %}
+
+            <div class="alerta">
+                {{ mensaje }}
+            </div>
+
+        {% endfor %}
+
+        {% block contenido_sistema %}
+        {% endblock %}
+
+    </main>
+
+</div>
+
+{% endblock %}

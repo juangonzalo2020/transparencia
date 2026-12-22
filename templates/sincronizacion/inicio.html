@@ -1,0 +1,697 @@
+{% extends 'base_sistema.html' %}
+
+{% block titulo %}
+Sincronización SITPRECO | Plataforma BI
+{% endblock %}
+
+{% block contenido_sistema %}
+
+<style>
+
+.sync-contenedor {
+    margin-top: 20px;
+}
+
+.sync-tarjeta {
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-top: 3px solid #b9a35d;
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.04);
+}
+
+.sync-indicadores {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(200px, 1fr)
+    );
+    gap: 18px;
+}
+
+.sync-indicador {
+    background: #ffffff;
+    padding: 22px;
+    border-radius: 8px;
+    border-left: 4px solid #b9a35d;
+    box-shadow: 0 4px 12px rgba(0,0,0,.04);
+    margin-bottom: 24px;
+}
+
+.sync-numero {
+    display: block;
+    font-size: 30px;
+    font-weight: 800;
+    color: #9a8242;
+    margin-bottom: 6px;
+}
+
+.sync-etiqueta {
+    font-size: 13px;
+    color: #555555;
+}
+
+.campo-token {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    margin: 10px 0 20px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.sync-boton {
+    background: #b9a35d;
+    border: none;
+    color: #252525;
+    padding: 13px 24px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 18px;
+}
+
+.sync-boton:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.sync-aviso {
+    border-left: 4px solid #b9a35d;
+    background: #f6f3e8;
+    padding: 15px;
+    font-size: 13px;
+    border-radius: 5px;
+    margin: 15px 0;
+}
+
+.sync-progreso {
+    width: 100%;
+    height: 18px;
+    accent-color: #b9a35d;
+    margin: 12px 0;
+}
+
+.sync-tabla-contenedor {
+    overflow-x: auto;
+}
+
+.sync-tabla {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 12px;
+}
+
+.sync-tabla th {
+    background: #303030;
+    color: #ffffff;
+    text-align: left;
+    padding: 14px 12px;
+}
+
+.sync-tabla td {
+    border-bottom: 1px solid #e4e4e4;
+    padding: 14px 12px;
+}
+
+.sync-tabla tr:nth-child(even) {
+    background: #f8f8f8;
+}
+
+.sync-estado {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.sync-EXITOSA {
+    background: #e4f4ed;
+    color: #16705a;
+}
+
+.sync-EN_CURSO {
+    background: #f7efd9;
+    color: #8b6d24;
+}
+
+.sync-ERROR,
+.sync-INTERRUMPIDA {
+    background: #fbe8e8;
+    color: #a12b2b;
+}
+
+.sync-codigo {
+    font-size: 11px;
+    color: #777777;
+    overflow-wrap: anywhere;
+}
+
+.sync-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #ececec;
+    border-top-color: #b9a35d;
+    border-radius: 50%;
+    animation: girar-sync .9s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+@keyframes girar-sync {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.errorlist {
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+</style>
+
+
+<h2>SINCRONIZACIÓN SITPRECO</h2>
+
+<p>
+    Actualización del directorio institucional de
+    funcionarios públicos y financieros.
+</p>
+
+
+<div class="sync-contenedor">
+
+    <div class="sync-aviso">
+
+        <strong>Última sincronización desde la plataforma:</strong>
+
+        {% if ultima %}
+
+            {{ ultima.fecha_fin|date:"d/m/Y H:i:s" }}
+
+        {% else %}
+
+            Todavía no existen sincronizaciones
+            web finalizadas correctamente.
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- INDICADORES -->
+
+    <div class="sync-indicadores">
+
+        <div class="sync-indicador">
+
+            <span class="sync-numero">
+
+                {% if ultima %}
+                    {{ ultima.publicos_recibidos }}
+                {% else %}
+                    —
+                {% endif %}
+
+            </span>
+
+            <span class="sync-etiqueta">
+                Funcionarios no financieros
+            </span>
+
+        </div>
+
+        <div class="sync-indicador">
+
+            <span class="sync-numero">
+
+                {% if ultima %}
+                    {{ ultima.financieros_recibidos }}
+                {% else %}
+                    —
+                {% endif %}
+
+            </span>
+
+            <span class="sync-etiqueta">
+                Funcionarios financieros
+            </span>
+
+        </div>
+
+        <div class="sync-indicador">
+
+            <span class="sync-numero">
+
+                {% if ultima %}
+                    {{ ultima.total_procesados }}
+                {% else %}
+                    —
+                {% endif %}
+
+            </span>
+
+            <span class="sync-etiqueta">
+                Total de registros procesados
+            </span>
+
+        </div>
+
+    </div>
+
+
+    {% if activa %}
+
+    <!-- PROGRESO EN TIEMPO REAL -->
+
+    <section class="sync-tarjeta"
+             id="sync-activa"
+             data-url="{% url 'sincronizacion:estado' activa.codigo %}">
+
+        <h3>
+
+            <span class="sync-spinner"></span>
+
+            Sincronización en curso
+
+        </h3>
+
+        <p id="sync-fase" aria-live="polite">
+            {{ activa.fase }}
+        </p>
+
+        <div class="sync-aviso">
+
+            Puede continuar utilizando otros módulos.
+            La sincronización no requiere mantener
+            abierta esta página.
+
+        </div>
+
+        <strong>Funcionarios públicos</strong>
+
+        <progress id="progreso-publicos"
+                  class="sync-progreso"
+                  max="{{ activa.publicos_api|default:1 }}"
+                  value="{{ activa.publicos_recibidos }}">
+
+        </progress>
+
+        <p id="cantidad-publicos">
+
+            {{ activa.publicos_recibidos }}
+            de {{ activa.publicos_api }} registros
+
+        </p>
+
+        <strong>Funcionarios financieros</strong>
+
+        <progress id="progreso-financieros"
+                  class="sync-progreso"
+                  max="{{ activa.financieros_api|default:1 }}"
+                  value="{{ activa.financieros_recibidos }}">
+
+        </progress>
+
+        <p id="cantidad-financieros">
+
+            {{ activa.financieros_recibidos }}
+            de {{ activa.financieros_api }} registros
+
+        </p>
+
+        <p class="sync-codigo">
+
+            Código de seguimiento:
+            {{ activa.codigo }}
+
+        </p>
+
+    </section>
+
+    {% else %}
+
+    <!-- FORMULARIO -->
+
+    <section class="sync-tarjeta">
+
+        <h3>Nueva sincronización</h3>
+
+        <p>
+            Introduzca un token vigente obtenido
+            desde el sistema SITPRECO.
+        </p>
+
+        <form method="post"
+              action="{% url 'sincronizacion:iniciar' %}"
+              id="formulario-sync"
+              autocomplete="off">
+
+            {% csrf_token %}
+
+            {{ formulario.non_field_errors }}
+
+            <label for="{{ formulario.token.id_for_label }}">
+
+                <strong>Bearer Token SITPRECO</strong>
+
+            </label>
+
+            {{ formulario.token }}
+
+            {{ formulario.token.errors }}
+
+            <div>
+
+                <label>
+
+                    {{ formulario.permitir_diferencia_publicos }}
+
+                    {{ formulario.permitir_diferencia_publicos.label }}
+
+                </label>
+
+                {{ formulario.permitir_diferencia_publicos.errors }}
+
+            </div>
+
+            <div class="sync-aviso">
+
+                Esta autorización permite diferencias
+                del contador de funcionarios públicos
+                compatibles con las relaciones de roles,
+                con un desfase residual máximo de un registro.
+                Las demás validaciones permanecen activas.
+
+            </div>
+
+            <button type="submit"
+                    id="boton-sync"
+                    class="sync-boton">
+
+                Iniciar sincronización
+
+            </button>
+
+        </form>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- HISTORIAL -->
+
+    <section class="sync-tarjeta">
+
+        <h3>Historial de sincronizaciones</h3>
+
+        <div class="sync-tabla-contenedor">
+
+            <table class="sync-tabla">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Fecha y hora</th>
+
+                        <th>Responsable</th>
+
+                        <th>Públicos</th>
+
+                        <th>Financieros</th>
+
+                        <th>Total</th>
+
+                        <th>Duración</th>
+
+                        <th>Estado</th>
+
+                        <th>Resultado</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for registro in historial %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ registro.fecha_inicio|date:"d/m/Y H:i:s" }}
+
+                            <div class="sync-codigo">
+
+                                {{ registro.codigo }}
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            {% if registro.solicitado_por %}
+
+                                {{ registro.solicitado_por.get_full_name|default:registro.solicitado_por.username }}
+
+                            {% else %}
+
+                                Usuario no disponible
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ registro.publicos_recibidos }}
+                        </td>
+
+                        <td>
+                            {{ registro.financieros_recibidos }}
+                        </td>
+
+                        <td>
+                            {{ registro.total_procesados }}
+                        </td>
+
+                        <td>
+
+                            {% if registro.fecha_fin %}
+
+                                {{ registro.duracion_segundos }} s
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <span class="sync-estado sync-{{ registro.estado }}">
+
+                                {{ registro.get_estado_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ registro.mensaje|default:registro.fase }}
+
+                            {% if registro.diferencia_autorizada %}
+
+                                <div class="sync-codigo">
+
+                                    Diferencia del contador autorizada.
+
+                                </div>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8">
+
+                            No existen sincronizaciones registradas.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const formulario = document.getElementById(
+        "formulario-sync"
+    );
+
+    const boton = document.getElementById(
+        "boton-sync"
+    );
+
+    if (formulario && boton) {
+
+        formulario.addEventListener("submit", function () {
+
+            boton.disabled = true;
+
+            boton.textContent = "Iniciando sincronización...";
+
+        });
+
+    }
+
+    const activa = document.getElementById(
+        "sync-activa"
+    );
+
+    if (!activa) {
+
+        return;
+
+    }
+
+    const url = activa.dataset.url;
+
+
+    function actualizarBarra(tipo, recibidos, total) {
+
+        const barra = document.getElementById(
+            "progreso-" + tipo
+        );
+
+        barra.max = total || 1;
+
+        barra.value = recibidos || 0;
+
+        document.getElementById(
+            "cantidad-" + tipo
+
+        ).textContent =
+
+            Number(recibidos).toLocaleString("es-BO")
+
+            + " de "
+
+            + Number(total).toLocaleString("es-BO")
+
+            + " registros";
+
+    }
+
+
+    async function consultarEstado() {
+
+        try {
+
+            const respuesta = await fetch(url, {
+
+                method: "GET",
+
+                credentials: "same-origin",
+
+                cache: "no-store",
+
+                headers: {
+
+                    "Accept": "application/json"
+
+                }
+
+            });
+
+            if (!respuesta.ok) {
+
+                throw new Error("Consulta no disponible");
+
+            }
+
+            const datos = await respuesta.json();
+
+            document.getElementById(
+                "sync-fase"
+            ).textContent = datos.fase;
+
+            actualizarBarra(
+
+                "publicos",
+
+                datos.publicos_recibidos,
+
+                datos.publicos_api
+
+            );
+
+            actualizarBarra(
+
+                "financieros",
+
+                datos.financieros_recibidos,
+
+                datos.financieros_api
+
+            );
+
+            if (datos.finalizado) {
+
+                window.location.reload();
+
+                return;
+
+            }
+
+        } catch (error) {
+
+            document.getElementById(
+                "sync-fase"
+            ).textContent =
+
+                "Consultando nuevamente el estado...";
+
+        }
+
+        setTimeout(consultarEstado, 2000);
+
+    }
+
+    consultarEstado();
+
+});
+
+</script>
+
+{% endblock %}

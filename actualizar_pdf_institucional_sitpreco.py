@@ -1,0 +1,45 @@
+"""Actualiza solo el generador PDF SITPRECO, sin modificar Excel ni permisos."""
+from pathlib import Path
+from datetime import datetime
+import shutil
+import ast
+import sys
+
+NUEVA_FUNCION = 'def generar_pdf(titulo, registros, filtros, fecha, usuario, codigo):\n    """Reporte PDF con el mismo estilo institucional de funcionarios."""\n    from django.conf import settings\n    from reportlab.lib import colors\n    from reportlab.lib.pagesizes import A4, landscape\n    from reportlab.lib.styles import ParagraphStyle\n    from reportlab.platypus import (\n        SimpleDocTemplate, Paragraph, Spacer, LongTable, TableStyle,\n    )\n    from reportlab.lib.utils import ImageReader\n\n    if len(registros) > MAXIMO_PDF:\n        raise ValueError("La cantidad de registros supera el límite del PDF.")\n\n    archivo = BytesIO()\n    ancho, alto = landscape(A4)\n    oscuro = colors.HexColor("#303030")\n    dorado = colors.HexColor("#B8A15A")\n    gris = colors.HexColor("#777777")\n    documento = SimpleDocTemplate(\n        archivo, pagesize=(ancho, alto),\n        leftMargin=24, rightMargin=24, topMargin=90, bottomMargin=54,\n        title=texto(titulo).upper(),\n        author="Plataforma Institucional BI",\n        subject="Reporte de denuncias SITPRECO",\n    )\n    encabezado = ParagraphStyle(\n        "EncabezadoSITPRECO", fontName="Helvetica-Bold", fontSize=7.5,\n        leading=9, textColor=colors.white, alignment=1, splitLongWords=True,\n    )\n    celda = ParagraphStyle(\n        "CeldaSITPRECO", fontName="Helvetica", fontSize=7, leading=9,\n        textColor=oscuro, splitLongWords=True,\n    )\n    centrado = ParagraphStyle("CentradoSITPRECO", parent=celda, alignment=1)\n    negrita = ParagraphStyle("CodigoSITPRECO", parent=centrado, fontName="Helvetica-Bold")\n    nota = ParagraphStyle(\n        "NotaSITPRECO", parent=celda, fontSize=8, leading=10, textColor=gris,\n        spaceAfter=3,\n    )\n    estados = {\n        "ADMITIDO": "#16836B", "FINALIZADO": "#16836B",\n        "RECHAZADO": "#C62828", "CANCELADO": "#C62828",\n        "PENDIENTE": "#B86A0C", "ADMITIDO EN PARTE": "#8F793C",\n    }\n    estilos_estado = {\n        estado: ParagraphStyle(\n            "EstadoSITPRECO" + str(i), parent=centrado,\n            fontName="Helvetica-Bold", textColor=colors.HexColor(color),\n        )\n        for i, (estado, color) in enumerate(estados.items())\n    }\n    def parrafo(valor, estilo=celda, maximo=None):\n        s = texto(valor)\n        if maximo is not None and len(s) > maximo:\n            s = s[:maximo - 1] + "…"\n        # No interpretar etiquetas de origen ni permitir HTML en celdas.\n        return Paragraph(escape(s or "—"), estilo)\n\n    # Las mismas columnas principales del PDF anterior, más numeración.\n    columnas = (("numero", "N.º", 27),) + PDF_CAMPOS\n    filas = [[parrafo(etiqueta, encabezado) for _, etiqueta, _ in columnas]]\n    for numero, registro in enumerate(registros, start=1):\n        fila = []\n        for campo, _, _ in columnas:\n            valor = numero if campo == "numero" else registro.get(campo)\n            estilo = celda\n            if campo == "codigo":\n                estilo = negrita\n            elif campo in ("numero", "fecha_registro", "departamento"):\n                estilo = centrado\n            elif campo in ("estado", "estado_admision", "estado_flujo"):\n                estilo = estilos_estado.get(texto(valor).strip().upper(), centrado)\n            fila.append(parrafo(valor, estilo, maximo=200))\n        filas.append(fila)\n\n    # Ajustar al ancho útil real del frame (12 puntos de padding interno).\n    suma = sum(p for _, _, p in columnas)\n    espacio = documento.width - 12\n    anchos = [espacio * p / suma for _, _, p in columnas]\n    tabla = LongTable(\n        filas, colWidths=anchos, repeatRows=1, splitByRow=1, hAlign="CENTER",\n    )\n    tabla.setStyle(TableStyle([\n        ("BACKGROUND", (0, 0), (-1, 0), oscuro),\n        ("LINEBELOW", (0, 0), (-1, 0), 2, dorado),\n        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [\n            colors.white, colors.HexColor("#F5F5F5"),\n        ]),\n        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),\n        ("TOPPADDING", (0, 0), (-1, -1), 7),\n        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),\n        ("LEFTPADDING", (0, 0), (-1, -1), 4),\n        ("RIGHTPADDING", (0, 0), (-1, -1), 4),\n        ("GRID", (0, 1), (-1, -1), .25, colors.HexColor("#DDDDDD")),\n    ]))\n    contenido = [\n        parrafo("Filtros: " + " | ".join(\n            f"{k}: {v}" for k, v in filtros_visibles(filtros)\n        ), nota),\n        parrafo("PDF: columnas principales; los textos mayores a 200 caracteres se abrevian. "\n                "El Excel contiene todos los campos.", nota),\n        Spacer(1, 5),\n        tabla,\n    ]\n\n    # Usar la misma configuración de logotipo que Excel y funcionarios.\n    logo = None\n    try:\n        ruta = getattr(settings, "FUNCIONARIOS_LOGO_STATIC", "img/logo.png")\n        encontrado = finders.find(ruta) if ruta else None\n        if encontrado:\n            logo = ImageReader(encontrado)\n            logo.getSize()  # valida antes de comenzar a generar páginas\n    except Exception:\n        logger.warning("Logo institucional no disponible para PDF SITPRECO.")\n        logo = None\n\n    def encabezado_pie(canvas, doc):\n        canvas.saveState()\n        # Encabezado institucional idéntico en todas las páginas.\n        if logo:\n            canvas.drawImage(logo, 28, alto - 65, width=48, height=48,\n                             preserveAspectRatio=True, mask="auto")\n        canvas.setFillColor(oscuro)\n        canvas.setFont("Helvetica-Bold", 12)\n        canvas.drawCentredString(ancho / 2, alto - 25,\n            "PRESIDENCIA DEL ESTADO PLURINACIONAL DE BOLIVIA")\n        canvas.setFont("Helvetica", 9)\n        canvas.drawCentredString(ancho / 2, alto - 39,\n            "PLATAFORMA INSTITUCIONAL DE INTELIGENCIA DE NEGOCIOS")\n        titulo_visible = " ".join(texto(titulo).upper().split())\n        tam = 13\n        while tam > 8 and canvas.stringWidth(titulo_visible, "Helvetica-Bold", tam) > ancho - 180:\n            tam -= 1\n        canvas.setFont("Helvetica-Bold", tam)\n        canvas.drawCentredString(ancho / 2, alto - 57, titulo_visible)\n        canvas.setFont("Helvetica", 8)\n        canvas.drawCentredString(ancho / 2, alto - 70,\n            f"Generado: {fecha:%d/%m/%Y %H:%M:%S} | Total de registros: {len(registros)}")\n        canvas.setStrokeColor(dorado)\n        canvas.setLineWidth(1.5)\n        canvas.line(24, alto - 80, ancho - 24, alto - 80)\n\n        # Trazabilidad discreta y repetida en cada página.\n        canvas.setStrokeColor(dorado)\n        canvas.setLineWidth(.7)\n        canvas.line(24, 42, ancho - 24, 42)\n        canvas.setFillColor(gris)\n        canvas.setFont("Helvetica", 7)\n        nombre = " ".join(texto(usuario).split())\n        prefijo = "Generado por: "\n        sufijo = f" | {fecha:%d/%m/%Y %H:%M:%S %Z}"\n        visible = nombre\n        while len(visible) > 3 and canvas.stringWidth(\n            prefijo + visible + sufijo, "Helvetica", 7\n        ) > ancho - 52:\n            visible = visible[:-1]\n        if visible != nombre:\n            visible += "..."\n        canvas.drawString(24, 29, prefijo + visible + sufijo)\n        canvas.drawString(24, 17, f"Código de seguimiento: {codigo}")\n        canvas.drawRightString(ancho - 24, 17, f"Página {doc.page}")\n        canvas.restoreState()\n\n    documento.build(contenido, onFirstPage=encabezado_pie, onLaterPages=encabezado_pie)\n    return archivo.getvalue()\n'
+
+def main():
+    base = Path.cwd()
+    ruta = base / "dashboards/modulos/denuncias_sitpreco/exportaciones.py"
+    original = ruta.read_text(encoding="utf-8-sig")
+    arbol = ast.parse(original)
+    funciones = [n for n in arbol.body if isinstance(n, ast.FunctionDef) and n.name == "generar_pdf"]
+    if len(funciones) != 1:
+        raise RuntimeError("No se encontro una sola funcion generar_pdf.")
+    f = funciones[0]
+    if [a.arg for a in f.args.args] != ["titulo", "registros", "filtros", "fecha", "usuario", "codigo"]:
+        raise RuntimeError("La firma de generar_pdf no coincide con la esperada.")
+    lineas = original.splitlines(keepends=True)
+    resultado = "".join(lineas[:f.lineno - 1]) + NUEVA_FUNCION.rstrip() + "\n" + "".join(lineas[f.end_lineno:])
+    ast.parse(resultado)
+    if original == resultado:
+        print("El formato PDF ya se encuentra actualizado.")
+        return
+    respaldo = base / ("respaldos_pdf_sitpreco_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
+    destino = respaldo / ruta.relative_to(base)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ruta, destino)
+    try:
+        ruta.write_text(resultado, encoding="utf-8")
+    except Exception:
+        shutil.copy2(destino, ruta)
+        raise
+    print("SINTAXIS CORRECTA")
+    print("PDF INSTITUCIONAL ACTUALIZADO")
+    print("RESPALDO:", respaldo)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print("ACTUALIZACION CANCELADA:", error)
+        sys.exit(1)

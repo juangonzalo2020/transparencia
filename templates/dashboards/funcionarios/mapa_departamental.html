@@ -1,0 +1,255 @@
+{% load static humanize %}
+
+<section class="funcionarios-panel mf-panel" aria-labelledby="mf-titulo">
+    <h3 id="mf-titulo">Distribución geográfica de funcionarios públicos</h3>
+    <p class="mf-nota">
+        Departamento registrado de la entidad. Seleccione un departamento
+        en el mapa para aplicar el filtro correspondiente.
+    </p>
+    <div class="mf-cobertura">
+        <div>
+            <span>Con departamento registrado</span>
+            <strong>{{ estadisticas_departamentales.con_departamento|default:0|intcomma }}</strong>
+        </div>
+        <div>
+            <span>Sin departamento registrado</span>
+            <strong>{{ estadisticas_departamentales.sin_departamento|default:0|intcomma }}</strong>
+            <small>{{ estadisticas_departamentales.porcentaje_sin_departamento|default:0|floatformat:2 }}% del total consultado</small>
+        </div>
+    </div>
+    <div class="mf-grid" id="mf-mapa"
+         data-geojson="{% static 'geografia/bolivia_departamentos_funcionarios.json' %}">
+        <div class="mf-lienzo">
+            <div id="mf-estado" role="status">Cargando mapa departamental…</div>
+            <svg id="mf-svg" viewBox="0 0 600 560"
+                 aria-label="Mapa interactivo de los departamentos de Bolivia"
+                 xmlns="http://www.w3.org/2000/svg" hidden></svg>
+            <div class="mf-leyenda" id="mf-leyenda" hidden>
+                <span>0</span>
+                <span class="mf-escala"></span>
+                <span id="mf-maximo">0</span>
+                <span>Funcionarios</span>
+            </div>
+        </div>
+        <aside class="mf-detalle" aria-label="Estadísticas del departamento">
+            <h4 id="mf-nombre">Departamentos de Bolivia</h4>
+            <p id="mf-ayuda">Pase el cursor o enfoque un departamento para consultar sus indicadores.</p>
+            <dl>
+                <div><dt>Funcionarios</dt><dd id="mf-total">—</dd></div>
+                <div><dt>Entidades</dt><dd id="mf-entidades">—</dd></div>
+                <div><dt>Activos</dt><dd id="mf-activos" class="mf-verde">—</dd></div>
+                <div><dt>Inactivos</dt><dd id="mf-inactivos" class="mf-rojo">—</dd></div>
+            </dl>
+            <button type="button" id="mf-limpiar" class="funcionarios-boton secundario">
+                Todos los departamentos
+            </button>
+            <p class="mf-nota">La cantidad y los colores se calculan con los filtros actuales. Los registros sin departamento no se asignan al mapa.</p>
+        </aside>
+    </div>
+    {{ estadisticas_departamentales.departamentos|json_script:"mf-datos-departamentos" }}
+</section>
+
+<style>
+.mf-panel { margin-top: 18px; }
+.mf-panel .mf-nota { color: #64748b; font-size: .86rem; line-height: 1.5; }
+.mf-cobertura { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 16px 0; }
+.mf-cobertura > div { border: 1px solid #dce3eb; background: #f8fafc; border-radius: 8px; padding: 14px; }
+.mf-cobertura span, .mf-cobertura small { display:block; color:#64748b; font-size:.8rem; }
+.mf-cobertura strong { display:block; font-size:1.55rem; color:#17365d; margin:5px 0; }
+.mf-grid { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr); gap:20px; align-items:center; }
+.mf-lienzo { min-width:0; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; }
+.mf-lienzo [hidden] { display:none !important; }
+#mf-svg { display:block; width:100%; height:auto; max-height:520px; margin:0 auto; }
+#mf-svg path { cursor:pointer; stroke:#fff; stroke-width:1.4; vector-effect:non-scaling-stroke; outline:none; }
+#mf-svg path:hover, #mf-svg path:focus, #mf-svg path.mf-seleccionado { stroke:#17365d; stroke-width:3; }
+#mf-svg text { pointer-events:none; font-size:11px; font-weight:700; text-anchor:middle; paint-order:stroke; stroke:#fff; stroke-width:3px; fill:#17365d; stroke-linejoin:round; }
+.mf-leyenda { display:flex; align-items:center; justify-content:center; gap:10px; color:#475569; font-size:.8rem; }
+.mf-escala { width:min(210px,40%); height:10px; border-radius:4px; background:linear-gradient(90deg,#edf2f7,#d9c68e,#80692f); }
+.mf-detalle { border:1px solid #dce3eb; border-radius:10px; padding:18px; }
+.mf-detalle h4 { margin:0 0 8px; color:#17365d; font-size:1.12rem; }
+.mf-detalle p { font-size:.86rem; color:#64748b; line-height:1.45; }
+.mf-detalle dl { margin:14px 0; }
+.mf-detalle dl > div { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid #e2e8f0; }
+.mf-detalle dt { color:#475569; }
+.mf-detalle dd { margin:0; font-weight:700; color:#17365d; }
+.mf-detalle dd.mf-verde { color:#16836b; }
+.mf-detalle dd.mf-rojo { color:#c62828; }
+#mf-estado { padding:20px; color:#64748b; font-size:.9rem; }
+@media(max-width:800px) { .mf-grid { grid-template-columns:1fr; } }
+@media(max-width:480px) { .mf-cobertura { grid-template-columns:1fr; } }
+</style>
+
+<script>
+(function () {
+    "use strict";
+    function iniciar() {
+        const contenedor = document.getElementById("mf-mapa");
+        const selector = document.getElementById("departamento");
+        const svg = document.getElementById("mf-svg");
+        const estado = document.getElementById("mf-estado");
+        const datos = document.getElementById("mf-datos-departamentos");
+        if (!contenedor || !selector || !svg || !datos) return;
+
+        const ns = "http://www.w3.org/2000/svg";
+        const formato = new Intl.NumberFormat("es-BO");
+        const nombres = {
+            BENI: "Beni", CHUQUISACA: "Chuquisaca", COCHABAMBA: "Cochabamba",
+            "LA PAZ": "La Paz", ORURO: "Oruro", PANDO: "Pando",
+            POTOSI: "Potosí", "SANTA CRUZ": "Santa Cruz", TARIJA: "Tarija"
+        };
+        const centros = {
+            BENI: [-65.1,-14.1], CHUQUISACA: [-64.55,-20.55],
+            COCHABAMBA: [-65.6,-17.0], "LA PAZ": [-68.1,-15.65],
+            ORURO: [-67.55,-18.75], PANDO: [-67.35,-11.0],
+            POTOSI: [-66.5,-20.8], "SANTA CRUZ": [-61.55,-17.0],
+            TARIJA: [-63.85,-21.65]
+        };
+        const cero = {total_funcionarios:0,total_entidades:0,activos:0,inactivos:0};
+
+        function normalizar(nombre) {
+            const valor = String(nombre || "").normalize("NFD")
+                .replace(/[\u0300-\u036f]/g,"").toUpperCase().trim()
+                .replace(/\s+/g," ").replace(/^DEPARTAMENTO DE(L)? /,"");
+            return valor === "EL BENI" ? "BENI" : valor;
+        }
+
+        function cantidad(valor) {
+            const n = Number(valor);
+            return Number.isFinite(n) && n >= 0 ? n : 0;
+        }
+
+        function mostrar(clave) {
+            const fila = filas.get(clave);
+            document.getElementById("mf-nombre").textContent = nombres[clave] || "Departamentos de Bolivia";
+            document.getElementById("mf-ayuda").textContent = fila
+                ? "Seleccione el departamento para consultar sus funcionarios."
+                : "No hay funcionarios en este departamento con los filtros actuales.";
+            const registro = fila || cero;
+            for (const [id,campo] of [
+                ["mf-total","total_funcionarios"],["mf-entidades","total_entidades"],
+                ["mf-activos","activos"],["mf-inactivos","inactivos"]
+            ]) document.getElementById(id).textContent = formato.format(cantidad(registro[campo]));
+        }
+
+        function seleccionar(clave) {
+            const opcion = Array.from(selector.options)
+                .find(o => normalizar(o.value) === clave);
+            if (!opcion || opcion.disabled || selector.disabled) return;
+            if (selector.value === opcion.value) return;
+            selector.value = opcion.value;
+            selector.dispatchEvent(new Event("change", {bubbles:true}));
+        }
+
+        function mercator(p) {
+            const lon = Number(p[0]);
+            const lat = Number(p[1]);
+            if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) >= 90)
+                throw new Error("Coordenadas geográficas no válidas.");
+            return [lon*Math.PI/180, Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))];
+        }
+
+        function color(n,max) {
+            if (!n) return "#edf2f7";
+            const t = Math.sqrt(n/max);
+            const base=[239,230,195], alto=[128,105,47];
+            return "rgb("+base.map((v,i)=>Math.round(v+(alto[i]-v)*t)).join(",")+")";
+        }
+
+        let filas;
+        try {
+            const registros = JSON.parse(datos.textContent);
+            filas = new Map((Array.isArray(registros) ? registros : [])
+                .map(r=>[normalizar(r.departamento),r]));
+        } catch (error) {
+            estado.textContent="No fue posible leer las estadísticas departamentales.";
+            return;
+        }
+
+        document.getElementById("mf-limpiar").addEventListener("click",()=>seleccionar(""));
+        if (selector.value && nombres[normalizar(selector.value)]) mostrar(normalizar(selector.value));
+
+        fetch(contenedor.dataset.geojson,{credentials:"same-origin"})
+            .then(r=>{
+                if(!r.ok) throw new Error("HTTP "+r.status);
+                return r.json();
+            })
+            .then(geo=>{
+                if(geo.type!=="FeatureCollection" || !Array.isArray(geo.features))
+                    throw new Error("GeoJSON inválido.");
+                const regiones=geo.features.map(f=>{
+                    const clave=normalizar(f.properties && f.properties.shapeName);
+                    const g=f.geometry;
+                    if (!nombres[clave] || !g || !["Polygon","MultiPolygon"].includes(g.type))
+                        throw new Error("Departamento o geometría no reconocidos.");
+                    return {clave,poligonos:(g.type==="Polygon"?[g.coordinates]:g.coordinates)
+                        .map(pol=>pol.map(anillo=>anillo.map(mercator)))};
+                });
+                if(regiones.length!==9 || new Set(regiones.map(r=>r.clave)).size!==9)
+                    throw new Error("El GeoJSON debe contener nueve departamentos únicos.");
+
+                let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+                regiones.forEach(r=>r.poligonos.forEach(p=>p.forEach(a=>a.forEach(([x,y])=>{
+                    xmin=Math.min(xmin,x); xmax=Math.max(xmax,x);
+                    ymin=Math.min(ymin,y); ymax=Math.max(ymax,y);
+                }))));
+                const escala=Math.min(550/(xmax-xmin),510/(ymax-ymin));
+                if (!Number.isFinite(escala) || escala<=0) throw new Error("Límites geográficos inválidos.");
+                const ox=(600-(xmax-xmin)*escala)/2;
+                const oy=(560-(ymax-ymin)*escala)/2;
+                function proyectar([x,y]) {
+                    return [(ox+(x-xmin)*escala).toFixed(2),(oy+(ymax-y)*escala).toFixed(2)];
+                }
+                const max=Math.max(0,...regiones.map(r=>cantidad((filas.get(r.clave)||cero).total_funcionarios)));
+                const seleccion=normalizar(selector.value);
+                const fragmento=document.createDocumentFragment();
+                const etiquetas=document.createDocumentFragment();
+
+                for (const r of regiones) {
+                    const registro=filas.get(r.clave)||cero;
+                    const n=cantidad(registro.total_funcionarios);
+                    const path=document.createElementNS(ns,"path");
+                    const d=r.poligonos.map(p=>p.map(a=>a.map((v,i)=>
+                        (i===0?"M":"L")+proyectar(v).join(",")).join(" ")+" Z").join(" ")).join(" ");
+                    path.setAttribute("d",d);
+                    path.setAttribute("fill-rule","evenodd");
+                    path.setAttribute("fill",color(n,max));
+                    path.setAttribute("tabindex","0");
+                    path.setAttribute("role","button");
+                    path.setAttribute("aria-label",nombres[r.clave]+", "+formato.format(n)+" funcionarios");
+                    path.setAttribute("aria-pressed",String(seleccion===r.clave));
+                    if(seleccion===r.clave) path.classList.add("mf-seleccionado");
+                    const title=document.createElementNS(ns,"title");
+                    title.textContent=nombres[r.clave]+": "+formato.format(n)+" funcionarios, "+
+                        formato.format(cantidad(registro.total_entidades))+" entidades";
+                    path.appendChild(title);
+                    path.addEventListener("pointerenter",()=>mostrar(r.clave));
+                    path.addEventListener("focus",()=>mostrar(r.clave));
+                    path.addEventListener("click",()=>seleccionar(r.clave));
+                    path.addEventListener("keydown",e=>{
+                        if(e.key==="Enter"||e.key===" "){ e.preventDefault(); seleccionar(r.clave); }
+                    });
+                    fragmento.appendChild(path);
+
+                    const [x,y]=proyectar(mercator(centros[r.clave]));
+                    const etiqueta=document.createElementNS(ns,"text");
+                    etiqueta.setAttribute("x",x);
+                    etiqueta.setAttribute("y",y);
+                    etiqueta.textContent=nombres[r.clave];
+                    etiqueta.setAttribute("aria-hidden","true");
+                    etiquetas.appendChild(etiqueta);
+                }
+                svg.replaceChildren(fragmento,etiquetas);
+                document.getElementById("mf-maximo").textContent=formato.format(max);
+                estado.hidden=true;
+                svg.removeAttribute("hidden");
+                document.getElementById("mf-leyenda").hidden=false;
+            })
+            .catch(()=>{
+                estado.textContent="No fue posible cargar el mapa. Puede seguir usando el filtro Departamento.";
+                svg.setAttribute("hidden","");
+            });
+    }
+    if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",iniciar,{once:true});
+    else iniciar();
+})();
+</script>

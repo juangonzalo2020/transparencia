@@ -1,0 +1,64 @@
+# Credenciales y configuracion local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+*.kdbx
+# Python, editores y entorno
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.idea/
+node_modules/
+Thumbs.db
+Desktop.ini
+.DS_Store
+# Datos operativos y copias de seguridad
+descarga*/
+respaldos*/
+logs/
+media/
+/staticfiles/
+*.log
+*.lock
+*.bak
+*.bak_*
+*.tmp
+*.backup
+*.dump
+*.sqlite3
+*.sqlite
+*.db
+*.zip
+*.7z
+*.rar
+*.csv
+*.xlsx
+*.xls
+*.pdf
+*.docx
+*.pkl
+*.pickle
+*.acl
+/datos/*
+!/datos/geografia/
+/datos/geografia/*
+!/datos/geografia/bolivia_departamentos.geojson
+# Directorios que no forman parte del modulo revisado
+/dashboard-1/
+/staticmkdir/
+/templatesmkdir/
+/pruebas/rotacion_logs*/
+/pruebas/rotacion_notificaciones*/
+# Informes de analisis de secretos
+gitleaks*.json
+revision_repositorio*.txt

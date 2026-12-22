@@ -1,0 +1,1233 @@
+{% extends 'base_sistema.html' %}
+{% load static %}
+
+{% block titulo %}
+Seguimiento de denuncias | Plataforma BI
+{% endblock %}
+
+
+{% block estilos %}
+<link rel="stylesheet"
+      href="{% static 'css/dashboards/denuncias_exportaciones.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/dashboards/denuncias.css' %}?v=20261217-2">
+
+<link rel="stylesheet"
+      href="{% static 'css/dashboards/denuncias_autocompletar.css' %}?v=20261217-2">
+
+<link rel="stylesheet"
+      href="{% static 'css/dashboards/denuncias_multiseleccion.css' %}?v=20261217-2">
+
+{% endblock %}
+
+
+{% block contenido_sistema %}
+
+<section class="db-denuncias">
+
+    <div class="db-encabezado">
+
+        <div>
+
+            <h2>
+                Seguimiento de denuncias y posibles
+                hechos de corrupción
+            </h2>
+
+            <p>
+                Plataforma Institucional de Reportes
+            </p>
+
+        </div>
+
+        <a class="db-boton-secundario"
+           href="{% url 'panel:inicio' %}">
+
+            Volver al panel
+
+        </a>
+
+    </div>
+
+
+    <!-- FILTROS -->
+
+    <details class="db-filtros" open>
+
+        <summary>
+
+            Filtros de análisis
+
+            <span class="db-contador">
+                {{ filtros_activos }} activos
+            </span>
+
+        </summary>
+
+        <form method="get"
+              id="formulario-denuncias"
+              action="{% url 'dashboards:denuncias:inicio' %}">
+
+            <div class="db-filtros-grid">
+
+                {% for filtro in filtros_interfaz %}
+
+    <div class="db-campo">
+
+        <label for="filtro-{{ filtro.nombre }}">
+
+            {{ filtro.etiqueta }}
+
+        </label>
+
+        <select
+            name="{{ filtro.nombre }}"
+            id="filtro-{{ filtro.nombre }}"
+
+            {% if filtro.multiple %}
+
+                multiple
+                data-multiseleccion="true"
+
+            {% endif %}
+        >
+
+            {% if not filtro.multiple %}
+
+                <option value="">Todos</option>
+
+            {% endif %}
+
+            {% for opcion in filtro.opciones %}
+
+                <option
+                    value="{{ opcion.valor }}"
+
+                    {% if opcion.seleccionada %}
+                        selected
+                    {% endif %}
+                >
+
+                    {{ opcion.etiqueta }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+{% endfor %}
+
+            </div>
+
+            <div class="db-filtros-acciones">
+
+                <a href="{% url 'dashboards:denuncias:inicio' %}"
+                   id="limpiar-filtros"
+                   class="db-boton-secundario">
+
+                    Limpiar filtros
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </details>
+
+
+    <!-- INDICADOR DE CARGA -->
+
+    <div id="estado-carga"
+         class="db-cargando"
+         role="status"
+         aria-live="polite"
+         hidden>
+
+        <div class="db-cargando-contenido">
+
+            <div class="db-spinner"
+                 aria-hidden="true"></div>
+
+            <h3>
+                Procesando información
+            </h3>
+
+            <p>
+                Actualizando indicadores y gráficos...
+            </p>
+
+            <small>
+                Por favor, espere un momento.
+            </small>
+
+        </div>
+
+    </div>
+
+
+    {% if filtros.errores %}
+
+        <div class="db-alerta">
+
+            {% for error in filtros.errores %}
+
+                <p>{{ error }}</p>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    {% if sin_resultados %}
+
+        <div class="db-alerta">
+
+            No existen registros para los filtros seleccionados.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- INDICADORES GENERALES -->
+
+    <div class="db-kpi-grid">
+
+        <article class="db-kpi">
+
+            <span>Total de registros</span>
+
+            <strong>
+                {{ indicadores.total|floatformat:"0g" }}
+            </strong>
+
+            <small>Según los filtros seleccionados</small>
+
+        </article>
+
+        <article class="db-kpi db-kpi-verde">
+
+            <span>Finalizados</span>
+
+            <strong>
+                {{ indicadores.finalizados|floatformat:"0g" }}
+            </strong>
+
+            <small>
+                {{ indicadores.porcentaje_finalizados }}%
+            </small>
+
+        </article>
+
+        <article class="db-kpi db-kpi-dorado">
+
+            <span>Pendientes</span>
+
+            <strong>
+                {{ indicadores.pendientes|floatformat:"0g" }}
+            </strong>
+
+            <small>
+                {{ indicadores.porcentaje_pendientes }}%
+            </small>
+
+        </article>
+
+        <article class="db-kpi db-kpi-verde">
+
+            <span>Con competencia</span>
+
+            <strong>
+                {{ indicadores.con_competencia|floatformat:"0g" }}
+            </strong>
+
+            <small>
+                {{ indicadores.porcentaje_con_competencia }}%
+            </small>
+
+        </article>
+
+        <article class="db-kpi">
+
+            <span>Admitidos</span>
+
+            <strong>
+                {{ indicadores.admitidos|floatformat:"0g" }}
+            </strong>
+
+            <small>
+                {{ indicadores.porcentaje_admitidos }}%
+            </small>
+
+        </article>
+
+        <article class="db-kpi">
+
+            <span>Entidades del posible hecho</span>
+
+            <strong>
+                {{ indicadores.entidades_involucradas|floatformat:"0g" }}
+            </strong>
+
+            <small>Entidades distintas informadas</small>
+
+        </article>
+
+    </div>
+
+
+    <!-- PESTAÑAS -->
+
+    <nav class="db-pestanas"
+         role="tablist"
+         aria-label="Secciones de análisis">
+
+        <button type="button"
+                id="tab-resumen"
+                role="tab"
+                aria-controls="resumen"
+                aria-selected="true"
+                data-panel="resumen">
+
+            Resumen ejecutivo
+
+        </button>
+
+        <button type="button"
+                id="tab-territorial"
+                role="tab"
+                aria-controls="territorial"
+                aria-selected="false"
+                data-panel="territorial">
+
+            Territorial
+
+        </button>
+
+        <button type="button"
+                id="tab-recepcion"
+                role="tab"
+                aria-controls="recepcion"
+                aria-selected="false"
+                data-panel="recepcion">
+
+            Recepción
+
+        </button>
+
+        <button type="button"
+                id="tab-institucional"
+                role="tab"
+                aria-controls="institucional"
+                aria-selected="false"
+                data-panel="institucional">
+
+            Institucional
+
+        </button>
+
+        <button type="button"
+                id="tab-actos"
+                role="tab"
+                aria-controls="actos"
+                aria-selected="false"
+                data-panel="actos">
+
+            Posibles actos
+
+        </button>
+
+        <button type="button"
+                id="tab-competencia"
+                role="tab"
+                aria-controls="competencia"
+                aria-selected="false"
+                data-panel="competencia">
+
+            Competencia y admisión
+
+        </button>
+
+        <button type="button"
+                id="tab-procesos"
+                role="tab"
+                aria-controls="procesos"
+                aria-selected="false"
+                data-panel="procesos">
+
+            Estados y procesos
+
+        </button>
+
+        <button type="button"
+                id="tab-derivaciones"
+                role="tab"
+                aria-controls="derivaciones"
+                aria-selected="false"
+                data-panel="derivaciones">
+
+            Derivaciones
+
+        </button>
+
+        <button type="button"
+                id="tab-calidad"
+                role="tab"
+                aria-controls="calidad"
+                aria-selected="false"
+                data-panel="calidad">
+
+            Calidad de datos
+
+        </button>
+
+        {% if puede_exportar %}
+
+            <button type="button"
+                    id="tab-reportes"
+                    role="tab"
+                    aria-controls="reportes"
+                    aria-selected="false"
+                    data-panel="reportes">
+
+                Reportes y exportaciones
+
+            </button>
+
+        {% endif %}
+
+    </nav>
+
+
+    <!-- RESUMEN EJECUTIVO -->
+
+    <section id="resumen"
+             class="db-panel"
+             role="tabpanel"
+             aria-labelledby="tab-resumen">
+
+        <div class="db-graficos-grid">
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="historico_anual"></div>
+
+            </article>
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="historico_mensual"></div>
+
+            </article>
+
+        </div>
+
+        <p class="db-nota">
+
+            El histórico anual conserva todas las gestiones
+            y aplica los demás filtros seleccionados.
+            Los períodos parciales deben considerarse
+            al comparar resultados.
+
+        </p>
+
+    </section>
+
+
+    <!-- ANALISIS TERRITORIAL -->
+
+    <section id="territorial"
+             class="db-panel"
+             role="tabpanel"
+             aria-labelledby="tab-territorial"
+             hidden>
+
+        <div class="db-kpi-grid">
+
+            <article class="db-kpi">
+
+                <span>Departamentos informados</span>
+
+                <strong>
+                    {{ variables.departamento.valores_distintos }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Municipios informados</span>
+
+                <strong>
+                    {{ variables.municipio.valores_distintos }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi db-kpi-dorado">
+
+                <span>Sin departamento informado</span>
+
+                <strong>
+                    {{ variables.departamento.sin_dato|floatformat:"0g" }}
+                </strong>
+
+                <small>
+                    {{ variables.departamento.porcentaje_sin_dato }}%
+                </small>
+
+            </article>
+
+        </div>
+
+        <div class="db-mapa-grid">
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="mapa_bolivia"></div>
+
+            </article>
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="departamento"></div>
+
+            </article>
+
+        </div>
+
+        <article class="db-grafico-card">
+
+            <div data-grafico="municipio"></div>
+
+        </article>
+
+    </section>
+
+
+    <!-- RECEPCION Y PRESENTACION -->
+
+    <section id="recepcion"
+             class="db-panel"
+             role="tabpanel"
+             aria-labelledby="tab-recepcion"
+             hidden>
+
+        <div class="db-graficos-grid">
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="recepcion"></div>
+
+            </article>
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="presentacion"></div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- ANALISIS INSTITUCIONAL -->
+
+    <section id="institucional"
+             class="db-panel"
+             role="tabpanel"
+             aria-labelledby="tab-institucional"
+             hidden>
+
+        <div class="db-kpi-grid">
+
+            <article class="db-kpi">
+
+                <span>Entidades registradoras</span>
+
+                <strong>
+                    {{ variables.entidad_registradora.valores_distintos }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Unidades registradoras</span>
+
+                <strong>
+                    {{ variables.unidad.valores_distintos }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Unidades destinatarias</span>
+
+                <strong>
+                    {{ variables.unidad_destinataria.valores_distintos }}
+                </strong>
+
+            </article>
+
+        </div>
+
+        <div class="db-graficos-grid">
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="entidad_posible_hecho"></div>
+
+            </article>
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="entidad_registradora"></div>
+
+            </article>
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="unidad"></div>
+
+            </article>
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="unidad_destinataria"></div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- POSIBLES ACTOS DE CORRUPCION -->
+
+    <section id="actos"
+             class="db-panel"
+             role="tabpanel"
+             aria-labelledby="tab-actos"
+             hidden>
+
+        {% with actos=variables.posible_acto_corrupcion %}
+
+        <div class="db-kpi-grid">
+
+            <article class="db-kpi">
+
+                <span>Tipos de posibles actos</span>
+
+                <strong>
+                    {{ actos.valores_distintos|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Denuncias clasificadas</span>
+
+                <strong>
+                    {{ actos.con_dato|floatformat:"0g" }}
+                </strong>
+
+                <small>
+                    {{ actos.porcentaje_con_dato|floatformat:2 }}%
+                </small>
+
+            </article>
+
+            <article class="db-kpi db-kpi-dorado">
+
+                <span>Denuncias sin clasificación</span>
+
+                <strong>
+                    {{ actos.sin_dato|floatformat:"0g" }}
+                </strong>
+
+                <small>
+                    {{ actos.porcentaje_sin_dato|floatformat:2 }}%
+                </small>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Denuncias con un solo acto</span>
+
+                <strong>
+                    {{ actos.acto_unico|floatformat:"0g" }}
+                </strong>
+
+                <small>
+                    {{ actos.porcentaje_acto_unico|floatformat:2 }}%
+                </small>
+
+            </article>
+
+            <article class="db-kpi db-kpi-dorado">
+
+                <span>Denuncias con múltiples actos</span>
+
+                <strong>
+                    {{ actos.actos_multiples|floatformat:"0g" }}
+                </strong>
+
+                <small>
+                    {{ actos.porcentaje_actos_multiples|floatformat:2 }}%
+                </small>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Total de posibles actos asociados</span>
+
+                <strong>
+                    {{ actos.total_actos|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Promedio de actos por denuncia clasificada</span>
+
+                <strong>
+                    {{ actos.promedio_actos_por_denuncia|floatformat:2 }}
+                </strong>
+
+            </article>
+
+        </div>
+
+        <article class="db-grafico-card">
+
+            <div data-grafico="posible_acto_corrupcion"></div>
+
+        </article>
+
+        <p class="db-nota">
+
+            Una denuncia puede estar asociada a uno o varios
+            posibles actos de corrupción. Por esta razón,
+            la suma de las cantidades por categoría puede
+            superar el total de denuncias y la suma de
+            los porcentajes puede superar el 100 %.
+
+            Los porcentajes se calculan respecto al total
+            de denuncias incluidas en la consulta.
+
+        </p>
+
+        <p class="db-nota">
+
+            Los registros corresponden a posibles hechos
+            informados y no constituyen determinaciones
+            de responsabilidad ni hechos comprobados.
+
+        </p>
+
+        {% endwith %}
+
+    </section>
+
+
+    <!-- COMPETENCIA Y ADMISION -->
+
+    <section id="competencia"
+             class="db-panel"
+             role="tabpanel"
+             aria-labelledby="tab-competencia"
+             hidden>
+
+        <div class="db-kpi-grid">
+
+            <article class="db-kpi db-kpi-verde">
+
+                <span>Admitidos</span>
+
+                <strong>
+                    {{ indicadores.admitidos|floatformat:"0g" }}
+                </strong>
+
+                <small>
+                    {{ indicadores.porcentaje_admitidos }}%
+                </small>
+
+            </article>
+
+            <article class="db-kpi db-kpi-rojo">
+
+                <span>Rechazados</span>
+
+                <strong>
+                    {{ indicadores.rechazados|floatformat:"0g" }}
+                </strong>
+
+                <small>
+                    {{ indicadores.porcentaje_rechazados }}%
+                </small>
+
+            </article>
+
+            <article class="db-kpi db-kpi-dorado">
+
+                <span>Admitidos en parte</span>
+
+                <strong>
+                    {{ indicadores.admitidos_parcialmente|floatformat:"0g" }}
+                </strong>
+
+                <small>
+                    {{ indicadores.porcentaje_admitidos_parcialmente }}%
+                </small>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Para remisión</span>
+
+                <strong>
+                    {{ indicadores.para_remision|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Sin estado de admisión</span>
+
+                <strong>
+                    {{ indicadores.sin_estado_admision|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+        </div>
+
+        <div class="db-graficos-grid">
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="competencia"></div>
+
+            </article>
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="estado_admision"></div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- ESTADOS Y PROCESOS -->
+
+    <section id="procesos"
+             class="db-panel"
+             role="tabpanel"
+             aria-labelledby="tab-procesos"
+             hidden>
+
+        <div class="db-kpi-grid">
+
+            <article class="db-kpi">
+
+                <span>Vinculados</span>
+
+                <strong>
+                    {{ indicadores.vinculados|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi db-kpi-rojo">
+
+                <span>Cancelados</span>
+
+                <strong>
+                    {{ indicadores.cancelados|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Archivados</span>
+
+                <strong>
+                    {{ indicadores.archivados|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+        </div>
+
+        <div class="db-graficos-grid">
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="estado_denuncia"></div>
+
+            </article>
+
+            <article class="db-grafico-card">
+
+                <div data-grafico="tipo_proceso"></div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- DERIVACIONES -->
+
+    <section id="derivaciones"
+             class="db-panel"
+             role="tabpanel"
+             aria-labelledby="tab-derivaciones"
+             hidden>
+
+        <div class="db-kpi-grid">
+
+            <article class="db-kpi db-kpi-verde">
+
+                <span>Con derivación registrada</span>
+
+                <strong>
+                    {{ derivacion.con_derivacion|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi db-kpi-dorado">
+
+                <span>Sin derivación registrada</span>
+
+                <strong>
+                    {{ derivacion.sin_derivacion|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi db-kpi-verde">
+
+                <span>Con recepción registrada</span>
+
+                <strong>
+                    {{ derivacion.con_recepcion|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi db-kpi-dorado">
+
+                <span>Sin recepción registrada</span>
+
+                <strong>
+                    {{ derivacion.sin_recepcion|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+            <article class="db-kpi">
+
+                <span>Tiempo promedio de recepción</span>
+
+                <strong>
+                    {{ derivacion.promedio_horas_recepcion|default_if_none:"—" }}
+                </strong>
+
+                <small>Horas</small>
+
+            </article>
+
+            <article class="db-kpi db-kpi-rojo">
+
+                <span>Fechas inconsistentes</span>
+
+                <strong>
+                    {{ derivacion.fechas_inconsistentes|floatformat:"0g" }}
+                </strong>
+
+            </article>
+
+        </div>
+
+        <article class="db-grafico-card">
+
+            <div data-grafico="derivacion"></div>
+
+        </article>
+
+        <p class="db-nota">
+
+            El tiempo promedio se calcula únicamente
+            con fechas de derivación y recepción válidas.
+
+            Registros considerados:
+            {{ derivacion.tiempos_validos|floatformat:"0g" }}.
+
+        </p>
+
+    </section>
+
+
+    <!-- CALIDAD DE DATOS -->
+
+    <section id="calidad"
+             class="db-panel"
+             role="tabpanel"
+             aria-labelledby="tab-calidad"
+             hidden>
+
+        <article class="db-grafico-card">
+
+            <div data-grafico="calidad_datos"></div>
+
+        </article>
+
+        <p class="db-nota">
+
+            La ausencia de información representa un dato
+            no registrado y no necesariamente un incumplimiento.
+
+        </p>
+
+    </section>
+
+
+    <!-- REPORTES Y EXPORTACIONES -->
+
+    {% if puede_exportar %}
+
+        <section id="reportes"
+                 class="db-panel"
+                 role="tabpanel"
+                 aria-labelledby="tab-reportes"
+                 hidden>
+
+            <div class="db-reportes">
+
+                <h2>
+
+                    Exportación de reportes institucionales
+
+                </h2>
+
+                <p>
+
+                    Los archivos contienen información
+                    estadística correspondiente a los
+                    filtros seleccionados.
+
+                </p>
+
+                {% if filtros.errores %}
+
+                    <div class="db-alerta">
+
+                        Corrija los filtros antes de exportar.
+
+                    </div>
+
+                {% else %}
+
+                    <div class="db-reportes-resumen">
+
+                        <strong>
+
+                            Registros analizados:
+
+                            {{ indicadores.total|floatformat:"0g" }}
+
+                        </strong>
+
+                        <span>
+
+                            Filtros activos:
+
+                            {{ filtros_activos }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="db-reportes-grid">
+
+                        <!-- EXCEL -->
+
+                        <article class="db-reporte-card">
+
+                            <div class="db-reporte-icono db-excel">
+
+                                XLSX
+
+                            </div>
+
+                            <h3>Reporte Excel</h3>
+
+                            <p>
+
+                                Indicadores y distribuciones
+                                estadísticas en hojas
+                                independientes.
+
+                            </p>
+
+                            <a class="db-boton"
+   data-exportacion="excel"
+   href="{% url 'dashboards:denuncias:exportar_excel' %}{% if consulta_url %}?{{ consulta_url }}{% endif %}">
+
+    Descargar Excel
+
+</a>
+
+                        </article>
+
+
+                        <!-- PDF -->
+
+                        <article class="db-reporte-card">
+
+                            <div class="db-reporte-icono db-pdf">
+
+                                PDF
+
+                            </div>
+
+                            <h3>Reporte PDF</h3>
+
+                            <p>
+
+                                Reporte ejecutivo con
+                                encabezado, logotipo y
+                                formato institucional.
+
+                            </p>
+
+                           <a class="db-boton"
+   data-exportacion="pdf"
+   href="{% url 'dashboards:denuncias:exportar_pdf' %}{% if consulta_url %}?{{ consulta_url }}{% endif %}">
+
+    Descargar PDF
+
+</a>
+
+                        </article>
+
+
+                        <!-- CSV -->
+
+                        <article class="db-reporte-card">
+
+                            <div class="db-reporte-icono db-csv">
+
+                                CSV
+
+                            </div>
+
+                            <h3>Reporte CSV</h3>
+
+                            <p>
+
+                                Datos estadísticos para
+                                análisis y procesamiento
+                                en otras herramientas.
+
+                            </p>
+
+                           <a class="db-boton"
+   data-exportacion="csv"
+   href="{% url 'dashboards:denuncias:exportar_csv' %}{% if consulta_url %}?{{ consulta_url }}{% endif %}">
+
+    Descargar CSV
+
+</a>
+
+                        </article>
+
+                    </div>
+
+                    <div class="db-aviso-exportacion">
+
+                        <strong>
+
+                            Control de seguridad institucional
+
+                        </strong>
+
+                        <p>
+
+                            Cada descarga requiere autorización
+                            y se registra en la auditoría
+                            institucional.
+
+                            Utilice la información únicamente
+                            para fines autorizados.
+
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- INFORMACION DE LA FUENTE -->
+
+    <div class="db-pie">
+
+        Periodo de los registros:
+
+        {{ derivacion.primera_fecha_registro|date:"d/m/Y"|default:"—" }}
+
+        al
+
+        {{ derivacion.ultima_fecha_registro|date:"d/m/Y"|default:"—" }}
+
+        | Fuente de información: Registro de denuncias.
+
+    </div>
+
+</section>
+
+{{ graficos|json_script:"datos-graficos-denuncias" }}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/dashboards/denuncias_exportaciones.js' %}"></script>
+
+<script src="{% static 'js/plotly.min.js' %}"></script>
+
+<script src="{% static 'js/dashboards/denuncias.js' %}?v=20261217-2"></script>
+
+<script src="{% static 'js/dashboards/denuncias_autocompletar.js' %}?v=20261217-2"></script>
+
+<script src="{% static 'js/dashboards/denuncias_multiseleccion.js' %}?v=20261217-2"></script>
+
+{% endblock %}

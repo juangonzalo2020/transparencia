@@ -1,0 +1,211 @@
+/* ==========================================
+   IMPORTACIONES PLATAFORMA BI
+   ========================================== */
+
+.bi-importacion {
+    max-width: 1250px;
+    margin: 0 auto;
+    color: #303030;
+    font-family: 'Montserrat', Arial, sans-serif;
+}
+
+.bi-importacion .bi-panel {
+    background: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.bi-importacion .bi-titulo {
+    color: #303030;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 10px;
+}
+
+.bi-importacion .bi-linea {
+    width: 65px;
+    height: 4px;
+    background: #BCA45E;
+    margin-bottom: 20px;
+}
+
+/* INFORMACION GENERAL */
+
+.bi-importacion .bi-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+}
+
+.bi-importacion .bi-label {
+    color: #666666;
+    font-size: 12px;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.bi-importacion .bi-valor {
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* INDICADORES */
+
+.bi-importacion .bi-indicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.bi-importacion .bi-indicador {
+    background: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    border-top: 4px solid #BCA45E;
+    border-radius: 7px;
+    padding: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.04);
+}
+
+.bi-importacion .bi-cantidad {
+    font-size: 29px;
+    font-weight: 800;
+    color: #303030;
+    margin-top: 9px;
+}
+
+.bi-importacion .bi-verde {
+    color: #16836B;
+}
+
+.bi-importacion .bi-dorado {
+    color: #80692F;
+}
+
+/* ESTADOS */
+
+.bi-importacion .bi-estado {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 5px;
+    background: #F3EEDD;
+    color: #80692F;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.bi-importacion .bi-estado.APLICADA,
+.bi-importacion .bi-estado.VALIDADA {
+    background: #E8F2EC;
+    color: #16836B;
+}
+
+.bi-importacion .bi-estado.FALLIDA {
+    background: #FDECEC;
+    color: #B91C1C;
+}
+
+.bi-importacion .bi-estado.CANCELADA {
+    background: #E5E5E5;
+    color: #666666;
+}
+
+/* MENSAJES */
+
+.bi-importacion .bi-mensaje {
+    padding: 18px;
+    border-left: 4px solid #BCA45E;
+    background: #F3EEDD;
+    margin: 20px 0;
+    border-radius: 4px;
+}
+
+.bi-importacion .bi-mensaje-exito {
+    border-color: #16836B;
+    background: #E8F2EC;
+    color: #16836B;
+}
+
+.bi-importacion .bi-mensaje-error {
+    border-color: #B91C1C;
+    background: #FDECEC;
+    color: #B91C1C;
+}
+
+/* BOTONES */
+
+.bi-importacion .bi-boton {
+    border: none;
+    padding: 12px 22px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.bi-importacion .bi-boton-confirmar {
+    background: #BCA45E;
+    color: #242424;
+}
+
+.bi-importacion .bi-boton-cancelar {
+    background: #B91C1C;
+    color: #FFFFFF;
+}
+
+.bi-importacion .bi-boton:hover {
+    filter: brightness(.93);
+}
+
+/* INDICADOR DE PROCESAMIENTO */
+
+.bi-importacion .bi-procesamiento {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.bi-importacion .bi-spinner {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    border: 3px solid #E5D8B0;
+    border-top-color: #80692F;
+    border-radius: 50%;
+    animation: bi-girar .8s linear infinite;
+}
+
+@keyframes bi-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .bi-importacion .bi-spinner {
+        animation: none;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .bi-importacion .bi-panel {
+        padding: 16px;
+    }
+
+    .bi-importacion .bi-indicadores {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .bi-importacion .bi-cantidad {
+        font-size: 23px;
+    }
+
+}

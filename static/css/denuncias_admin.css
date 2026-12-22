@@ -1,0 +1,1450 @@
+/* ==========================================
+   CONFIGURACION INSTITUCIONAL
+========================================== */
+
+.da-dashboard {
+
+    --da-dorado: #B5A05A;
+    --da-dorado-oscuro: #8C783D;
+    --da-negro: #303030;
+    --da-blanco: #FFFFFF;
+    --da-fondo: #F4F5F7;
+    --da-borde: #E2E5E9;
+    --da-gris: #64748B;
+    --da-verde: #16836B;
+    --da-rojo: #C62828;
+    --da-azul: #17365D;
+
+    width: 100%;
+    min-width: 0;
+
+    font-family: Montserrat, Arial, sans-serif;
+
+    color: var(--da-negro);
+
+}
+
+.da-dashboard * {
+
+    box-sizing: border-box;
+
+}
+
+
+/* ==========================================
+   ENCABEZADO
+========================================== */
+
+.da-encabezado {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 22px;
+
+}
+
+.da-encabezado h2 {
+
+    margin: 0 0 10px;
+
+    font-size: 23px;
+    font-weight: 750;
+
+    text-transform: uppercase;
+
+}
+
+.da-encabezado p {
+
+    margin: 0;
+
+    font-size: 13px;
+
+    color: #64748B;
+
+}
+
+
+/* ==========================================
+   PESTAÑAS
+========================================== */
+
+.da-pestanas {
+
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    margin-bottom: 22px;
+
+    border-bottom: 2px solid #B5A05A;
+
+}
+
+.da-pestana {
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+
+    padding: 12px 22px;
+
+    text-decoration: none;
+
+    background: #FFFFFF;
+
+    color: #303030;
+
+    font-size: 13px;
+    font-weight: 650;
+
+    border: 1px solid #E2E5E9;
+    border-bottom: 0;
+
+    border-radius: 7px 7px 0 0;
+
+    transition: background .2s;
+
+}
+
+.da-pestana:hover {
+
+    background: #F1EDE1;
+
+}
+
+.da-pestana.activa {
+
+    background: #B5A05A;
+
+    color: #202020;
+
+    border-color: #B5A05A;
+
+}
+
+
+/* ==========================================
+   PANELES
+========================================== */
+
+.da-panel {
+
+    min-width: 0;
+
+    background: #FFFFFF;
+
+    padding: 22px;
+
+    margin-bottom: 22px;
+
+    border: 1px solid #E2E5E9;
+    border-top: 3px solid #B5A05A;
+
+    border-radius: 9px;
+
+    box-shadow: 0 3px 10px rgba(0,0,0,.035);
+
+}
+
+.da-panel h3 {
+
+    margin: 0 0 18px;
+
+    font-size: 16px;
+
+    font-weight: 750;
+
+}
+
+.da-titulo-seccion {
+
+    margin: 28px 0 16px;
+
+    font-size: 17px;
+    font-weight: 750;
+
+    text-transform: uppercase;
+
+}
+
+
+/* ==========================================
+   FILTROS
+========================================== */
+
+.da-filtros {
+
+    display: grid;
+
+    grid-template-columns:
+
+        repeat(auto-fit, minmax(210px, 1fr));
+
+    gap: 16px;
+
+}
+
+.da-campo {
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 7px;
+
+}
+
+.da-campo label {
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    color: #404040;
+
+}
+
+.da-campo input,
+.da-campo select {
+
+    width: 100%;
+
+    height: 42px;
+
+    padding: 9px 12px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #D9DDE2;
+
+    border-radius: 6px;
+
+    color: #303030;
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    outline: none;
+
+    transition: border-color .2s, box-shadow .2s;
+
+}
+
+.da-campo input:focus,
+.da-campo select:focus {
+
+    border-color: #B5A05A;
+
+    box-shadow: 0 0 0 3px rgba(181,160,90,.14);
+
+}
+
+.da-campo-amplio {
+
+    grid-column: span 2;
+
+}
+
+.da-acciones {
+
+    display: flex;
+    flex-wrap: wrap;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-top: 20px;
+
+}
+
+
+/* ==========================================
+   BOTONES
+========================================== */
+
+.da-boton,
+.da-boton-secundario {
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+
+    padding: 10px 20px;
+
+    font-family: inherit;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    border-radius: 6px;
+
+}
+
+.da-boton {
+
+    background: #B5A05A;
+
+    border: 1px solid #B5A05A;
+
+    color: #202020;
+
+}
+
+.da-boton:hover {
+
+    background: #A89555;
+
+}
+
+.da-boton-secundario {
+
+    background: #FFFFFF;
+
+    border: 1px solid #B5A05A;
+
+    color: #303030;
+
+}
+
+.da-boton-secundario:hover {
+
+    background: #F2EEE3;
+
+}
+
+
+/* ==========================================
+   AUTOCOMPLETAR
+========================================== */
+
+.da-autocompletar {
+
+    position: relative;
+
+    width: 100%;
+
+}
+
+.da-autocompletar [hidden] {
+
+    display: none !important;
+
+}
+
+.da-sugerencias {
+
+    position: absolute;
+
+    z-index: 100;
+
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+
+    max-height: 285px;
+
+    overflow-y: auto;
+
+    background: #FFFFFF;
+
+    border: 1px solid #D9DDE2;
+
+    border-radius: 7px;
+
+    box-shadow: 0 8px 22px rgba(0,0,0,.12);
+
+}
+
+.da-sugerencia {
+
+    display: block;
+
+    width: 100%;
+
+    padding: 12px;
+
+    text-align: left;
+
+    border: 0;
+
+    border-bottom: 1px solid #EEEEEE;
+
+    background: #FFFFFF;
+
+    color: #303030;
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    cursor: pointer;
+
+}
+
+.da-sugerencia:hover,
+.da-sugerencia:focus,
+.da-sugerencia.activa {
+
+    background: #F2EEE3;
+
+    outline: none;
+
+}
+
+.da-sugerencia strong {
+
+    display: block;
+
+    font-size: 12px;
+
+}
+
+.da-sugerencia small {
+
+    display: block;
+
+    margin-top: 4px;
+
+    color: #64748B;
+
+    font-size: 10px;
+
+}
+
+.da-sugerencia-vacia {
+
+    padding: 14px;
+
+    font-size: 12px;
+
+    color: #64748B;
+
+}
+
+
+/* ==========================================
+   INDICADORES KPI
+========================================== */
+
+.da-indicadores {
+
+    display: grid;
+
+    grid-template-columns:
+
+        repeat(auto-fit, minmax(155px, 1fr));
+
+    gap: 15px;
+
+    margin-bottom: 22px;
+
+}
+
+.da-kpi {
+
+    min-width: 0;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E2E5E9;
+
+    border-left: 4px solid #B5A05A;
+
+    padding: 19px 17px;
+
+    border-radius: 8px;
+
+    box-shadow: 0 3px 9px rgba(0,0,0,.035);
+
+}
+
+.da-kpi span {
+
+    display: block;
+
+    font-size: 11px;
+
+    font-weight: 650;
+
+    margin-bottom: 9px;
+
+}
+
+.da-kpi strong {
+
+    display: block;
+
+    font-size: 29px;
+
+    font-weight: 800;
+
+    line-height: 1.2;
+
+    overflow-wrap: anywhere;
+
+}
+
+.da-kpi small {
+
+    display: block;
+
+    margin-top: 7px;
+
+    color: #64748B;
+
+    font-size: 12px;
+
+    font-weight: 650;
+
+}
+
+.da-kpi-azul {
+
+    border-left-color: #17365D;
+
+}
+
+.da-kpi-verde {
+
+    border-left-color: #16836B;
+
+}
+
+.da-kpi-rojo {
+
+    border-left-color: #C62828;
+
+}
+
+
+/* ==========================================
+   GRAFICOS
+========================================== */
+
+.da-graficos-grid {
+
+    display: grid;
+
+    grid-template-columns:
+
+        repeat(2, minmax(0, 1fr));
+
+    gap: 18px;
+
+    margin-bottom: 24px;
+
+}
+
+.da-graficos-tres {
+
+    grid-template-columns:
+
+        repeat(3, minmax(0, 1fr));
+
+}
+
+.da-graficos-uno {
+
+    grid-template-columns: minmax(0, 1fr);
+
+}
+
+.da-grafico-card {
+
+    min-width: 0;
+
+    padding: 12px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E2E5E9;
+
+    border-radius: 9px;
+
+    overflow-x: auto;
+
+    box-shadow: 0 3px 9px rgba(0,0,0,.035);
+
+}
+
+.da-grafico {
+
+    width: 100%;
+
+    min-height: 300px;
+
+}
+
+.da-grafico-card:has(#grafico-departamentos),
+.da-grafico-card:has(#grafico-tipos_entidad) {
+
+    overflow-x: auto;
+
+}
+
+.da-graficos-uno .da-grafico,
+#grafico-departamentos,
+#grafico-tipos_entidad {
+
+    min-width: 480px;
+
+}
+
+.da-nota {
+
+    font-size: 11px;
+
+    line-height: 1.6;
+
+    color: #64748B;
+
+}
+
+
+/* ==========================================
+   LISTADO DE DENUNCIAS
+========================================== */
+
+.da-listado-encabezado {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+
+}
+
+.da-listado-encabezado h3 {
+
+    margin: 0;
+
+}
+
+.da-listado-encabezado span {
+
+    font-size: 12px;
+
+    color: #64748B;
+
+}
+
+.da-tabla-contenedor {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+}
+
+.da-tabla {
+
+    width: 100%;
+
+    min-width: 2700px;
+
+    border-collapse: collapse;
+
+    font-size: 11px;
+
+}
+
+.da-tabla th {
+
+    padding: 13px 11px;
+
+    background: #303030;
+
+    color: #FFFFFF;
+
+    text-align: left;
+
+    font-size: 10px;
+
+    font-weight: 650;
+
+    white-space: nowrap;
+
+    border-bottom: 3px solid #B5A05A;
+
+}
+
+.da-tabla td {
+
+    padding: 12px 11px;
+
+    border-bottom: 1px solid #E5E7EB;
+
+    vertical-align: middle;
+
+    line-height: 1.5;
+
+}
+
+.da-tabla tbody tr:nth-child(even) {
+
+    background: #F7F7F7;
+
+}
+
+.da-tabla tbody tr:hover {
+
+    background: #F2EEE3;
+
+}
+
+.da-codigo {
+
+    font-weight: 750;
+
+    white-space: nowrap;
+
+    color: #303030;
+
+}
+
+.da-fecha {
+
+    white-space: nowrap;
+
+}
+
+.da-estado {
+
+    display: inline-block;
+
+    padding: 5px 9px;
+
+    border-radius: 20px;
+
+    background: #E9E4D6;
+
+    color: #65562E;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+}
+
+.da-estado-verde {
+
+    color: #16836B;
+
+    background: #E1F4EC;
+
+}
+
+.da-estado-rojo {
+
+    color: #C62828;
+
+    background: #FCE8E8;
+
+}
+
+
+/* ==========================================
+   PAGINACION
+========================================== */
+
+.da-paginacion {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    justify-content: center;
+    align-items: center;
+
+    gap: 7px;
+
+    margin-top: 23px;
+
+}
+
+.da-paginacion a,
+.da-pagina-activa {
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 36px;
+    min-height: 36px;
+
+    padding: 8px 11px;
+
+    border: 1px solid #E2E5E9;
+
+    border-radius: 5px;
+
+    font-size: 11px;
+
+    font-weight: 650;
+
+    text-decoration: none;
+
+    color: #303030;
+
+    background: #FFFFFF;
+
+}
+
+.da-paginacion a:hover {
+
+    background: #F2EEE3;
+
+    border-color: #B5A05A;
+
+}
+
+.da-pagina-activa {
+
+    background: #B5A05A;
+
+    border-color: #B5A05A;
+
+}
+
+
+/* ==========================================
+   MENSAJES
+========================================== */
+
+.da-sin-resultados {
+
+    padding: 55px 22px;
+
+    text-align: center;
+
+}
+
+.da-sin-resultados h3 {
+
+    margin: 14px 0 10px;
+
+    font-size: 18px;
+
+}
+
+.da-sin-resultados p {
+
+    color: #64748B;
+
+    font-size: 13px;
+
+}
+
+.da-icono-consulta {
+
+    font-size: 36px;
+
+}
+
+.da-alerta {
+
+    margin-bottom: 20px;
+
+    padding: 15px 20px;
+
+    border-radius: 6px;
+
+    font-size: 13px;
+
+}
+
+.da-alerta-error {
+
+    background: #FCE8E8;
+
+    color: #A51F1F;
+
+    border-left: 4px solid #C62828;
+
+}
+
+
+/* ==========================================
+   VENTANA DE ESPERA
+========================================== */
+
+.da-cargando[hidden] {
+
+    display: none !important;
+
+}
+
+.da-cargando {
+
+    display: flex;
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 99999;
+
+    background: rgba(20,20,20,.40);
+
+    justify-content: center;
+    align-items: center;
+
+    backdrop-filter: blur(2px);
+
+}
+
+.da-cargando-contenido {
+
+    width: 310px;
+
+    max-width: 90vw;
+
+    text-align: center;
+
+    padding: 30px;
+
+    background: #FFFFFF;
+
+    border-top: 4px solid #B5A05A;
+
+    border-radius: 10px;
+
+    box-shadow: 0 10px 35px rgba(0,0,0,.2);
+
+}
+
+.da-cargando-contenido strong {
+
+    display: block;
+
+    color: #303030;
+
+    font-size: 15px;
+
+}
+
+.da-cargando-contenido p {
+
+    color: #64748B;
+
+    font-size: 12px;
+
+}
+
+.da-spinner {
+
+    width: 46px;
+    height: 46px;
+
+    margin: 0 auto 22px;
+
+    border: 5px solid #E9E4D6;
+
+    border-top: 5px solid #B5A05A;
+
+    border-radius: 50%;
+
+    animation: da-girar .8s linear infinite;
+
+}
+
+@keyframes da-girar {
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .da-spinner {
+
+        animation-duration: 2s;
+
+    }
+
+}
+
+
+/* ==========================================
+   DISEÑO RESPONSIVO
+========================================== */
+
+@media (max-width: 1250px) {
+
+    .da-graficos-tres {
+
+        grid-template-columns:
+
+            repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .da-graficos-grid,
+    .da-graficos-tres {
+
+        grid-template-columns:
+
+            minmax(0, 1fr);
+
+    }
+
+    .da-campo-amplio {
+
+        grid-column: span 1;
+
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .da-panel {
+
+        padding: 15px;
+
+    }
+
+    .da-filtros {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .da-indicadores {
+
+        grid-template-columns:
+
+            repeat(2, minmax(0, 1fr));
+
+    }
+
+    .da-kpi strong {
+
+        font-size: 23px;
+
+    }
+
+    .da-pestana {
+
+        flex: 1;
+
+        padding: 12px;
+
+    }
+
+    .da-encabezado h2 {
+
+        font-size: 18px;
+
+    }
+
+}
+
+/* ==========================================
+   DENOMINACION Y HECHO DENUNCIADO
+========================================== */
+
+.da-denominacion {
+
+    min-width: 260px;
+
+    max-width: 340px;
+
+    font-weight: 650;
+
+    white-space: normal;
+
+    overflow-wrap: anywhere;
+
+    line-height: 1.6;
+
+}
+
+.da-hecho-denunciado {
+
+    min-width: 420px;
+
+    max-width: 600px;
+
+    white-space: normal;
+
+    overflow-wrap: anywhere;
+
+    line-height: 1.65;
+
+    text-align: left;
+
+    vertical-align: top;
+
+}
+
+.da-tabla td.da-hecho-denunciado {
+
+    font-size: 12px;
+
+    color: #404040;
+
+}
+
+.da-paginacion button {
+
+    min-width: 36px;
+
+    min-height: 36px;
+
+    padding: 8px 11px;
+
+    font-size: 11px;
+
+}
+
+/* ==========================================
+   BOTON VER DETALLE
+========================================== */
+
+.da-boton-detalle {
+
+    background: #B5A05A;
+    color: #202020;
+
+    border: 0;
+    border-radius: 5px;
+
+    padding: 8px 12px;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+}
+
+.da-boton-detalle:hover {
+
+    background: #A18E50;
+
+}
+
+
+/* ==========================================
+   VENTANA EMERGENTE
+========================================== */
+
+.da-modal {
+
+    width: min(1000px, 94vw);
+
+    max-width: 94vw;
+    max-height: 90vh;
+
+    padding: 0;
+
+    border: 1px solid #D9DDE2;
+    border-radius: 12px;
+
+    background: #FFFFFF;
+
+    color: #303030;
+
+    box-shadow: 0 20px 65px rgba(0,0,0,.25);
+
+    font-family: Montserrat, Arial, sans-serif;
+
+    overflow: hidden;
+
+}
+
+.da-modal[open] {
+
+    display: flex;
+    flex-direction: column;
+
+}
+
+.da-modal::backdrop {
+
+    background: rgba(20,20,20,.55);
+
+    backdrop-filter: blur(3px);
+
+}
+
+.da-modal-encabezado {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 20px 25px;
+
+    background: #303030;
+
+    color: #FFFFFF;
+
+    border-bottom: 3px solid #B5A05A;
+
+}
+
+.da-modal-encabezado h3 {
+
+    margin: 0;
+
+    font-size: 16px;
+
+    font-weight: 750;
+
+}
+
+.da-modal-cerrar {
+
+    color: #FFFFFF;
+
+    background: transparent;
+
+    border: none;
+
+    font-size: 27px;
+
+    cursor: pointer;
+
+}
+
+.da-modal-contenido {
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 24px;
+
+    background: #F5F6F7;
+
+}
+
+.da-modal-pie {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    padding: 15px 24px;
+
+    border-top: 1px solid #E2E5E9;
+
+    background: #FFFFFF;
+
+}
+
+
+/* ==========================================
+   FICHA DETALLADA
+========================================== */
+
+.da-ficha-encabezado {
+
+    padding: 20px;
+
+    background: #FFFFFF;
+
+    border-left: 4px solid #B5A05A;
+
+    border-radius: 7px;
+
+    margin-bottom: 16px;
+
+}
+
+.da-ficha-encabezado h3 {
+
+    margin: 8px 0;
+
+    font-size: 21px;
+
+}
+
+.da-ficha-encabezado > span:first-child {
+
+    color: #64748B;
+
+    font-size: 11px;
+
+}
+
+.da-ficha-seccion {
+
+    background: #FFFFFF;
+
+    border: 1px solid #E2E5E9;
+
+    border-radius: 7px;
+
+    margin-bottom: 14px;
+
+    overflow: hidden;
+
+}
+
+.da-ficha-seccion summary {
+
+    padding: 16px 20px;
+
+    background: #F1EEE5;
+
+    font-size: 13px;
+
+    font-weight: 750;
+
+    cursor: pointer;
+
+}
+
+.da-ficha-grid {
+
+    display: grid;
+
+    grid-template-columns:
+
+        repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+
+    padding: 20px;
+
+}
+
+.da-ficha-grid label,
+.da-ficha-texto label {
+
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #8C783D;
+
+    font-size: 11px;
+
+    font-weight: 750;
+
+}
+
+.da-ficha-grid strong {
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+
+}
+
+.da-ficha-texto {
+
+    padding: 20px;
+
+    border-bottom: 1px solid #EEEEEE;
+
+    font-size: 13px;
+
+    line-height: 1.75;
+
+    overflow-wrap: anywhere;
+
+}
+
+.da-ficha-texto p {
+
+    margin: 0;
+
+}
+
+.da-persona {
+
+    margin: 15px;
+
+    border: 1px solid #E2E5E9;
+
+    border-radius: 7px;
+
+    background: #FFFFFF;
+
+}
+
+.da-persona h4 {
+
+    margin: 0;
+
+    padding: 15px 20px;
+
+    background: #F7F7F7;
+
+    border-bottom: 1px solid #E2E5E9;
+
+    font-size: 13px;
+
+}
+
+.da-ficha-nota {
+
+    font-size: 10px;
+
+    color: #64748B;
+
+    overflow-wrap: anywhere;
+
+}
+
+@media (max-width: 650px) {
+
+    .da-ficha-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .da-modal-contenido {
+
+        padding: 12px;
+
+    }
+
+}

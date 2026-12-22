@@ -1,0 +1,2040 @@
+
+/* ==========================================
+   FILTROS DEL DASHBOARD
+   ========================================== */
+
+.filtros-dashboard {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-top: 4px solid var(--dorado);
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px #00000006;
+}
+
+.filtros-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 15px;
+    align-items: end;
+}
+
+.filtros-grid .campo {
+    margin-bottom: 0;
+}
+
+.filtros-grid label {
+    color: var(--gris-oscuro);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.acciones-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.boton-secundario {
+    display: inline-block;
+    background: var(--dorado-claro);
+    color: var(--gris-oscuro);
+    border: 1px solid var(--dorado);
+    border-radius: 6px;
+    padding: 12px 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.boton-secundario:hover {
+    background: var(--dorado);
+    color: var(--gris-negro);
+}
+
+
+/* ==========================================
+   INDICADORES PRINCIPALES
+   ========================================== */
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.kpi-card {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-top: 4px solid var(--dorado);
+    border-radius: 10px;
+    padding: 22px;
+    min-width: 0;
+    text-align: center;
+    box-shadow: 0 3px 12px #00000008;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #00000012;
+}
+
+.kpi-titulo {
+    color: var(--gris-oscuro);
+    font-family: var(--fuente);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    line-height: 1.5;
+}
+
+.kpi-valor {
+    color: var(--gris-oscuro);
+    font-family: var(--fuente);
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    margin: 15px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-porcentaje {
+    color: var(--dorado-oscuro);
+    font-family: var(--fuente);
+    font-size: 27px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-pendientes {
+    color: var(--gris-medio);
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 12px;
+}
+
+.kpi-subtitulo {
+    color: var(--gris-medio);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   BARRAS DE PROGRESO
+   ========================================== */
+
+.kpi-card progress,
+.avance-card progress {
+    display: block;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 12px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #E9E9E9;
+    accent-color: var(--dorado);
+    margin-top: 15px;
+}
+
+progress::-webkit-progress-bar {
+    background: #E9E9E9;
+    border-radius: 20px;
+}
+
+progress::-webkit-progress-value {
+    background: var(--dorado);
+    border-radius: 20px;
+}
+
+progress::-moz-progress-bar {
+    background: var(--dorado);
+    border-radius: 20px;
+}
+
+
+/* ==========================================
+   INDICADORES CIRCULARES
+   ========================================== */
+
+.kpi-circular {
+    width: 155px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin: 20px auto;
+    background: conic-gradient(
+        var(--dorado) 0% var(--avance, 0%),
+        #E9E9E9 var(--avance, 0%) 100%
+    );
+}
+
+.kpi-circular::before {
+    content: '';
+    position: absolute;
+    inset: 13px;
+    background: var(--blanco);
+    border-radius: 50%;
+}
+
+.kpi-circular-centro {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+}
+
+.kpi-circular-porcentaje {
+    color: var(--gris-oscuro);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-circular-texto {
+    color: var(--gris-medio);
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-top: 5px;
+}
+
+
+/* ==========================================
+   CUMPLIDOS Y PENDIENTES
+   ========================================== */
+
+.kpi-detalle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--borde);
+    margin-top: 15px;
+    padding-top: 15px;
+}
+
+.kpi-detalle-item {
+    text-align: center;
+    padding: 5px;
+}
+
+.kpi-detalle-item + .kpi-detalle-item {
+    border-left: 1px solid var(--borde);
+}
+
+.kpi-detalle-valor {
+    display: block;
+    color: var(--gris-oscuro);
+    font-size: 25px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-detalle-etiqueta {
+    display: block;
+    color: var(--gris-medio);
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 5px;
+}
+
+
+/* ==========================================
+   AVANCE GENERAL
+   ========================================== */
+
+.avance-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.avance-card {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-top: 4px solid var(--dorado);
+    border-radius: 10px;
+    padding: 25px;
+    text-align: center;
+    min-width: 0;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.avance-titulo {
+    color: var(--gris-oscuro);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.avance-valor {
+    color: var(--gris-oscuro);
+    font-size: 48px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    margin: 15px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.avance-descripcion {
+    color: var(--gris-medio);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.velocimetro {
+    width: 100%;
+    max-width: 300px;
+    margin: 15px auto;
+}
+
+.velocimetro svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+
+/* ==========================================
+   BARRAS PORCENTUALES COMPARATIVAS
+   ========================================== */
+
+.comparativo-card {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.comparativo-fila {
+    margin-bottom: 20px;
+}
+
+.comparativo-fila:last-child {
+    margin-bottom: 0;
+}
+
+.comparativo-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.comparativo-nombre {
+    color: var(--gris-oscuro);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.comparativo-porcentaje {
+    color: var(--gris-oscuro);
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.comparativo-barra {
+    width: 100%;
+    height: 20px;
+    background: #E9E9E9;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.comparativo-relleno {
+    height: 100%;
+    width: var(--avance, 0%);
+    background: var(--dorado);
+    border-radius: 5px;
+    transition: width 0.5s ease;
+}
+
+
+/* ==========================================
+   GRAFICOS INTERACTIVOS
+   ========================================== */
+
+.graficos-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.grafico-card {
+    min-width: 0;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-top: 3px solid var(--dorado);
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 3px 12px #00000006;
+}
+
+.grafico-completo {
+    grid-column: 1 / -1;
+}
+
+.grafico {
+    width: 100%;
+    min-height: 350px;
+}
+
+
+/* ==========================================
+   PESTANAS DE NAVEGACION
+   ========================================== */
+
+.pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 25px 0;
+    border-bottom: 2px solid var(--dorado);
+}
+
+.pestana {
+    border: none;
+    background: #E9E9E9;
+    color: var(--gris-oscuro);
+    padding: 14px 22px;
+    cursor: pointer;
+    border-radius: 7px 7px 0 0;
+    font-family: var(--fuente);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.pestana:hover {
+    background: var(--dorado-claro);
+    color: var(--gris-oscuro);
+}
+
+.pestana.activa {
+    background: var(--dorado);
+    color: var(--gris-negro);
+    font-weight: 800;
+}
+
+
+/* ==========================================
+   TABLA DE SEGUIMIENTO
+   ========================================== */
+
+.tabla-contenedor {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    padding: 20px;
+    border-radius: 10px;
+    overflow: auto;
+    max-height: 650px;
+}
+
+.tabla-seguimiento {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--fuente);
+    font-size: 12px;
+}
+
+.tabla-seguimiento th {
+    background: var(--gris-oscuro);
+    color: var(--blanco);
+    padding: 14px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-bottom: 3px solid var(--dorado);
+}
+
+.tabla-seguimiento td {
+    padding: 12px;
+    border-bottom: 1px solid var(--borde);
+    color: var(--gris-oscuro);
+    font-weight: 500;
+}
+
+.tabla-seguimiento tbody tr:nth-child(even) {
+    background: #FAFAFA;
+}
+
+.tabla-seguimiento tbody tr:hover {
+    background: var(--dorado-claro);
+}
+
+
+/* ==========================================
+   ESTADOS DE CUMPLIMIENTO
+   ========================================== */
+
+.estado-si {
+    display: inline-block;
+    background: #DCFCE7;
+    color: #166534;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 38px;
+    text-align: center;
+}
+
+.estado-no {
+    display: inline-block;
+    background: #FEE2E2;
+    color: #991B1B;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 38px;
+    text-align: center;
+}
+
+
+/* ==========================================
+   EXPORTACION DE REPORTES
+   ========================================== */
+
+.boton-excel {
+    background: #217346;
+    color: white;
+}
+
+.boton-excel:hover {
+    background: #185C37;
+    color: white;
+}
+
+
+/* ==========================================
+   DISENO RESPONSIVO
+   ========================================== */
+
+@media (max-width: 1000px) {
+
+    .graficos-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .kpi-grid,
+    .avance-grid,
+    .filtros-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-valor {
+        font-size: 34px;
+    }
+
+    .avance-valor {
+        font-size: 38px;
+    }
+
+    .pestana {
+        padding: 12px;
+        font-size: 11px;
+    }
+
+    .tabla-contenedor {
+        padding: 10px;
+    }
+
+}
+
+
+/* ==========================================
+   ACCESIBILIDAD
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .kpi-card,
+    .comparativo-relleno {
+        transition: none;
+    }
+
+    .kpi-card:hover {
+        transform: none;
+    }
+
+}
+
+/* ==========================================
+   AUTOCOMPLETADOR DE ENTIDADES
+   ========================================== */
+
+.autocompletar {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.autocompletar-input {
+    position: relative;
+}
+
+.autocompletar-input input {
+    width: 100%;
+    padding-right: 38px;
+}
+
+.autocompletar-limpiar {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--gris-medio);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+.autocompletar-limpiar:hover {
+    color: var(--dorado-oscuro);
+}
+
+.autocompletar-sugerencias {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    width: 450px;
+    min-width: 100%;
+    max-height: 350px;
+    overflow-y: auto;
+    background: var(--blanco);
+    border: 1px solid var(--dorado);
+    border-radius: 8px;
+    box-shadow: 0 8px 25px #00000020;
+    z-index: 1000;
+}
+
+.autocompletar-opcion {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--borde);
+    cursor: pointer;
+    text-align: left;
+}
+
+.autocompletar-opcion:last-child {
+    border-bottom: none;
+}
+
+.autocompletar-opcion:hover,
+.autocompletar-opcion.activa {
+    background: var(--dorado-claro);
+    box-shadow: inset 4px 0 var(--dorado);
+}
+
+.autocompletar-codigo {
+    color: var(--dorado-oscuro);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.autocompletar-nombre {
+    color: var(--gris-oscuro);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.autocompletar-tipo {
+    color: var(--gris-medio);
+    font-size: 10px;
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+.autocompletar-mensaje {
+    padding: 18px;
+    color: var(--gris-medio);
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 1000px) {
+
+    .autocompletar-sugerencias {
+        width: 100%;
+    }
+
+}
+
+/* ==========================================
+   FASE 8.6 - INDICADORES AVANZADOS
+   ========================================== */
+
+.indicadores-generales,
+.indicadores-circulares,
+.avance-general-grid {
+    font-family: var(--fuente, Montserrat, Arial, sans-serif);
+}
+
+
+/* ==========================================
+   TARJETAS DE INDICADORES GENERALES
+   ========================================== */
+
+.indicadores-generales {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.indicador-general {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: var(--blanco, #FFFFFF);
+    border: 1px solid var(--borde, #E5E5E5);
+    border-top: 4px solid var(--dorado, #BCA45E);
+    border-radius: 10px;
+    padding: 20px;
+    min-width: 0;
+    box-shadow: 0 3px 12px #00000008;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.indicador-general:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #00000012;
+}
+
+.indicador-general-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    background: #F3EDDC;
+    color: #80692F;
+    border: 1px solid #E5D8B0;
+    border-radius: 10px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.indicador-general-contenido {
+    flex: 1;
+    min-width: 0;
+}
+
+.indicador-general-titulo {
+    color: #303030;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    line-height: 1.5;
+    min-height: 33px;
+}
+
+.indicador-general-valor {
+    color: #303030;
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -1px;
+    margin: 8px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.indicador-general-descripcion {
+    color: #666666;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   COLORES DE CUMPLIMIENTO
+   ========================================== */
+
+.valor-cumplido {
+    color: #16836B;
+}
+
+.valor-pendiente {
+    color: #B91C1C;
+}
+
+
+/* ==========================================
+   INDICADORES CIRCULARES
+   ========================================== */
+
+.indicadores-circulares {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.indicador-circular-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--blanco, #FFFFFF);
+    border: 1px solid var(--borde, #E5E5E5);
+    border-top: 4px solid #BCA45E;
+    border-radius: 10px;
+    padding: 22px 18px;
+    min-width: 0;
+    box-shadow: 0 3px 12px #00000008;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.indicador-circular-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #00000012;
+}
+
+.indicador-circular-titulo {
+    color: #303030;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.indicador-circular-grafico {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 10px 0;
+}
+
+.circulo-progreso {
+    display: block;
+    width: 160px;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.circulo-fondo {
+    stroke: #E5E5E5;
+}
+
+.circulo-avance {
+    stroke: #BCA45E;
+    stroke-linecap: butt;
+}
+
+.circulo-porcentaje {
+    font-family: var(--fuente, Montserrat, Arial, sans-serif);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    fill: #303030;
+}
+
+.circulo-etiqueta {
+    font-family: var(--fuente, Montserrat, Arial, sans-serif);
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    fill: #666666;
+}
+
+
+/* ==========================================
+   DETALLE DE INDICADORES CIRCULARES
+   ========================================== */
+
+.indicador-circular-detalle {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr) 1px minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid #E5E5E5;
+}
+
+.indicador-circular-dato {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px;
+    min-width: 0;
+}
+
+.indicador-cantidad {
+    display: block;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.indicador-etiqueta {
+    display: block;
+    color: #666666;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.indicador-separador {
+    width: 1px;
+    height: 42px;
+    background: #E5E5E5;
+}
+
+
+/* ==========================================
+   AVANCE GENERAL Y RESUMEN
+   ========================================== */
+
+.avance-general-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+    align-items: stretch;
+}
+
+.avance-general-card,
+.resumen-cumplimiento-card {
+    min-width: 0;
+    padding: 24px;
+    border-top: 4px solid #BCA45E;
+}
+
+.avance-general-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.avance-general-titulo {
+    color: #303030;
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 8px;
+    line-height: 1.5;
+}
+
+.avance-general-subtitulo {
+    color: #666666;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+    margin: 0 0 18px;
+}
+
+
+/* ==========================================
+   VELOCIMETRO PLOTLY
+   ========================================== */
+
+.grafico-velocimetro {
+    width: 100%;
+    min-width: 0;
+    min-height: 300px;
+    height: 300px;
+    margin: 0 auto;
+}
+
+.avance-general-pie {
+    color: #666666;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    padding: 15px 8px;
+    border-top: 1px solid #E5E5E5;
+    line-height: 1.6;
+}
+
+.avance-general-pie strong {
+    color: #303030;
+    font-weight: 800;
+}
+
+
+/* ==========================================
+   RESUMEN DE CUMPLIMIENTO
+   ========================================== */
+
+.resumen-cumplimiento-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.resumen-cumplimiento-card
+.avance-general-titulo,
+
+.resumen-cumplimiento-card
+.avance-general-subtitulo {
+    text-align: center;
+}
+
+.resumen-cumplimiento-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #E5E5E5;
+}
+
+.resumen-cumplimiento-fila span {
+    color: #666666;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.resumen-cumplimiento-fila strong {
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.resumen-cumplimiento-fila
+strong:not(.valor-cumplido):not(.valor-pendiente) {
+    color: #303030;
+}
+
+
+/* ==========================================
+   PORCENTAJE GENERAL
+   ========================================== */
+
+.resumen-avance-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 20px;
+    margin-bottom: 12px;
+}
+
+.resumen-avance-total span {
+    color: #303030;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.resumen-avance-total strong {
+    color: #80692F;
+    font-size: 26px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================
+   BARRA DE PROGRESO GENERAL
+   ========================================== */
+
+.progreso-general {
+    display: block;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 14px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #E5E5E5;
+    accent-color: #BCA45E;
+}
+
+.progreso-general::-webkit-progress-bar {
+    background: #E5E5E5;
+    border-radius: 20px;
+}
+
+.progreso-general::-webkit-progress-value {
+    background: #BCA45E;
+    border-radius: 20px;
+}
+
+.progreso-general::-moz-progress-bar {
+    background: #BCA45E;
+    border-radius: 20px;
+}
+
+.nota-metodologica {
+    color: #666666;
+    background: #F7F5EF;
+    border-left: 3px solid #BCA45E;
+    border-radius: 4px;
+    padding: 12px;
+    margin: 18px 0 0;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   PROTECCION DEL AUTOCOMPLETADOR
+   ========================================== */
+
+.autocompletar-sugerencias[hidden],
+.panel-pestana[hidden] {
+    display: none !important;
+}
+
+.autocompletar-sugerencias {
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+}
+
+.autocompletar-input input {
+    box-sizing: border-box;
+}
+
+.autocompletar-limpiar:focus-visible,
+.pestana:focus-visible {
+    outline: 2px solid #80692F;
+    outline-offset: 2px;
+}
+
+
+/* ==========================================
+   AJUSTES PARA PANTALLAS GRANDES
+   ========================================== */
+
+@media (min-width: 1600px) {
+
+    .indicador-general {
+        padding: 25px;
+    }
+
+    .indicador-general-valor {
+        font-size: 42px;
+    }
+
+    .circulo-progreso {
+        width: 175px;
+    }
+
+}
+
+
+/* ==========================================
+   AJUSTES PARA COMPUTADORAS PORTATILES
+   ========================================== */
+
+@media (max-width: 1400px) {
+
+    .indicadores-generales,
+    .indicadores-circulares {
+        gap: 14px;
+    }
+
+    .indicador-general {
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .indicador-general-icono {
+        width: 38px;
+        height: 38px;
+        font-size: 19px;
+    }
+
+    .indicador-general-valor {
+        font-size: 30px;
+    }
+
+    .indicador-circular-card {
+        padding: 18px 14px;
+    }
+
+    .circulo-progreso {
+        width: 145px;
+    }
+
+}
+
+
+/* ==========================================
+   AJUSTES PARA TABLETS
+   ========================================== */
+
+@media (max-width: 1100px) {
+
+    .indicadores-generales,
+    .indicadores-circulares {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .avance-general-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .indicador-general-valor {
+        font-size: 34px;
+    }
+
+    .circulo-progreso {
+        width: 160px;
+    }
+
+}
+
+
+/* ==========================================
+   AJUSTES PARA CELULARES
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    .indicadores-generales,
+    .indicadores-circulares {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .indicador-general {
+        padding: 18px;
+    }
+
+    .indicador-general-titulo {
+        min-height: 0;
+    }
+
+    .indicador-general-icono {
+        width: 45px;
+        height: 45px;
+    }
+
+    .indicador-general-valor {
+        font-size: 32px;
+    }
+
+    .indicador-circular-card {
+        padding: 20px;
+    }
+
+    .circulo-progreso {
+        width: 155px;
+    }
+
+    .avance-general-card,
+    .resumen-cumplimiento-card {
+        padding: 15px;
+    }
+
+    .resumen-cumplimiento-fila span {
+        font-size: 11px;
+    }
+
+    .resumen-cumplimiento-fila strong {
+        font-size: 16px;
+    }
+
+    .resumen-avance-total strong {
+        font-size: 22px;
+    }
+
+    .grafico-velocimetro {
+        height: 300px;
+        min-height: 300px;
+    }
+
+}
+
+
+/* ==========================================
+   ACCESIBILIDAD Y MOVIMIENTO REDUCIDO
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .indicador-general,
+    .indicador-circular-card {
+        transition: none;
+    }
+
+    .indicador-general:hover,
+    .indicador-circular-card:hover {
+        transform: none;
+    }
+
+}
+
+
+
+/* ==========================================
+   FASE 8.6 - INDICADORES AVANZADOS
+   ========================================== */
+
+.indicadores-generales,
+.indicadores-circulares,
+.avance-general-grid {
+    font-family: var(--fuente, Montserrat, Arial, sans-serif);
+}
+
+
+/* ==========================================
+   TARJETAS DE INDICADORES GENERALES
+   ========================================== */
+
+.indicadores-generales {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.indicador-general {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: var(--blanco, #FFFFFF);
+    border: 1px solid var(--borde, #E5E5E5);
+    border-top: 4px solid var(--dorado, #BCA45E);
+    border-radius: 10px;
+    padding: 20px;
+    min-width: 0;
+    box-shadow: 0 3px 12px #00000008;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.indicador-general:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #00000012;
+}
+
+.indicador-general-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    background: #F3EDDC;
+    color: #80692F;
+    border: 1px solid #E5D8B0;
+    border-radius: 10px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.indicador-general-contenido {
+    flex: 1;
+    min-width: 0;
+}
+
+.indicador-general-titulo {
+    color: #303030;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    line-height: 1.5;
+    min-height: 33px;
+}
+
+.indicador-general-valor {
+    color: #303030;
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -1px;
+    margin: 8px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.indicador-general-descripcion {
+    color: #666666;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   COLORES DE CUMPLIMIENTO
+   ========================================== */
+
+.valor-cumplido {
+    color: #16836B;
+}
+
+.valor-pendiente {
+    color: #B91C1C;
+}
+
+
+/* ==========================================
+   INDICADORES CIRCULARES
+   ========================================== */
+
+.indicadores-circulares {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.indicador-circular-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--blanco, #FFFFFF);
+    border: 1px solid var(--borde, #E5E5E5);
+    border-top: 4px solid #BCA45E;
+    border-radius: 10px;
+    padding: 22px 18px;
+    min-width: 0;
+    box-shadow: 0 3px 12px #00000008;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.indicador-circular-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #00000012;
+}
+
+.indicador-circular-titulo {
+    color: #303030;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.indicador-circular-grafico {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 10px 0;
+}
+
+.circulo-progreso {
+    display: block;
+    width: 160px;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.circulo-fondo {
+    stroke: #E5E5E5;
+}
+
+.circulo-avance {
+    stroke: #BCA45E;
+    stroke-linecap: butt;
+}
+
+.circulo-porcentaje {
+    font-family: var(--fuente, Montserrat, Arial, sans-serif);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    fill: #303030;
+}
+
+.circulo-etiqueta {
+    font-family: var(--fuente, Montserrat, Arial, sans-serif);
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    fill: #666666;
+}
+
+
+/* ==========================================
+   DETALLE DE INDICADORES CIRCULARES
+   ========================================== */
+
+.indicador-circular-detalle {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr) 1px minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid #E5E5E5;
+}
+
+.indicador-circular-dato {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px;
+    min-width: 0;
+}
+
+.indicador-cantidad {
+    display: block;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.indicador-etiqueta {
+    display: block;
+    color: #666666;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.indicador-separador {
+    width: 1px;
+    height: 42px;
+    background: #E5E5E5;
+}
+
+
+/* ==========================================
+   AVANCE GENERAL Y RESUMEN
+   ========================================== */
+
+.avance-general-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+    align-items: stretch;
+}
+
+.avance-general-card,
+.resumen-cumplimiento-card {
+    min-width: 0;
+    padding: 24px;
+    border-top: 4px solid #BCA45E;
+}
+
+.avance-general-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.avance-general-titulo {
+    color: #303030;
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 8px;
+    line-height: 1.5;
+}
+
+.avance-general-subtitulo {
+    color: #666666;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+    margin: 0 0 18px;
+}
+
+
+/* ==========================================
+   VELOCIMETRO PLOTLY
+   ========================================== */
+
+.grafico-velocimetro {
+    width: 100%;
+    min-width: 0;
+    min-height: 300px;
+    height: 300px;
+    margin: 0 auto;
+}
+
+.avance-general-pie {
+    color: #666666;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    padding: 15px 8px;
+    border-top: 1px solid #E5E5E5;
+    line-height: 1.6;
+}
+
+.avance-general-pie strong {
+    color: #303030;
+    font-weight: 800;
+}
+
+
+/* ==========================================
+   RESUMEN DE CUMPLIMIENTO
+   ========================================== */
+
+.resumen-cumplimiento-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.resumen-cumplimiento-card
+.avance-general-titulo,
+
+.resumen-cumplimiento-card
+.avance-general-subtitulo {
+    text-align: center;
+}
+
+.resumen-cumplimiento-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #E5E5E5;
+}
+
+.resumen-cumplimiento-fila span {
+    color: #666666;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.resumen-cumplimiento-fila strong {
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.resumen-cumplimiento-fila
+strong:not(.valor-cumplido):not(.valor-pendiente) {
+    color: #303030;
+}
+
+
+/* ==========================================
+   PORCENTAJE GENERAL
+   ========================================== */
+
+.resumen-avance-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 20px;
+    margin-bottom: 12px;
+}
+
+.resumen-avance-total span {
+    color: #303030;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.resumen-avance-total strong {
+    color: #80692F;
+    font-size: 26px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================
+   BARRA DE PROGRESO GENERAL
+   ========================================== */
+
+.progreso-general {
+    display: block;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 14px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #E5E5E5;
+    accent-color: #BCA45E;
+}
+
+.progreso-general::-webkit-progress-bar {
+    background: #E5E5E5;
+    border-radius: 20px;
+}
+
+.progreso-general::-webkit-progress-value {
+    background: #BCA45E;
+    border-radius: 20px;
+}
+
+.progreso-general::-moz-progress-bar {
+    background: #BCA45E;
+    border-radius: 20px;
+}
+
+.nota-metodologica {
+    color: #666666;
+    background: #F7F5EF;
+    border-left: 3px solid #BCA45E;
+    border-radius: 4px;
+    padding: 12px;
+    margin: 18px 0 0;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   PROTECCION DEL AUTOCOMPLETADOR
+   ========================================== */
+
+.autocompletar-sugerencias[hidden],
+.panel-pestana[hidden] {
+    display: none !important;
+}
+
+.autocompletar-sugerencias {
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+}
+
+.autocompletar-input input {
+    box-sizing: border-box;
+}
+
+.autocompletar-limpiar:focus-visible,
+.pestana:focus-visible {
+    outline: 2px solid #80692F;
+    outline-offset: 2px;
+}
+
+
+/* ==========================================
+   AJUSTES PARA PANTALLAS GRANDES
+   ========================================== */
+
+@media (min-width: 1600px) {
+
+    .indicador-general {
+        padding: 25px;
+    }
+
+    .indicador-general-valor {
+        font-size: 42px;
+    }
+
+    .circulo-progreso {
+        width: 175px;
+    }
+
+}
+
+
+/* ==========================================
+   AJUSTES PARA COMPUTADORAS PORTATILES
+   ========================================== */
+
+@media (max-width: 1400px) {
+
+    .indicadores-generales,
+    .indicadores-circulares {
+        gap: 14px;
+    }
+
+    .indicador-general {
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .indicador-general-icono {
+        width: 38px;
+        height: 38px;
+        font-size: 19px;
+    }
+
+    .indicador-general-valor {
+        font-size: 30px;
+    }
+
+    .indicador-circular-card {
+        padding: 18px 14px;
+    }
+
+    .circulo-progreso {
+        width: 145px;
+    }
+
+}
+
+
+/* ==========================================
+   AJUSTES PARA TABLETS
+   ========================================== */
+
+@media (max-width: 1100px) {
+
+    .indicadores-generales,
+    .indicadores-circulares {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .avance-general-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .indicador-general-valor {
+        font-size: 34px;
+    }
+
+    .circulo-progreso {
+        width: 160px;
+    }
+
+}
+
+
+/* ==========================================
+   AJUSTES PARA CELULARES
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    .indicadores-generales,
+    .indicadores-circulares {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .indicador-general {
+        padding: 18px;
+    }
+
+    .indicador-general-titulo {
+        min-height: 0;
+    }
+
+    .indicador-general-icono {
+        width: 45px;
+        height: 45px;
+    }
+
+    .indicador-general-valor {
+        font-size: 32px;
+    }
+
+    .indicador-circular-card {
+        padding: 20px;
+    }
+
+    .circulo-progreso {
+        width: 155px;
+    }
+
+    .avance-general-card,
+    .resumen-cumplimiento-card {
+        padding: 15px;
+    }
+
+    .resumen-cumplimiento-fila span {
+        font-size: 11px;
+    }
+
+    .resumen-cumplimiento-fila strong {
+        font-size: 16px;
+    }
+
+    .resumen-avance-total strong {
+        font-size: 22px;
+    }
+
+    .grafico-velocimetro {
+        height: 300px;
+        min-height: 300px;
+    }
+
+}
+
+
+/* ==========================================
+   ACCESIBILIDAD Y MOVIMIENTO REDUCIDO
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .indicador-general,
+    .indicador-circular-card {
+        transition: none;
+    }
+
+    .indicador-general:hover,
+    .indicador-circular-card:hover {
+        transform: none;
+    }
+
+}
+/* ==========================================
+   REPORTES EJECUTIVOS INSTITUCIONALES
+   ========================================== */
+
+.reportes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    align-items: stretch;
+}
+
+.reportes-grid .dashboard-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.reportes-grid .dashboard-card p {
+    flex-grow: 1;
+    line-height: 1.6;
+}
+
+.reportes-grid .dashboard-card .boton {
+    display: block;
+    margin-top: auto;
+    text-align: center;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+
+/* ==========================================
+   BOTON DE DESCARGA PDF
+   ========================================== */
+
+.boton-pdf {
+    background-color: #B91C1C;
+    color: #FFFFFF;
+    border: 1px solid #B91C1C;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.boton-pdf:hover {
+    background-color: #991B1B;
+    border-color: #991B1B;
+    color: #FFFFFF;
+}
+
+.boton-pdf:focus-visible {
+    outline: 3px solid #BCA45E;
+    outline-offset: 3px;
+}
+
+.categoria-pdf {
+    color: #B91C1C;
+}
+
+
+/* ==========================================
+   NOTA INFORMATIVA
+   ========================================== */
+
+.nota-reportes {
+    margin-top: 24px;
+    padding: 16px 20px;
+    background-color: #F7F5EF;
+    border-left: 4px solid #BCA45E;
+    border-radius: 6px;
+    color: #666666;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.nota-reportes strong {
+    color: #303030;
+}
+
+
+/* ==========================================
+   DISENO RESPONSIVO
+   ========================================== */
+
+@media (max-width: 1100px) {
+
+    .reportes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .reportes-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .nota-reportes {
+        font-size: 12px;
+    }
+
+}

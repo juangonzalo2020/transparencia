@@ -1,0 +1,231 @@
+{% extends 'dashboards/denuncias_admin/base_denuncias.html' %}
+
+{% block contenido_denuncias %}
+
+{% if not errores %}
+
+<!-- INDICADORES GENERALES -->
+
+<section class="da-indicadores">
+
+    <article class="da-kpi">
+
+        <span>Total de denuncias</span>
+
+        <strong>{{ indicadores.total_denuncias }}</strong>
+
+    </article>
+
+    <article class="da-kpi da-kpi-azul">
+
+        <span>Denuncias abiertas</span>
+
+        <strong>{{ indicadores.abiertas }}</strong>
+
+        <small>{{ indicadores.porcentaje_abiertas }} %</small>
+
+    </article>
+
+    <article class="da-kpi da-kpi-verde">
+
+        <span>Denuncias admitidas</span>
+
+        <strong>{{ indicadores.admitidas }}</strong>
+
+        <small>{{ indicadores.porcentaje_admitidas }} %</small>
+
+    </article>
+
+    <article class="da-kpi da-kpi-rojo">
+
+        <span>Denuncias rechazadas</span>
+
+        <strong>{{ indicadores.rechazadas }}</strong>
+
+        <small>{{ indicadores.porcentaje_rechazadas }} %</small>
+
+    </article>
+
+    <article class="da-kpi">
+
+        <span>Denuncias anónimas</span>
+
+        <strong>{{ indicadores.anonimas }}</strong>
+
+        <small>{{ indicadores.porcentaje_anonimas }} %</small>
+
+    </article>
+
+    <article class="da-kpi da-kpi-azul">
+
+        <span>Entidades registradoras</span>
+
+        <strong>{{ indicadores.total_entidades_registradoras }}</strong>
+
+    </article>
+
+    <article class="da-kpi">
+
+        <span>Entidades involucradas</span>
+
+        <strong>{{ indicadores.total_entidades_involucradas }}</strong>
+
+    </article>
+
+    <article class="da-kpi da-kpi-verde">
+
+        <span>Departamentos</span>
+
+        <strong>{{ indicadores.total_departamentos }}</strong>
+
+    </article>
+
+    <article class="da-kpi">
+
+        <span>Actos registrados</span>
+
+        <strong>{{ indicadores.total_actos }}</strong>
+
+    </article>
+
+    <article class="da-kpi">
+
+        <span>Presuntos hechos</span>
+
+        <strong>{{ indicadores.total_presuntos_hechos }}</strong>
+
+    </article>
+
+</section>
+
+<!-- ANALISIS TEMPORAL -->
+
+<h3 class="da-titulo-seccion">
+
+    Evolución de denuncias
+
+</h3>
+
+<div class="da-graficos-grid">
+
+    <article class="da-grafico-card">
+
+        <div id="grafico-gestiones"
+             class="da-grafico"></div>
+
+    </article>
+
+    <article class="da-grafico-card">
+
+        <div id="grafico-evolucion_mensual"
+             class="da-grafico"></div>
+
+    </article>
+
+</div>
+
+<!-- ANALISIS PROCESAL -->
+
+<h3 class="da-titulo-seccion">
+
+    Situación procesal
+
+</h3>
+
+<div class="da-graficos-grid da-graficos-tres">
+
+    <article class="da-grafico-card">
+
+        <div id="grafico-estados"
+             class="da-grafico"></div>
+
+    </article>
+
+    <article class="da-grafico-card">
+
+        <div id="grafico-admision"
+             class="da-grafico"></div>
+
+    </article>
+
+    <article class="da-grafico-card">
+
+        <div id="grafico-investigacion"
+             class="da-grafico"></div>
+
+    </article>
+
+</div>
+
+<!-- ANALISIS TERRITORIAL -->
+
+<h3 class="da-titulo-seccion">
+
+    Distribución territorial e institucional
+
+</h3>
+
+<div class="da-graficos-grid">
+
+    <article class="da-grafico-card">
+
+        <div id="grafico-departamentos"
+             class="da-grafico"></div>
+
+    </article>
+
+    <article class="da-grafico-card">
+
+        <div id="grafico-tipos_entidad"
+             class="da-grafico"></div>
+
+    </article>
+
+</div>
+
+<!-- RANKING DE ENTIDADES -->
+
+<h3 class="da-titulo-seccion">
+
+    Análisis por entidades
+
+</h3>
+
+<div class="da-graficos-grid da-graficos-uno">
+
+    <article class="da-grafico-card">
+
+        <div id="grafico-entidades_registradoras"
+             class="da-grafico"></div>
+
+    </article>
+
+    <article class="da-grafico-card">
+
+        <div id="grafico-entidades_involucradas"
+             class="da-grafico"></div>
+
+    </article>
+
+    <article class="da-grafico-card">
+
+        <div id="grafico-entidades_asignadas"
+             class="da-grafico"></div>
+
+    </article>
+
+</div>
+
+<p class="da-nota">
+
+    Fuente: SITPRECO. Las denuncias registradas constituyen
+    reportes o alegaciones y no implican la determinación
+    de responsabilidad.
+
+</p>
+
+{{ graficos|json_script:"datos-graficos-denuncias" }}
+
+{% endif %}
+
+{% endblock %}

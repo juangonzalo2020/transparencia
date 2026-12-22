@@ -1,0 +1,683 @@
+/* =========================================================
+   TIPOGRAFIA INSTITUCIONAL
+   ========================================================= */
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-ExtraBold.ttf') format('truetype');
+    font-weight: 800;
+    font-display: swap;
+}
+
+
+/* =========================================================
+   PALETA INSTITUCIONAL
+   ========================================================= */
+
+:root,
+html[data-theme="light"],
+html[data-theme="dark"],
+html[data-theme="auto"] {
+
+    color-scheme: light;
+
+    --dorado: #BCA45E;
+    --dorado-oscuro: #80692F;
+    --dorado-claro: #F3EEDD;
+
+    --gris-oscuro: #303030;
+    --gris-negro: #242424;
+    --gris-medio: #666666;
+
+    --fondo: #F4F4F4;
+    --blanco: #FFFFFF;
+    --borde: #E0E0E0;
+
+    --verde: #16836B;
+    --rojo: #B91C1C;
+
+    --primary: #303030;
+    --secondary: #80692F;
+    --accent: #BCA45E;
+    --primary-fg: #FFFFFF;
+
+    --body-fg: #303030;
+    --body-bg: #F4F4F4;
+    --body-quiet-color: #666666;
+    --body-loud-color: #242424;
+
+    --header-color: #303030;
+    --header-branding-color: #303030;
+    --header-bg: #FFFFFF;
+    --header-link-color: #303030;
+
+    --breadcrumbs-fg: #F3EEDD;
+    --breadcrumbs-link-fg: #FFFFFF;
+    --breadcrumbs-bg: #303030;
+
+    --link-fg: #303030;
+    --link-hover-color: #80692F;
+    --link-selected-fg: #80692F;
+
+    --hairline-color: #E5E5E5;
+    --border-color: #E0E0E0;
+
+    --darkened-bg: #F4F4F4;
+    --selected-bg: #F3EEDD;
+    --selected-row: #F3EEDD;
+
+    --button-fg: #FFFFFF;
+    --button-bg: #303030;
+    --button-hover-bg: #242424;
+
+    --default-button-bg: #80692F;
+    --default-button-hover-bg: #303030;
+
+    --close-button-bg: #666666;
+    --close-button-hover-bg: #303030;
+
+    --delete-button-bg: #B91C1C;
+    --delete-button-hover-bg: #991B1B;
+
+    --object-tools-fg: #FFFFFF;
+    --object-tools-bg: #303030;
+    --object-tools-hover-bg: #80692F;
+
+    --error-fg: #B91C1C;
+    --message-success-bg: #E6F4EF;
+    --message-warning-bg: #F3EEDD;
+    --message-error-bg: #FDECEC;
+
+    --font-family-primary:
+        'Montserrat', Arial, sans-serif;
+
+}
+
+
+/* =========================================================
+   CONFIGURACION GENERAL
+   ========================================================= */
+
+body {
+    background: var(--fondo);
+    color: var(--gris-oscuro);
+    font-family: var(--font-family-primary);
+    font-size: 13px;
+}
+
+input,
+select,
+textarea,
+button {
+    font-family: var(--font-family-primary);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-family-primary);
+}
+
+h1 {
+    color: var(--gris-oscuro);
+    font-weight: 800;
+}
+
+#content {
+    padding: 28px;
+}
+
+#content-main {
+    min-width: 0;
+}
+
+
+/* =========================================================
+   ENCABEZADO INSTITUCIONAL
+   ========================================================= */
+
+#header {
+    background: var(--blanco);
+
+    color: var(--gris-oscuro);
+
+    border-bottom: 3px solid var(--dorado);
+
+    min-height: 82px;
+
+    height: auto;
+
+    padding: 15px 25px;
+
+    gap: 20px;
+
+    flex-wrap: wrap;
+}
+
+#branding {
+    min-width: 0;
+}
+
+.admin-marca-institucional {
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+}
+
+.admin-logo-enlace {
+    flex-shrink: 0;
+}
+
+.admin-logo {
+    display: block;
+
+    width: 72px;
+
+    height: 72px;
+
+    object-fit: contain;
+}
+
+.admin-marca-texto {
+    min-width: 0;
+}
+
+#branding #site-name {
+    margin: 0;
+
+    font-size: 20px;
+
+    line-height: 1.35;
+
+    font-weight: 800;
+}
+
+#branding #site-name a {
+    color: var(--gris-oscuro);
+
+    text-decoration: none;
+}
+
+.admin-subtitulo {
+    margin-top: 5px;
+
+    color: var(--dorado-oscuro);
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   USUARIO AUTENTICADO
+   ========================================================= */
+
+#user-tools {
+    color: var(--gris-oscuro);
+
+    font-size: 11px;
+
+    line-height: 1.8;
+}
+
+#user-tools a,
+#user-tools button,
+#logout-form button {
+    color: var(--gris-oscuro);
+}
+
+#user-tools a:hover,
+#logout-form button:hover {
+    color: var(--dorado-oscuro);
+}
+
+#user-tools .theme-toggle,
+#branding .theme-toggle {
+    display: none;
+}
+
+
+/* =========================================================
+   RUTA DE NAVEGACION
+   ========================================================= */
+
+div.breadcrumbs {
+    background: var(--gris-oscuro);
+
+    color: var(--dorado-claro);
+
+    border-bottom: 2px solid var(--dorado);
+
+    padding: 13px 25px;
+}
+
+div.breadcrumbs a {
+    color: var(--blanco);
+}
+
+
+/* =========================================================
+   MENU ADMINISTRATIVO LATERAL
+   ========================================================= */
+
+#nav-sidebar {
+    background: var(--gris-oscuro);
+
+    color: var(--blanco);
+
+    border-right: 3px solid var(--dorado);
+}
+
+#nav-sidebar .module {
+    background: var(--gris-oscuro);
+
+    border: none;
+}
+
+#nav-sidebar .module caption,
+#nav-sidebar .module h2 {
+    background: var(--gris-negro);
+
+    color: var(--dorado);
+
+    font-weight: 700;
+}
+
+#nav-sidebar .module caption a {
+    color: #E5D8B0;
+}
+
+#nav-sidebar .module th,
+#nav-sidebar .module td {
+    background: var(--gris-oscuro);
+
+    color: var(--blanco);
+
+    border-bottom: 1px solid #454545;
+}
+
+#nav-sidebar .module th a,
+#nav-sidebar .module td a {
+    color: var(--blanco);
+}
+
+#nav-sidebar .module th a:hover,
+#nav-sidebar .module td a:hover {
+    color: #E5D8B0;
+}
+
+#nav-sidebar .current-model th,
+#nav-sidebar .current-model td {
+    background: #494332;
+}
+
+#nav-sidebar .current-model th a {
+    color: #E5D8B0;
+
+    font-weight: 700;
+}
+
+#nav-filter {
+    background: var(--gris-negro);
+
+    color: var(--blanco);
+
+    border: 1px solid #666666;
+
+    border-radius: 4px;
+}
+
+#nav-filter::placeholder {
+    color: #CECECE;
+}
+
+#toggle-nav-sidebar {
+    background: var(--blanco);
+
+    color: var(--gris-oscuro);
+
+    border-color: var(--borde);
+}
+
+
+/* =========================================================
+   MODULOS ADMINISTRATIVOS
+   ========================================================= */
+
+.module {
+    background: var(--blanco);
+
+    border: 1px solid var(--borde);
+
+    border-radius: 6px;
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+    color: var(--blanco);
+
+    background: var(--gris-oscuro);
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    padding: 12px 15px;
+}
+
+.module caption a {
+    color: var(--blanco);
+}
+
+.dashboard .module table {
+    width: 100%;
+}
+
+.dashboard .module table th,
+.dashboard .module table td {
+    padding: 12px 15px;
+}
+
+
+/* =========================================================
+   TABLAS Y LISTADOS
+   ========================================================= */
+
+#result_list {
+    background: var(--blanco);
+}
+
+#result_list thead th {
+    background: var(--gris-oscuro);
+
+    color: var(--blanco);
+
+    border-color: #454545;
+}
+
+#result_list thead th a,
+#result_list thead th .text a {
+    color: var(--blanco);
+}
+
+#result_list thead th a:hover {
+    color: #E5D8B0;
+
+    background: var(--gris-negro);
+}
+
+#result_list tbody td,
+#result_list tbody th {
+    padding: 11px 10px;
+
+    border-bottom: 1px solid var(--borde);
+}
+
+#result_list tbody tr:hover {
+    background: var(--dorado-claro);
+}
+
+#result_list tbody tr.selected {
+    background: var(--dorado-claro);
+}
+
+.change-list .filtered {
+    background: var(--blanco);
+}
+
+
+/* =========================================================
+   FILTROS ADMINISTRATIVOS
+   ========================================================= */
+
+#changelist-filter {
+    background: var(--blanco);
+
+    border-left: 2px solid var(--dorado);
+}
+
+#changelist-filter h2 {
+    color: var(--blanco);
+
+    background: var(--gris-oscuro);
+
+    font-size: 13px;
+
+    font-weight: 700;
+}
+
+#changelist-filter h3 {
+    color: var(--gris-oscuro);
+
+    font-weight: 700;
+}
+
+#changelist-filter li.selected {
+    border-left-color: var(--dorado);
+}
+
+#changelist-filter li.selected a {
+    color: var(--dorado-oscuro);
+
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   FORMULARIOS
+   ========================================================= */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="url"],
+textarea,
+select {
+    background: var(--blanco);
+
+    color: var(--gris-oscuro);
+
+    border: 1px solid var(--borde);
+
+    border-radius: 5px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--dorado-oscuro);
+
+    outline-offset: 2px;
+}
+
+.form-row {
+    padding: 14px 12px;
+
+    border-bottom: 1px solid var(--borde);
+}
+
+.form-row label {
+    color: var(--gris-oscuro);
+
+    font-weight: 600;
+}
+
+.help,
+.helptext {
+    color: var(--gris-medio);
+}
+
+
+/* =========================================================
+   BOTONES
+   ========================================================= */
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+    border-radius: 5px;
+
+    font-weight: 600;
+}
+
+.submit-row {
+    background: var(--blanco);
+
+    border: 1px solid var(--borde);
+
+    border-radius: 6px;
+
+    padding: 15px;
+}
+
+.object-tools a {
+    font-weight: 600;
+
+    border-radius: 5px;
+}
+
+.deletelink,
+.deletelink-box a {
+    color: var(--blanco);
+}
+
+
+/* =========================================================
+   BUSQUEDA Y PAGINACION
+   ========================================================= */
+
+#toolbar,
+.actions,
+.paginator {
+    background: var(--blanco);
+
+    border-color: var(--borde);
+}
+
+.paginator a:link,
+.paginator a:visited {
+    background: var(--gris-oscuro);
+
+    color: var(--blanco);
+}
+
+.paginator a:hover {
+    background: var(--dorado-oscuro);
+}
+
+
+/* =========================================================
+   MENSAJES DEL SISTEMA
+   ========================================================= */
+
+ul.messagelist li {
+    font-size: 13px;
+}
+
+ul.messagelist li.success {
+    color: #065F46;
+}
+
+ul.messagelist li.warning {
+    color: var(--dorado-oscuro);
+}
+
+ul.messagelist li.error {
+    color: var(--rojo);
+}
+
+
+/* =========================================================
+   DISEÑO RESPONSIVO
+   ========================================================= */
+
+@media (max-width: 1024px) {
+
+    #branding #site-name {
+        font-size: 17px;
+    }
+
+    .admin-logo {
+        width: 60px;
+        height: 60px;
+    }
+
+    #header {
+        padding: 15px;
+    }
+
+    #content {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 767px) {
+
+    .admin-marca-institucional {
+        gap: 10px;
+    }
+
+    .admin-logo {
+        width: 48px;
+        height: 48px;
+    }
+
+    #branding #site-name {
+        font-size: 13px;
+    }
+
+    .admin-subtitulo {
+        font-size: 9px;
+    }
+
+    #user-tools {
+        font-size: 10px;
+    }
+
+    #content {
+        padding: 12px;
+    }
+
+}

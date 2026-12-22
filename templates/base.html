@@ -1,0 +1,49 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block titulo %}
+        Plataforma BI Institucional
+        {% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/institucional.css' %}">
+
+    {% block estilos %}{% endblock %}
+
+</head>
+
+<body>
+
+    <div class="tricolor"></div>
+
+    <img class="portada"
+         src="{% static 'img/portada.png' %}"
+         alt="Presidencia del Estado Plurinacional de Bolivia">
+
+    {% block contenido %}
+    {% endblock %}
+
+    <footer class="pie">
+
+        Presidencia del Estado Plurinacional de Bolivia
+
+        | Plataforma Institucional de Reportes
+
+        | {% now "Y" %}
+
+    </footer>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

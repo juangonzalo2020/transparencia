@@ -1,0 +1,268 @@
+/* ==========================================
+   SELECTORES MULTIPLES DE DENUNCIAS
+   PLATAFORMA BI INSTITUCIONAL
+   ========================================== */
+
+.db-denuncias .db-multi {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.db-denuncias .db-multi:has(.db-multi-boton[aria-expanded="true"]) {
+    z-index: 50;
+}
+
+
+/* ==========================================
+   BOTON PRINCIPAL
+   ========================================== */
+
+.db-denuncias .db-multi-boton {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 39px;
+    padding: 6px 30px 6px 9px;
+    border: 1px solid var(--db-borde, #E0E0E0);
+    border-radius: 5px;
+    background: #FFFFFF;
+    color: #303030;
+    font-family: var(--fuente, Montserrat, Arial, sans-serif);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.db-denuncias .db-multi-boton::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 14px;
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid #666666;
+    border-bottom: 2px solid #666666;
+    transform: rotate(45deg);
+}
+
+.db-denuncias .db-multi-boton[aria-expanded="true"] {
+    border-color: #BCA45E;
+}
+
+.db-denuncias .db-multi-boton[aria-expanded="true"]::after {
+    top: 17px;
+    transform: rotate(225deg);
+}
+
+
+/* ==========================================
+   PANEL DESPLEGABLE
+   ========================================== */
+
+.db-denuncias .db-multi-panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 10px;
+    background: #FFFFFF;
+    border: 1px solid #BCA45E;
+    border-radius: 6px;
+    box-shadow: 0 10px 24px rgba(48, 48, 48, 0.18);
+}
+
+
+/* ==========================================
+   BUSCADOR INTERNO
+   ========================================== */
+
+.db-denuncias .db-multi-buscador {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 6px 8px;
+    border: 1px solid #E0E0E0;
+    border-radius: 5px;
+    background: #FFFFFF;
+    color: #303030;
+    font: inherit;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+
+/* ==========================================
+   LISTA DE OPCIONES
+   ========================================== */
+
+.db-denuncias .db-multi-lista {
+    max-height: 260px;
+    max-height: min(260px, 42vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #BCA45E #F4F4F4;
+    border: 1px solid #E0E0E0;
+    border-radius: 4px;
+}
+
+.db-denuncias .db-multi .db-multi-opcion {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 9px 7px;
+    border-bottom: 1px solid #E0E0E0;
+    color: #303030;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.db-denuncias .db-multi-opcion:last-child {
+    border-bottom: 0;
+}
+
+.db-denuncias .db-multi-opcion:hover,
+.db-denuncias .db-multi-opcion:has(input:checked) {
+    background: #F3EEDD;
+}
+
+
+/* ==========================================
+   CASILLAS DE SELECCION
+   ========================================== */
+
+.db-denuncias .db-multi-opcion input[type="checkbox"] {
+    appearance: auto;
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    margin: 2px 0 0;
+    accent-color: #80692F;
+    cursor: pointer;
+}
+
+.db-denuncias .db-multi-opcion span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   CONTADOR Y ESTADO
+   ========================================== */
+
+.db-denuncias .db-multi-vacio,
+.db-denuncias .db-multi-estado {
+    padding: 7px 8px;
+    color: #666666;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.db-denuncias .db-multi-estado {
+    background: #F3EEDD;
+    color: #303030;
+    border-radius: 4px;
+}
+
+
+/* ==========================================
+   BOTONES DE ACCION
+   ========================================== */
+
+.db-denuncias .db-multi-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.db-denuncias .db-multi-limpiar,
+.db-denuncias .db-multi-listo {
+    flex: 1 1 auto;
+    min-height: 32px;
+    padding: 7px 8px;
+    border: 1px solid #E0E0E0;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #303030;
+    font-family: var(--fuente, Montserrat, Arial, sans-serif);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.db-denuncias .db-multi-listo {
+    border-color: #303030;
+    background: #303030;
+    color: #FFFFFF;
+}
+
+.db-denuncias .db-multi-limpiar:not(:disabled):hover {
+    background: #F3EEDD;
+}
+
+.db-denuncias .db-multi-listo:hover {
+    background: #242424;
+}
+
+.db-denuncias .db-multi-limpiar:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+
+/* ==========================================
+   ACCESIBILIDAD Y NAVEGACION
+   ========================================== */
+
+.db-denuncias .db-multi button:focus-visible,
+.db-denuncias .db-multi input:focus-visible {
+    outline: 2px solid #80692F;
+    outline-offset: 1px;
+}
+
+
+/* ==========================================
+   RESPETAR ESTADOS OCULTOS
+   ========================================== */
+
+.db-denuncias select[data-multiseleccion][hidden],
+.db-denuncias .db-multi [hidden] {
+    display: none !important;
+}
+
+
+/* ==========================================
+   ADAPTACION A DISPOSITIVOS PEQUENOS
+   ========================================== */
+
+@media (max-width: 700px) {
+
+    .db-denuncias .db-multi-boton {
+        height: 44px;
+        font-size: 16px;
+    }
+
+    .db-denuncias .db-multi-buscador {
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .db-denuncias .db-multi-opcion {
+        padding: 11px 8px;
+    }
+
+}

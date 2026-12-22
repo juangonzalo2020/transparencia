@@ -1,0 +1,401 @@
+{% load humanize %}
+
+{% if estadisticas_departamentales %}
+
+<style>
+
+    .fd-estadisticas {
+        margin-top: 28px;
+        padding: 22px 0 5px;
+        border-top: 1px solid #e1e1e1;
+    }
+
+    .fd-indicadores {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .fd-indicador {
+        padding: 18px;
+        background: #fafafa;
+        border: 1px solid #e1e1e1;
+        border-left: 4px solid #b8a15a;
+        border-radius: 6px;
+    }
+
+    .fd-indicador span {
+        display: block;
+        color: #666;
+        font-size: 12px;
+        margin-bottom: 9px;
+    }
+
+    .fd-indicador strong {
+        color: #303030;
+        font-size: 26px;
+        font-weight: 800;
+    }
+
+    .fd-indicador.verde {
+        border-left-color: #16836b;
+    }
+
+    .fd-indicador.verde strong {
+        color: #16836b;
+    }
+
+    .fd-indicador small {
+        display: block;
+        color: #777;
+        margin-top: 6px;
+        font-size: 12px;
+    }
+
+    .fd-graficos {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .fd-grafico {
+        min-width: 0;
+        border: 1px solid #e1e1e1;
+        border-radius: 7px;
+        padding: 20px;
+        background: #fff;
+    }
+
+    .fd-grafico h4 {
+        font-size: 14px;
+        color: #303030;
+        margin: 0 0 20px;
+        text-transform: uppercase;
+    }
+
+    .fd-fila {
+        display: grid;
+        grid-template-columns: 110px 1fr 65px;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 13px;
+    }
+
+    .fd-departamento {
+        color: #444;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .fd-pista {
+        height: 21px;
+        background: #f1f1f1;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .fd-barra {
+        height: 100%;
+        background: #b8a15a;
+        border-radius: 3px;
+    }
+
+    .fd-barra.entidades {
+        background: #555;
+    }
+
+    .fd-cantidad {
+        font-size: 12px;
+        text-align: right;
+        font-weight: 700;
+        color: #303030;
+    }
+
+    .fd-estados {
+        grid-column: 1 / -1;
+    }
+
+    .fd-leyenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 20px;
+        font-size: 12px;
+        color: #444;
+    }
+
+    .fd-leyenda i {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        margin-right: 5px;
+        background: #16836b;
+        border-radius: 2px;
+    }
+
+    .fd-leyenda .inactivos {
+        background: #c62828;
+    }
+
+    .fd-leyenda .otros {
+        background: #ddd;
+    }
+
+    .fd-fila-estado {
+        margin-bottom: 17px;
+    }
+
+    .fd-etiqueta-estado {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        color: #444;
+        font-size: 12px;
+        margin-bottom: 7px;
+    }
+
+    .fd-pista-estado {
+        display: flex;
+        height: 22px;
+        background: #ddd;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .fd-activos {
+        background: #16836b;
+        height: 100%;
+    }
+
+    .fd-inactivos {
+        background: #c62828;
+        height: 100%;
+    }
+
+    .fd-nota {
+        font-size: 11px;
+        color: #777;
+        margin-top: 18px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+
+        .fd-graficos {
+            grid-template-columns: 1fr;
+        }
+
+        .fd-estados {
+            grid-column: auto;
+        }
+
+    }
+
+</style>
+
+
+<section class="fd-estadisticas">
+
+    <h3>Estadísticas departamentales</h3>
+
+    <div class="fd-indicadores">
+
+        <div class="fd-indicador">
+
+            <span>Total de funcionarios consultados</span>
+
+            <strong>
+                {{ estadisticas_departamentales.total|intcomma }}
+            </strong>
+
+        </div>
+
+        <div class="fd-indicador verde">
+
+            <span>Con departamento registrado</span>
+
+            <strong>
+                {{ estadisticas_departamentales.con_departamento|intcomma }}
+            </strong>
+
+        </div>
+
+        <div class="fd-indicador">
+
+            <span>Sin departamento registrado</span>
+
+            <strong>
+                {{ estadisticas_departamentales.sin_departamento|intcomma }}
+            </strong>
+
+            <small>
+                {{ estadisticas_departamentales.porcentaje_sin_departamento|floatformat:2 }} %
+                del total
+            </small>
+
+        </div>
+
+    </div>
+
+
+    {% if estadisticas_departamentales.departamentos %}
+
+    <div class="fd-graficos">
+
+        <!-- FUNCIONARIOS POR DEPARTAMENTO -->
+
+        <article class="fd-grafico">
+
+            <h4>Funcionarios por departamento</h4>
+
+            {% for item in estadisticas_departamentales.departamentos %}
+
+            <div class="fd-fila">
+
+                <span class="fd-departamento">
+                    {{ item.departamento }}
+                </span>
+
+                <div class="fd-pista">
+
+                    <div class="fd-barra"
+                         style="width: {% widthratio item.total_funcionarios estadisticas_departamentales.maximo_funcionarios 100 %}%;">
+                    </div>
+
+                </div>
+
+                <span class="fd-cantidad">
+                    {{ item.total_funcionarios|intcomma }}
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        </article>
+
+
+        <!-- ENTIDADES POR DEPARTAMENTO -->
+
+        <article class="fd-grafico">
+
+            <h4>Entidades por departamento</h4>
+
+            {% for item in estadisticas_departamentales.departamentos %}
+
+            <div class="fd-fila">
+
+                <span class="fd-departamento">
+                    {{ item.departamento }}
+                </span>
+
+                <div class="fd-pista">
+
+                    <div class="fd-barra entidades"
+                         style="width: {% widthratio item.total_entidades estadisticas_departamentales.maximo_entidades 100 %}%;">
+                    </div>
+
+                </div>
+
+                <span class="fd-cantidad">
+                    {{ item.total_entidades|intcomma }}
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        </article>
+
+
+        <!-- DISTRIBUCION POR ESTADO -->
+
+        <article class="fd-grafico fd-estados">
+
+            <h4>
+                Estado de funcionarios por departamento
+            </h4>
+
+            <div class="fd-leyenda">
+
+                <span>
+                    <i></i> Activos
+                </span>
+
+                <span>
+                    <i class="inactivos"></i> Inactivos
+                </span>
+
+                <span>
+                    <i class="otros"></i> Otros estados
+                </span>
+
+            </div>
+
+            {% for item in estadisticas_departamentales.departamentos %}
+
+            <div class="fd-fila-estado">
+
+                <div class="fd-etiqueta-estado">
+
+                    <strong>
+                        {{ item.departamento }}
+                    </strong>
+
+                    <span>
+                        {{ item.activos|intcomma }} activos
+                        |
+                        {{ item.inactivos|intcomma }} inactivos
+                        |
+                        {{ item.porcentaje_activos|floatformat:2 }} % activos
+                    </span>
+
+                </div>
+
+                <div class="fd-pista-estado">
+
+                    <div class="fd-activos"
+                         style="width: {% widthratio item.activos item.total_funcionarios 100 %}%;">
+                    </div>
+
+                    <div class="fd-inactivos"
+                         style="width: {% widthratio item.inactivos item.total_funcionarios 100 %}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </article>
+
+    </div>
+
+    {% else %}
+
+        <p class="fd-nota">
+
+            No existen funcionarios con departamento
+            registrado para los filtros seleccionados.
+
+        </p>
+
+    {% endif %}
+
+    <p class="fd-nota">
+
+        Fuente: SITPRECO. El departamento corresponde a
+        la información registrada para la entidad.
+        Los funcionarios sin departamento se contabilizan
+        por separado.
+
+    </p>
+
+</section>
+
+{% endif %}

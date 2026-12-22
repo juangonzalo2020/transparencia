@@ -1,0 +1,539 @@
+
+{% if puede_exportar and hay_filtros and total_registros > 0 %}
+
+<style>
+
+    .exportaciones-funcionarios {
+
+        display: flex;
+
+        justify-content: flex-end;
+
+        flex-wrap: wrap;
+
+        gap: 10px;
+
+        margin-bottom: 20px;
+
+    }
+
+    .exportar-funcionarios {
+
+        border: none;
+
+        border-radius: 5px;
+
+        padding: 12px 20px;
+
+        color: white;
+
+        font-family: inherit;
+
+        font-size: 12px;
+
+        font-weight: 700;
+
+        cursor: pointer;
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 9px;
+
+    }
+
+    .exportar-excel {
+
+        background: #16836b;
+
+    }
+
+    .exportar-excel:hover {
+
+        background: #116b58;
+
+    }
+
+    .exportar-pdf {
+
+        background: #c62828;
+
+    }
+
+    .exportar-pdf:hover {
+
+        background: #a71f1f;
+
+    }
+
+    .exportar-funcionarios:disabled {
+
+        opacity: 0.5;
+
+        cursor: wait;
+
+    }
+
+    .exportar-funcionarios svg {
+
+        flex-shrink: 0;
+
+    }
+
+</style>
+
+<form method="post"
+      id="form-exportar-funcionarios"
+      class="exportaciones-funcionarios"
+      action="{% if tipo == 'publicos' %}{% url 'dashboards:funcionarios:exportar_publicos' %}{% else %}{% url 'dashboards:funcionarios:exportar_financieros' %}{% endif %}">
+
+    {% csrf_token %}
+{% if tipo == 'publicos' %}
+
+    <input type="hidden"
+           name="departamento"
+           value="{{ filtros.departamento|default:'' }}">
+
+{% endif %}
+
+    <input type="hidden"
+           name="consulta"
+           value="1">
+
+    <input type="hidden"
+           name="consulta_con_usuario"
+           value="{% if filtros.usuario %}1{% else %}0{% endif %}">
+
+    <input type="hidden"
+           name="entidad_id"
+           value="{{ filtros.entidad_id|default_if_none:'' }}">
+
+    <input type="hidden"
+           name="codigo_entidad"
+           value="{{ filtros.codigo_entidad }}">
+
+    <input type="hidden"
+           name="busqueda"
+           value="{{ filtros.busqueda }}">
+
+    <input type="hidden"
+           name="cargo"
+           value="{{ filtros.cargo }}">
+
+    <input type="hidden"
+           name="rol"
+           value="{{ filtros.rol }}">
+
+    <input type="hidden"
+           name="estado"
+           value="{{ filtros.estado }}">
+
+
+    <!-- EXPORTACION EXCEL -->
+
+    <button type="submit"
+            name="formato"
+            value="excel"
+            class="exportar-funcionarios exportar-excel">
+
+        <svg width="20"
+             height="20"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.6"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+
+            <path d="M14 2v6h6"/>
+
+            <path d="M8 12h8v6H8z"/>
+
+            <path d="M8 15h8M12 12v6"/>
+
+        </svg>
+
+        Exportar Excel
+
+    </button>
+
+
+    <!-- EXPORTACION PDF -->
+
+    <button type="submit"
+            name="formato"
+            value="pdf"
+            class="exportar-funcionarios exportar-pdf">
+
+        <svg width="20"
+             height="20"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.6"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+
+            <path d="M14 2v6h6"/>
+
+            <path d="M8 13h8M8 17h6"/>
+
+        </svg>
+
+        Exportar PDF
+
+    </button>
+
+</form>
+
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const formulario = document.getElementById(
+
+            "form-exportar-funcionarios"
+
+        );
+
+        if (!formulario) {
+
+            return;
+
+        }
+
+        let exportando = false;
+
+        formulario.addEventListener(
+
+            "submit",
+
+            async function (evento) {
+
+                evento.preventDefault();
+
+                if (exportando) {
+
+                    return;
+
+                }
+
+                const boton = evento.submitter;
+
+                const formato = boton
+                    ? boton.value
+                    : "excel";
+
+                const datos = new FormData(
+                    formulario
+                );
+
+                datos.set(
+                    "formato",
+                    formato
+                );
+
+                const carga = document.getElementById(
+                    "carga-dashboard"
+                );
+
+                const dashboard = document.getElementById(
+                    "funcionarios-dashboard"
+                );
+
+                const tituloCarga = carga
+                    ? carga.querySelector("h3")
+                    : null;
+
+                const textoCarga = carga
+                    ? carga.querySelector("p")
+                    : null;
+
+                const tituloAnterior = tituloCarga
+                    ? tituloCarga.textContent
+                    : "";
+
+                const textoAnterior = textoCarga
+                    ? textoCarga.textContent
+                    : "";
+
+                exportando = true;
+
+                formulario.querySelectorAll(
+                    "button"
+                ).forEach(function (elemento) {
+
+                    elemento.disabled = true;
+
+                });
+
+                if (tituloCarga) {
+
+                    tituloCarga.textContent =
+
+                        "Generando reporte " +
+
+                        formato.toUpperCase();
+
+                }
+
+                if (textoCarga) {
+
+                    textoCarga.textContent =
+
+                        "Preparando el archivo para descargar. " +
+
+                        "Por favor, espere.";
+
+                }
+
+                if (carga) {
+
+                    carga.hidden = false;
+
+                }
+
+                if (dashboard) {
+
+                    dashboard.inert = true;
+
+                    dashboard.setAttribute(
+                        "aria-busy",
+                        "true"
+                    );
+
+                }
+
+                try {
+
+                    const respuesta = await fetch(
+
+                        formulario.action,
+
+                        {
+
+                            method: "POST",
+
+                            body: datos,
+
+                            credentials: "same-origin",
+
+                            cache: "no-store",
+
+                        }
+
+                    );
+
+                    if (!respuesta.ok) {
+
+                        if (
+
+                            respuesta.status === 400 ||
+
+                            respuesta.status === 409
+
+                        ) {
+
+                            throw new Error(
+                                await respuesta.text()
+                            );
+
+                        }
+
+                        if (respuesta.status === 403) {
+
+                            throw new Error(
+
+                                "No tiene permiso para realizar la exportación."
+
+                            );
+
+                        }
+
+                        throw new Error(
+
+                            "No fue posible generar el reporte."
+
+                        );
+
+                    }
+
+                    const tipoContenido =
+
+                        respuesta.headers.get(
+
+                            "Content-Type"
+
+                        ) || "";
+
+                    const tipoEsperado = formato === "pdf"
+
+                        ? "application/pdf"
+
+                        : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+                    if (!tipoContenido.startsWith(
+                        tipoEsperado
+                    )) {
+
+                        throw new Error(
+
+                            "La sesión pudo haber expirado o el servidor devolvió una respuesta incorrecta."
+
+                        );
+
+                    }
+
+                    const archivo = await respuesta.blob();
+
+                    const disposicion =
+
+                        respuesta.headers.get(
+
+                            "Content-Disposition"
+
+                        ) || "";
+
+                    const coincidencia = disposicion.match(
+
+                        /filename="([^"]+)"/
+
+                    );
+
+                    const nombre = coincidencia
+
+                        ? coincidencia[1]
+
+                        : (
+
+                            "funcionarios." +
+
+                            (
+
+                                formato === "pdf"
+
+                                ? "pdf"
+
+                                : "xlsx"
+
+                            )
+
+                        );
+
+                    const url = URL.createObjectURL(
+
+                        archivo
+
+                    );
+
+                    const enlace = document.createElement(
+
+                        "a"
+
+                    );
+
+                    enlace.href = url;
+
+                    enlace.download = nombre;
+
+                    document.body.appendChild(
+
+                        enlace
+
+                    );
+
+                    enlace.click();
+
+                    enlace.remove();
+
+                    setTimeout(
+
+                        function () {
+
+                            URL.revokeObjectURL(url);
+
+                        },
+
+                        30000
+
+                    );
+
+                } catch (error) {
+
+                    alert(
+
+                        error.message ||
+
+                        "Error al exportar el reporte."
+
+                    );
+
+                } finally {
+
+                    exportando = false;
+
+                    if (carga) {
+
+                        carga.hidden = true;
+
+                    }
+
+                    if (dashboard) {
+
+                        dashboard.inert = false;
+
+                        dashboard.removeAttribute(
+
+                            "aria-busy"
+
+                        );
+
+                    }
+
+                    if (tituloCarga) {
+
+                        tituloCarga.textContent =
+
+                            tituloAnterior;
+
+                    }
+
+                    if (textoCarga) {
+
+                        textoCarga.textContent =
+
+                            textoAnterior;
+
+                    }
+
+                    formulario.querySelectorAll(
+                        "button"
+                    ).forEach(function (elemento) {
+
+                        elemento.disabled = false;
+
+                    });
+
+                }
+
+            }
+
+        );
+
+    }
+
+);
+
+</script>
+
+{% endif %}

@@ -1,0 +1,152 @@
+{% extends 'base_sistema.html' %}
+
+{% block titulo %}
+Panel principal | Plataforma BI
+{% endblock %}
+
+{% block contenido_sistema %}
+
+<h2>
+    Bienvenido,
+    {{ request.user.first_name|default:request.user.username }}
+</h2>
+
+<p>
+    Seleccione uno de los dashboards autorizados
+    para su cuenta.
+</p>
+
+<div class="indicador">
+
+    <strong>{{ total_dashboards }}</strong>
+
+    Dashboards disponibles
+
+</div>
+
+<h2 id="dashboards">Mis dashboards</h2>
+
+<div class="dashboard-grid">
+
+    {% for dashboard in dashboards %}
+
+    <article class="dashboard-card">
+
+        <div class="dashboard-icono">
+
+            {% if dashboard.codigo == 'funcionarios-publicos' %}
+
+                &#128101;
+
+            {% elif dashboard.codigo == 'funcionarios-financieros' %}
+
+                &#127974;
+
+            {% elif dashboard.codigo == 'seguimiento-denuncias' %}
+
+                &#128203;
+{% elif dashboard.codigo == 'estadisticas-denuncias-sitpreco' %}
+
+    <a class="boton"
+       href="{% url 'dashboards:denuncias_sitpreco:estadisticas' %}">
+
+        Abrir dashboard
+
+    </a>
+
+{% elif dashboard.codigo == 'seguimiento-denuncias-sitpreco' %}
+
+    <a class="boton"
+       href="{% url 'dashboards:denuncias_sitpreco:seguimiento' %}">
+
+        Abrir dashboard
+
+    </a>
+
+            {% else %}
+
+                &#128202;
+
+            {% endif %}
+
+        </div>
+
+        <span class="categoria">
+            {{ dashboard.categoria }}
+        </span>
+
+        <h3>{{ dashboard.nombre }}</h3>
+
+        <p>{{ dashboard.descripcion }}</p>
+
+
+        {% if dashboard.codigo == 'seguimiento-institucional' %}
+
+            <a class="boton"
+               href="{% url 'dashboards:seguimiento:inicio' %}">
+
+                Abrir dashboard
+
+            </a>
+
+        {% elif dashboard.codigo == 'seguimiento-denuncias' %}
+
+            <a class="boton"
+               href="{% url 'dashboards:denuncias:inicio' %}">
+
+                Abrir dashboard
+
+            </a>
+
+        {% elif dashboard.codigo == 'funcionarios-publicos' %}
+
+            <a class="boton"
+               href="{% url 'dashboards:funcionarios:publicos' %}">
+
+                Abrir dashboard
+
+            </a>
+
+        {% elif dashboard.codigo == 'funcionarios-financieros' %}
+
+            <a class="boton"
+               href="{% url 'dashboards:funcionarios:financieros' %}">
+
+                Abrir dashboard
+
+            </a>
+
+{% elif dashboard.codigo == 'gestion-denuncias-admin' %}
+
+    <a class="boton"
+       href="{% url 'dashboards:denuncias_admin:inicio' %}">
+
+        Abrir dashboard
+
+    </a>
+        {% else %}
+
+            <div class="alerta">
+
+                Módulo en implementación.
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+    {% empty %}
+
+        <div class="alerta">
+
+            No tiene dashboards asignados.
+            Comuníquese con el administrador.
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

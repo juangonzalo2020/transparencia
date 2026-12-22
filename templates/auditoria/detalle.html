@@ -1,0 +1,252 @@
+
+{% extends 'base_sistema.html' %}
+{% load static l10n %}
+
+{% block titulo %}
+Detalle de auditoría | Plataforma BI
+{% endblock %}
+
+{% block estilos %}
+
+<link rel="stylesheet"
+      href="{% static 'css/auditoria/panel.css' %}?v=1">
+
+{% endblock %}
+
+{% block contenido_sistema %}
+
+<div class="auditoria-panel">
+
+    <div class="auditoria-cabecera">
+
+        <h2>Detalle del evento de auditoría</h2>
+
+        <p>
+            Registro de auditoría N.º {{ evento.id|unlocalize }}
+        </p>
+
+    </div>
+
+    <div class="auditoria-acciones">
+
+        <a href="{% url 'auditoria:inicio' %}"
+           class="auditoria-boton-secundario">
+
+            Volver al panel de auditoría
+
+        </a>
+
+    </div>
+
+    <!-- INFORMACION GENERAL -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Información general</h3>
+
+        <dl class="auditoria-detalle-grid">
+
+            <div>
+
+                <dt>Identificador</dt>
+
+                <dd>{{ evento.id|unlocalize }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Fecha y hora</dt>
+
+                <dd>{{ evento.fecha_evento|date:"d/m/Y H:i:s" }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Acción</dt>
+
+                <dd>{{ evento.get_accion_display }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Resultado</dt>
+
+                <dd>
+
+                    <span class="auditoria-estado estado-{{ evento.resultado|lower }}">
+
+                        {{ evento.get_resultado_display }}
+
+                    </span>
+
+                </dd>
+
+            </div>
+
+        </dl>
+
+    </section>
+
+    <!-- USUARIO -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Información del usuario</h3>
+
+        <dl class="auditoria-detalle-grid">
+
+            <div>
+
+                <dt>Nombre de usuario</dt>
+
+                <dd>{{ evento.nombre_usuario|default:"Sin identificar" }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Nombre completo</dt>
+
+                <dd>{{ evento.nombre_completo|default:"—" }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Rol registrado</dt>
+
+                <dd>{{ evento.rol_usuario|default:"—" }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>ID de usuario</dt>
+
+                <dd>{{ evento.usuario_id|default_if_none:"—"|unlocalize }}</dd>
+
+            </div>
+
+        </dl>
+
+    </section>
+
+    <!-- OPERACION -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Información de la operación</h3>
+
+        <dl class="auditoria-detalle-grid">
+
+            <div>
+
+                <dt>Módulo</dt>
+
+                <dd>{{ evento.modulo|default:"—" }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Recurso</dt>
+
+                <dd>{{ evento.recurso|default:"—" }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Cantidad de registros</dt>
+
+                <dd>{{ evento.cantidad_registros|default_if_none:"—" }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Código HTTP</dt>
+
+                <dd>{{ evento.codigo_http|default_if_none:"—"|unlocalize }}</dd>
+
+            </div>
+
+            <div class="detalle-completo">
+
+                <dt>Descripción</dt>
+
+                <dd>{{ evento.descripcion|default:"—" }}</dd>
+
+            </div>
+
+        </dl>
+
+    </section>
+
+    <!-- INFORMACION TECNICA -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Información técnica</h3>
+
+        <dl class="auditoria-detalle-grid">
+
+            <div>
+
+                <dt>Dirección IP</dt>
+
+                <dd>{{ evento.direccion_ip|default:"—" }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Método HTTP</dt>
+
+                <dd>{{ evento.metodo_http|default:"—" }}</dd>
+
+            </div>
+
+            <div class="detalle-completo">
+
+                <dt>Ruta solicitada</dt>
+
+                <dd>{{ evento.ruta|default:"—" }}</dd>
+
+            </div>
+
+            <div class="detalle-completo">
+
+                <dt>Agente de usuario</dt>
+
+                <dd>{{ evento.agente_usuario|default:"—" }}</dd>
+
+            </div>
+
+        </dl>
+
+    </section>
+
+    <!-- DETALLES JSON -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Detalles adicionales del evento</h3>
+
+        <pre class="auditoria-json">{{ detalles_formateados }}</pre>
+
+    </section>
+
+    <div class="auditoria-aviso">
+
+        Este registro es de solo lectura.
+        No puede ser modificado ni eliminado desde la plataforma.
+
+    </div>
+
+</div>
+
+{% endblock %}

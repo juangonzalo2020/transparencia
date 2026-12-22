@@ -1,0 +1,496 @@
+{% extends 'dashboards/denuncias_admin/base_denuncias.html' %}
+
+{% block contenido_denuncias %}
+
+{% if not errores %}
+
+    {% if not hay_filtros %}
+
+        <section class="da-panel da-sin-resultados">
+
+            <div class="da-icono-consulta">
+
+                &#128270;
+
+            </div>
+
+            <h3>Consulta de denuncias administrativas</h3>
+
+            <p>
+
+                Seleccione uno o más filtros para consultar
+                las denuncias registradas en SITPRECO.
+
+            </p>
+
+        </section>
+
+    {% elif sin_resultados %}
+
+        <section class="da-panel da-sin-resultados">
+
+            <h3>No se encontraron denuncias</h3>
+
+            <p>
+
+                Modifique los filtros seleccionados e
+                intente nuevamente.
+
+            </p>
+
+        </section>
+
+    {% else %}
+
+        <!-- TOTAL DE RESULTADOS -->
+
+        <section class="da-indicadores">
+
+            <article class="da-kpi">
+
+                <span>Denuncias encontradas</span>
+
+                <strong>{{ total_registros }}</strong>
+
+            </article>
+
+            <article class="da-kpi">
+
+                <span>Página actual</span>
+
+                <strong>{{ pagina }} / {{ total_paginas }}</strong>
+
+            </article>
+
+        </section>
+
+        <!-- LISTADO -->
+
+        <section class="da-panel">
+
+            <div class="da-listado-encabezado">
+
+                <h3>Listado de denuncias</h3>
+
+                <span>
+
+                    Mostrando {{ registro_desde }}
+                    a {{ registro_hasta }}
+                    de {{ total_registros }} registros
+
+                </span>
+
+            </div>
+
+            <div class="da-tabla-contenedor">
+
+                <table class="da-tabla">
+
+                    <thead>
+
+                        <tr>
+			    {% if puede_ver_detalle %}
+
+    <th>Acciones</th>
+
+{% endif %}
+                            <th>Código de denuncia</th>
+
+                            {% if puede_ver_detalle %}
+
+                                <th>Denominación</th>
+
+                            {% endif %}
+
+                            <th>Gestión</th>
+
+                            <th>Fecha de registro</th>
+
+                            <th>Fecha de recepción</th>
+
+                            <th>Fecha del hecho</th>
+
+                            
+
+                            <th>Entidad registradora</th>
+
+                            
+
+                            <th>Entidad involucrada</th>
+
+                            
+
+                            <th>Entidad asignada</th>
+
+                            <th>Departamento de registro</th>
+
+                            <th>Departamento del hecho</th>
+
+                            <th>Municipio</th>
+
+                            <th>Estado</th>
+
+                            <th>Admisión</th>
+
+                            <th>Investigación</th>
+
+                            
+
+                            
+
+                            
+
+                            <th>Presuntos hechos</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for registro in registros %}
+
+                            <tr>
+{% if puede_ver_detalle %}
+
+    <td>
+
+        <button type="button"
+
+                class="da-boton-detalle"
+
+                data-url="{% url 'dashboards:denuncias_admin:detalle' registro.id %}">
+
+            Ver detalle
+
+        </button>
+
+    </td>
+
+{% endif %}
+
+                                <td class="da-codigo">
+
+                                    {{ registro.codigo|default:"—" }}
+
+                                </td>
+
+                                {% if puede_ver_detalle %}
+
+                                    <td class="da-denominacion">
+
+                                        {{ registro.denominacion|default:"Información no disponible" }}
+
+                                    </td>
+
+                                   
+
+                                        
+
+                                {% endif %}
+
+
+
+                                <td>
+
+                                    {{ registro.gestion|default_if_none:"—" }}
+
+                                </td>
+
+                                <td class="da-fecha">
+
+                                    {{ registro.fecha_registro|date:"d/m/Y"|default:"—" }}
+
+                                </td>
+
+                                <td class="da-fecha">
+
+                                    {{ registro.fecha_recepcion|date:"d/m/Y"|default:"—" }}
+
+                                </td>
+
+                                <td class="da-fecha">
+
+                                    {{ registro.fecha_hecho_corrupcion|date:"d/m/Y"|default:"—" }}
+
+                                </td>
+
+                                
+
+                                <td>
+
+                                    {{ registro.entidad_registradora|default:"—" }}
+
+                                </td>
+
+                                
+
+                                <td>
+
+                                    {{ registro.entidad_involucrada|default:"—" }}
+
+                                </td>
+
+                                
+
+                                <td>
+
+                                    {{ registro.entidad_asignada|default:"—" }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ registro.departamento_registro|default:"—" }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ registro.departamento_hecho|default:"—" }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ registro.municipio_hecho|default:"—" }}
+
+                                </td>
+
+                                <td>
+
+                                    <span class="da-estado">
+
+                                        {{ registro.estado|default:"SIN INFORMACIÓN" }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="da-estado
+                                        {% if registro.estado_admision == 'ADMITIDO' %}
+                                            da-estado-verde
+                                        {% elif registro.estado_admision == 'RECHAZADO' %}
+                                            da-estado-rojo
+                                        {% endif %}">
+
+                                        {{ registro.estado_admision|default:"—" }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {{ registro.estado_investigacion|default:"—" }}
+
+                                </td>
+
+                                
+
+                                
+
+                                
+
+                                <td>
+
+                                    {{ registro.cantidad_presuntos_hechos }}
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="{% if puede_ver_detalle %}17{% else %}15{% endif %}">
+
+                                    No existen registros disponibles.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PAGINACION -->
+
+            {% if total_paginas > 1 %}
+
+                <nav class="da-paginacion"
+                     aria-label="Paginación de denuncias">
+
+                    {% if pagina_anterior %}
+
+                        <button type="submit"
+
+                                class="da-boton-secundario"
+
+                                form="form-filtros-denuncias"
+
+                                name="pagina"
+
+                                value="1">
+
+                            Primera
+
+                        </button>
+
+                        <button type="submit"
+
+                                class="da-boton-secundario"
+
+                                form="form-filtros-denuncias"
+
+                                name="pagina"
+
+                                value="{{ pagina_anterior }}">
+
+                            Anterior
+
+                        </button>
+
+                    {% endif %}
+
+
+                    {% for numero in paginas_visibles %}
+
+                        {% if numero == pagina %}
+
+                            <span class="da-pagina-activa"
+                                  aria-current="page">
+
+                                {{ numero }}
+
+                            </span>
+
+                        {% else %}
+
+                            <button type="submit"
+
+                                    class="da-boton-secundario"
+
+                                    form="form-filtros-denuncias"
+
+                                    name="pagina"
+
+                                    value="{{ numero }}">
+
+                                {{ numero }}
+
+                            </button>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                    {% if pagina_siguiente %}
+
+                        <button type="submit"
+
+                                class="da-boton-secundario"
+
+                                form="form-filtros-denuncias"
+
+                                name="pagina"
+
+                                value="{{ pagina_siguiente }}">
+
+                            Siguiente
+
+                        </button>
+
+                        <button type="submit"
+
+                                class="da-boton-secundario"
+
+                                form="form-filtros-denuncias"
+
+                                name="pagina"
+
+                                value="{{ total_paginas }}">
+
+                            Última
+
+                        </button>
+
+                    {% endif %}
+
+                </nav>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+{% endif %}
+<!-- VENTANA EMERGENTE DE DETALLE -->
+
+{% if puede_ver_detalle %}
+
+<dialog id="modal-detalle-denuncia"
+
+        class="da-modal"
+
+        aria-labelledby="modal-titulo-denuncia">
+
+    <div class="da-modal-encabezado">
+
+        <h3 id="modal-titulo-denuncia">
+
+            Detalle de denuncia SITPRECO
+
+        </h3>
+
+        <button type="button"
+
+                id="cerrar-detalle-denuncia"
+
+                class="da-modal-cerrar"
+
+                aria-label="Cerrar ventana">
+
+            &times;
+
+        </button>
+
+    </div>
+
+
+    <div id="contenido-detalle-denuncia"
+
+         class="da-modal-contenido">
+
+    </div>
+
+
+    <div class="da-modal-pie">
+
+        <button type="button"
+
+                id="cerrar-detalle-denuncia-pie"
+
+                class="da-boton">
+
+            Cerrar
+
+        </button>
+
+    </div>
+
+</dialog>
+
+{% endif %}
+
+{% endblock %}

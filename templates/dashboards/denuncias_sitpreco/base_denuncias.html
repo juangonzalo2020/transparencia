@@ -1,0 +1,876 @@
+{% extends 'base_sistema.html' %}
+
+{% load static %}
+
+{% block titulo %}
+
+{{ titulo }} | Plataforma BI
+
+{% endblock %}
+
+
+{% block contenido_sistema %}
+
+<style>
+
+.denuncias-contenedor {
+    width: 100%;
+    min-width: 0;
+}
+
+.denuncias-descripcion {
+    color: #606060;
+    margin-bottom: 18px;
+}
+
+.denuncias-actualizacion {
+    background: #f5f2e7;
+    border-left: 4px solid #b9a35d;
+    padding: 12px 16px;
+    border-radius: 5px;
+    margin-bottom: 22px;
+    font-size: 12px;
+}
+
+.denuncias-filtros {
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-top: 3px solid #b9a35d;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+.denuncias-filtros-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(190px, 1fr)
+    );
+    gap: 18px;
+}
+
+.denuncias-campo {
+    min-width: 0;
+}
+
+.denuncias-campo-entidad {
+    grid-column: span 2;
+}
+
+.denuncias-campo label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #303030;
+}
+
+.denuncias-campo select,
+.denuncias-campo input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 42px;
+    padding: 10px;
+    font-size: 12px;
+    background: #ffffff;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    color: #303030;
+}
+
+.denuncias-campo select:focus,
+.denuncias-campo input:focus {
+    outline: 2px solid #b9a35d;
+    outline-offset: 1px;
+}
+
+.denuncias-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.denuncias-boton {
+    padding: 11px 20px;
+    border-radius: 5px;
+    border: 1px solid #b9a35d;
+    background: #b9a35d;
+    color: #252525;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.denuncias-boton-secundario {
+    background: #ffffff;
+    color: #555555;
+    border-color: #cccccc;
+}
+
+.denuncias-ayuda {
+    display: block;
+    font-size: 11px;
+    color: #777777;
+    margin-top: 6px;
+    min-height: 14px;
+}
+
+.denuncias-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(175px, 1fr)
+    );
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.denuncias-kpi {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 7px;
+    border-left: 4px solid #b9a35d;
+    box-shadow: 0 4px 12px rgba(0,0,0,.05);
+    min-width: 0;
+}
+
+.denuncias-kpi-valor {
+    display: block;
+    font-size: 29px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #303030;
+    overflow-wrap: anywhere;
+}
+
+.denuncias-kpi-titulo {
+    font-size: 12px;
+    font-weight: 600;
+    color: #555555;
+}
+
+.denuncias-kpi-detalle {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #777777;
+}
+
+.denuncias-kpi-verde {
+    border-left-color: #16836b;
+}
+
+.denuncias-kpi-verde .denuncias-kpi-valor {
+    color: #16836b;
+}
+
+.denuncias-kpi-rojo {
+    border-left-color: #c62828;
+}
+
+.denuncias-kpi-rojo .denuncias-kpi-valor {
+    color: #c62828;
+}
+
+.denuncias-kpi-naranja {
+    border-left-color: #d97706;
+}
+
+.denuncias-kpi-naranja .denuncias-kpi-valor {
+    color: #b86a0c;
+}
+
+.denuncias-kpi-azul {
+    border-left-color: #17365d;
+}
+
+.denuncias-kpi-dorado .denuncias-kpi-valor {
+    color: #8f793c;
+}
+
+.denuncias-kpi-gris {
+    border-left-color: #64748b;
+}
+
+.denuncias-graficos-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        2, minmax(0, 1fr)
+    );
+    gap: 20px;
+}
+
+.denuncias-grafico {
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    padding: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.04);
+    min-width: 0;
+}
+
+.denuncias-grafico-ancho {
+    grid-column: 1 / -1;
+}
+
+.denuncias-plot {
+    width: 100%;
+    min-height: 350px;
+}
+
+.denuncias-aviso {
+    margin-bottom: 20px;
+    background: #f6f3e8;
+    border-left: 4px solid #b9a35d;
+    padding: 15px;
+    font-size: 12px;
+    border-radius: 5px;
+}
+
+.denuncias-carga {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(255,255,255,.86);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.denuncias-carga[hidden] {
+    display: none;
+}
+
+.denuncias-carga-contenido {
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    padding: 35px;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.08);
+}
+
+.denuncias-spinner {
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 20px;
+    border: 5px solid #eeeeee;
+    border-top-color: #b9a35d;
+    border-radius: 50%;
+    animation: denuncias-girar .8s linear infinite;
+}
+
+@keyframes denuncias-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 1100px) {
+
+    .denuncias-graficos-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .denuncias-campo-entidad {
+        grid-column: span 1;
+    }
+
+    .denuncias-filtros-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .denuncias-spinner {
+        animation: none;
+    }
+
+}
+
+
+.denuncias-contenedor [hidden] {display:none !important;}
+.denuncias-pestanas {display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px;}
+.denuncias-pestanas a {text-decoration:none; color:#475569; background:#fff; border:1px solid #ddd; border-radius:5px; padding:10px 15px; font-size:13px; font-weight:600;}
+.denuncias-pestanas a[aria-current="page"] {background:#17365d; color:#fff; border-color:#17365d;}
+.denuncias-tabla-wrap {overflow-x:auto; border:1px solid #ddd; border-radius:7px;}
+.denuncias-tabla {width:100%; border-collapse:collapse; font-size:12px; background:white;}
+.denuncias-tabla th {background:#303030; color:white; text-align:left; white-space:nowrap;}
+.denuncias-tabla th,.denuncias-tabla td {padding:11px 12px; border-bottom:1px solid #e5e7eb; vertical-align:top;}
+.denuncias-tabla tbody tr:nth-child(even) {background:#f7f7f7;}
+.denuncias-tabla tbody tr:hover {background:#f5f2e7;}
+.denuncias-paginacion {display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:18px 0;}
+.denuncias-paginacion a,.denuncias-paginacion span {padding:8px 12px; border-radius:5px; border:1px solid #ddd; text-decoration:none;}
+.denuncias-paginacion [aria-current] {background:#17365d;color:white;}
+.denuncias-detalle {border:0; border-radius:10px; width:min(740px,90vw); padding:24px; max-height:85vh; overflow:auto; box-shadow:0 12px 50px #0003;}
+.denuncias-detalle::backdrop {background:#0007;}
+.denuncias-detalle dl {display:grid; grid-template-columns:minmax(125px,1fr) minmax(0,2fr); gap:10px; font-size:13px;}
+.denuncias-detalle dt {font-weight:700;}
+.denuncias-detalle dd {margin:0; overflow-wrap:anywhere;}
+.denuncias-detalle button {float:right;}
+
+</style>
+
+
+<div class="denuncias-contenedor">
+
+    <h2>{{ titulo }}</h2>
+
+    <p class="denuncias-descripcion">
+
+        {{ descripcion }}
+
+    </p>
+
+
+    <!-- ULTIMA ACTUALIZACION -->
+
+    <div class="denuncias-actualizacion">
+
+        <strong>Última actualización SITPRECO:</strong>
+
+        {% if ultima_actualizacion %}
+
+            {{ ultima_actualizacion.fecha_importacion|date:"d/m/Y H:i:s" }}
+
+        {% else %}
+
+            No disponible.
+
+        {% endif %}
+
+    </div>
+
+
+
+    <nav class="denuncias-pestanas" aria-label="Secciones del dashboard">
+        {% for clave, etiqueta in secciones %}
+            <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}seccion={{ clave }}"
+               {% if seccion == clave %}aria-current="page"{% endif %}>{{ etiqueta }}</a>
+        {% endfor %}
+    </nav>
+
+    <!-- FILTROS -->
+
+    <section class="denuncias-filtros">
+
+        <form method="get"
+
+              action="{% url configuracion.ruta_inicio %}"
+
+              id="formulario-denuncias"
+
+              data-autocomplete-url="{% url configuracion.ruta_autocompletar %}">
+
+
+            <input type="hidden" name="seccion" value="{{ seccion }}">
+            <div class="denuncias-filtros-grid">
+
+                <!-- GESTION -->
+
+                <div class="denuncias-campo">
+
+                    <label for="filtro-gestion">
+
+                        Gestión
+
+                    </label>
+
+                    <select name="gestion"
+                            id="filtro-gestion"
+                            class="filtro-automatico">
+
+                        <option value="">
+
+                            Todas las gestiones
+
+                        </option>
+
+                        {% for gestion in gestiones %}
+
+                            <option value="{{ gestion }}"
+
+                                {% if filtros.gestion == gestion %}
+                                    selected
+                                {% endif %}>
+
+                                {{ gestion }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="denuncias-campo">
+                    <label for="fecha-desde">Fecha de registro desde</label>
+                    <input type="date" name="fecha_desde" id="fecha-desde" value="{{ filtros.fecha_desde|default:'' }}">
+                </div>
+                <div class="denuncias-campo">
+                    <label for="fecha-hasta">Fecha de registro hasta</label>
+                    <input type="date" name="fecha_hasta" id="fecha-hasta" value="{{ filtros.fecha_hasta|default:'' }}">
+                </div>
+                <div class="denuncias-campo">
+                    <label for="codigo-denuncia">Código de denuncia (exacto)</label>
+                    <input type="search" name="codigo" id="codigo-denuncia" maxlength="200"
+                           value="{{ filtros.codigo|default:'' }}" placeholder="Código SITPRECO">
+                </div>
+
+                <!-- ENTIDAD AUTOCOMPLETABLE -->
+
+                <div class="denuncias-campo denuncias-campo-entidad">
+
+                    <label for="buscar-entidad">
+
+                        {{ configuracion.etiqueta_entidad }}
+
+                    </label>
+
+                    <input type="hidden"
+
+                           name="{{ configuracion.campo_entidad }}"
+
+                           id="entidad-seleccionada"
+
+                           value="{{ entidad_seleccionada }}">
+
+
+                    <input type="text"
+
+                           id="buscar-entidad"
+
+                           list="sugerencias-entidades"
+
+                           autocomplete="off"
+
+                           maxlength="500"
+
+                           value="{{ entidad_seleccionada }}"
+
+                           placeholder="Escriba el nombre de la entidad">
+
+
+                    <datalist id="sugerencias-entidades"></datalist>
+
+                    <span class="denuncias-ayuda"
+
+                          id="ayuda-entidad"
+
+                          aria-live="polite">
+
+                        Escriba al menos dos caracteres.
+
+                    </span>
+
+                </div>
+
+
+                <!-- CATALOGOS -->
+
+                {% for catalogo in catalogos %}
+
+                    <div class="denuncias-campo">
+
+                        <label for="filtro-{{ catalogo.campo }}">
+
+                            {{ catalogo.etiqueta }}
+
+                        </label>
+
+                        <select name="{{ catalogo.campo }}"
+
+                                id="filtro-{{ catalogo.campo }}"
+
+                                class="filtro-automatico">
+
+                            <option value="">
+
+                                Todos
+
+                            </option>
+
+                            {% for opcion in catalogo.opciones %}
+
+                                <option value="{{ opcion.valor }}"
+
+                                    {% if opcion.seleccionado %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ opcion.etiqueta }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="denuncias-acciones">
+
+                <a class="denuncias-boton denuncias-boton-secundario"
+
+                   href="{% url configuracion.ruta_inicio %}?seccion={{ seccion }}">
+
+                    Limpiar filtros
+
+                </a>
+
+                <button type="submit"
+
+                        class="denuncias-boton">
+
+                    Aplicar filtros
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- INDICADORES -->
+
+    <section class="denuncias-kpi-grid">
+
+        {% for kpi in kpis %}
+
+            <article class="denuncias-kpi denuncias-kpi-{{ kpi.color }}">
+
+                <strong class="denuncias-kpi-valor">
+
+                    {{ kpi.valor }}
+
+                </strong>
+
+                <span class="denuncias-kpi-titulo">
+
+                    {{ kpi.titulo }}
+
+                </span>
+
+                {% if kpi.detalle %}
+
+                    <span class="denuncias-kpi-detalle">
+
+                        {{ kpi.detalle }}
+
+                    </span>
+
+                {% endif %}
+
+            </article>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- CALIDAD DE DATOS -->
+
+    {% if tiempos %}
+
+        {% if tiempos.derivaciones_inconsistentes or tiempos.recepciones_inconsistentes %}
+
+            <div class="denuncias-aviso">
+
+                <strong>Calidad de las fechas:</strong>
+
+                {{ tiempos.derivaciones_inconsistentes }}
+
+                derivaciones inconsistentes y
+
+                {{ tiempos.recepciones_inconsistentes }}
+
+                recepciones inconsistentes.
+
+                Estos registros no se consideran en sus respectivos promedios.
+
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+
+    {% if seccion == "territorial" %}
+<section class="denuncias-filtros mf-panel" aria-labelledby="mf-titulo">
+    <h3 id="mf-titulo">Distribución geográfica de denuncias</h3>
+    <p class="mf-nota">
+        Departamento registrado en el reporte de denuncias. Seleccione un departamento
+        en el mapa para aplicar el filtro correspondiente.
+    </p>
+    <div class="mf-grid" id="mf-mapa"
+         data-geojson="{% static 'geografia/bolivia_departamentos_funcionarios.json' %}">
+        <div class="mf-lienzo">
+            <div id="mf-estado" role="status">Cargando mapa departamental…</div>
+            <svg id="mf-svg" viewBox="0 0 600 560"
+                 aria-label="Mapa interactivo de los departamentos de Bolivia"
+                 xmlns="http://www.w3.org/2000/svg" hidden></svg>
+            <div class="mf-leyenda" id="mf-leyenda" hidden>
+                <span>0</span>
+                <span class="mf-escala"></span>
+                <span id="mf-maximo">0</span>
+                <span>Denuncias</span>
+            </div>
+        </div>
+        <aside class="mf-detalle" aria-label="Estadísticas del departamento">
+            <h4 id="mf-nombre">Departamentos de Bolivia</h4>
+            <p id="mf-ayuda">Pase el cursor o enfoque un departamento para consultar sus indicadores.</p>
+            <dl>
+                <div><dt>Denuncias</dt><dd id="mf-total">—</dd></div>
+                <div><dt>Admitidas</dt><dd id="mf-entidades">—</dd></div>
+                <div><dt>Pendientes</dt><dd id="mf-activos" >—</dd></div>
+                <div><dt>Finalizadas</dt><dd id="mf-inactivos" >—</dd></div>
+            </dl>
+            <button type="button" id="mf-limpiar" class="denuncias-boton denuncias-boton-secundario">
+                Todos los departamentos
+            </button>
+            <p class="mf-nota">La cantidad y los colores se calculan con los filtros actuales. Los registros sin departamento o con valores no reconocidos se muestran en la tabla, pero no se asignan al mapa.</p>
+        </aside>
+    </div>
+    <div class="denuncias-tabla-wrap">
+        <table class="denuncias-tabla">
+            <thead><tr><th>Departamento / valor de origen</th><th>Denuncias</th><th>Admitidas</th><th>Pendientes</th><th>Finalizadas</th></tr></thead>
+            <tbody>{% for fila in territorial %}<tr><td>{{ fila.departamento }}</td><td>{{ fila.cantidad }}</td><td>{{ fila.admitidas }}</td><td>{{ fila.pendientes }}</td><td>{{ fila.finalizadas }}</td></tr>{% empty %}<tr><td colspan="5">Sin resultados.</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    {{ territorial|json_script:"mf-datos-departamentos" }}
+</section>
+
+<style>
+.mf-panel { margin-top: 18px; }
+.mf-panel .mf-nota { color: #64748b; font-size: .86rem; line-height: 1.5; }
+.mf-cobertura { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 16px 0; }
+.mf-cobertura > div { border: 1px solid #dce3eb; background: #f8fafc; border-radius: 8px; padding: 14px; }
+.mf-cobertura span, .mf-cobertura small { display:block; color:#64748b; font-size:.8rem; }
+.mf-cobertura strong { display:block; font-size:1.55rem; color:#17365d; margin:5px 0; }
+.mf-grid { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr); gap:20px; align-items:center; }
+.mf-lienzo { min-width:0; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; }
+.mf-lienzo [hidden] { display:none !important; }
+#mf-svg { display:block; width:100%; height:auto; max-height:520px; margin:0 auto; }
+#mf-svg path { cursor:pointer; stroke:#fff; stroke-width:1.4; vector-effect:non-scaling-stroke; outline:none; }
+#mf-svg path:hover, #mf-svg path:focus, #mf-svg path.mf-seleccionado { stroke:#17365d; stroke-width:3; }
+#mf-svg text { pointer-events:none; font-size:11px; font-weight:700; text-anchor:middle; paint-order:stroke; stroke:#fff; stroke-width:3px; fill:#17365d; stroke-linejoin:round; }
+.mf-leyenda { display:flex; align-items:center; justify-content:center; gap:10px; color:#475569; font-size:.8rem; }
+.mf-escala { width:min(210px,40%); height:10px; border-radius:4px; background:linear-gradient(90deg,#edf2f7,#d9c68e,#80692f); }
+.mf-detalle { border:1px solid #dce3eb; border-radius:10px; padding:18px; }
+.mf-detalle h4 { margin:0 0 8px; color:#17365d; font-size:1.12rem; }
+.mf-detalle p { font-size:.86rem; color:#64748b; line-height:1.45; }
+.mf-detalle dl { margin:14px 0; }
+.mf-detalle dl > div { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid #e2e8f0; }
+.mf-detalle dt { color:#475569; }
+.mf-detalle dd { margin:0; font-weight:700; color:#17365d; }
+.mf-detalle dd.mf-verde { color:#16836b; }
+.mf-detalle dd.mf-rojo { color:#c62828; }
+#mf-estado { padding:20px; color:#64748b; font-size:.9rem; }
+@media(max-width:800px) { .mf-grid { grid-template-columns:1fr; } }
+@media(max-width:480px) { .mf-cobertura { grid-template-columns:1fr; } }
+</style>
+
+
+    {% endif %}
+
+    {% if seccion == "consulta" and not filtros %}
+
+        <div class="denuncias-aviso"
+             style="text-align:center; padding:30px;">
+
+            <strong>Consulta de denuncias</strong>
+
+            <p style="margin-top:10px;">
+
+                Seleccione al menos un filtro para
+                visualizar el listado de denuncias.
+
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    {% if listado %}
+    <section id="listado-denuncias" class="denuncias-filtros">
+        <h3>Listado de denuncias</h3>
+        <p>Registros {{ listado.desde }}–{{ listado.hasta }} de {{ listado.total }}</p>
+        {% if puede_exportar and listado.total %}
+            <form id="form-exportacion-denuncias" method="post" action="{% url ruta_exportacion %}"
+                  target="_blank" rel="noopener" class="denuncias-acciones"
+                  style="justify-content:flex-start;margin:0 0 16px;">
+                {% csrf_token %}
+                {% for campo, valor in filtros.items %}
+                    <input type="hidden" name="{{ campo }}" value="{{ valor }}">
+                {% endfor %}
+                <button type="submit" name="formato" value="excel" class="denuncias-boton">
+                    Exportar Excel (.xlsx)
+                </button>
+                <button type="submit" name="formato" value="pdf"
+                        class="denuncias-boton denuncias-boton-secundario"
+                        data-total="{{ listado.total|stringformat:'d' }}"
+data-limite="1000">
+                    Exportar PDF
+                </button>
+                <span class="denuncias-ayuda">
+                    Excel: todos los resultados de la consulta, no solo la página.
+                    PDF: hasta 1.000 registros, con columnas principales.
+                </span>
+            </form>
+        {% endif %}
+        <div class="denuncias-tabla-wrap">
+            <table class="denuncias-tabla">
+                <thead><tr>
+                    <th>Código</th><th>Fecha de registro</th><th>Entidad involucrada</th>
+                    <th>Entidad registradora</th><th>Departamento</th><th>Estado</th>
+                    <th>Admisión</th><th>Flujo</th><th>Acción</th>
+                </tr></thead>
+                <tbody>
+                {% for r in listado.registros %}
+                    <tr>
+                        <td>{{ r.codigo }}</td><td>{{ r.fecha_registro|date:"d/m/Y"|default:"—" }}</td>
+                        <td>{{ r.entidad_posible_hecho|default:"—" }}</td>
+                        <td>{{ r.entidad_registradora|default:"—" }}</td>
+                        <td>{{ r.departamento|default:"—" }}</td><td>{{ r.estado|default:"—" }}</td>
+                        <td>{{ r.estado_admision|default:"—" }}</td><td>{{ r.estado_flujo|default:"—" }}</td>
+                        <td><button type="button" class="denuncias-boton denuncias-boton-secundario"
+                             data-detalle="detalle-{{ forloop.counter }}">Ver detalle</button></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="9">No se encontraron denuncias con los filtros seleccionados.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <nav class="denuncias-paginacion" aria-label="Paginación">
+            {% if listado.anterior %}<a href="?{{ querystring }}&amp;seccion=consulta&amp;pagina={{ listado.anterior }}#listado-denuncias">Anterior</a>{% endif %}
+            {% for p in listado.paginas %}
+                {% if p == listado.pagina %}<span aria-current="page">{{ p }}</span>
+                {% else %}<a href="?{{ querystring }}&amp;seccion=consulta&amp;pagina={{ p }}#listado-denuncias">{{ p }}</a>{% endif %}
+            {% endfor %}
+            {% if listado.siguiente %}<a href="?{{ querystring }}&amp;seccion=consulta&amp;pagina={{ listado.siguiente }}#listado-denuncias">Siguiente</a>{% endif %}
+        </nav>
+        <p>Página {{ listado.pagina }} de {{ listado.total_paginas }}</p>
+        {% for r in listado.registros %}
+            <dialog class="denuncias-detalle" id="detalle-{{ forloop.counter }}" aria-labelledby="titulo-detalle-{{ forloop.counter }}">
+                <form method="dialog"><button class="denuncias-boton denuncias-boton-secundario">Cerrar</button></form>
+                <h3 id="titulo-detalle-{{ forloop.counter }}">Denuncia {{ r.codigo }}</h3>
+                <dl>
+                    <dt>Fecha de registro</dt><dd>{{ r.fecha_registro|date:"d/m/Y"|default:"—" }}</dd>
+                    <dt>Fecha de derivación</dt><dd>{{ r.fecha_derivacion|date:"d/m/Y"|default:"—" }}</dd>
+                    <dt>Fecha de recepción</dt><dd>{{ r.fecha_recepcion|date:"d/m/Y"|default:"—" }}</dd>
+                    <dt>Entidad involucrada</dt><dd>{{ r.entidad_posible_hecho|default:"—" }}</dd>
+                    <dt>Entidad registradora</dt><dd>{{ r.entidad_registradora|default:"—" }}</dd>
+                    <dt>Departamento</dt><dd>{{ r.departamento|default:"—" }}</dd>
+                    <dt>Municipio</dt><dd>{{ r.municipio|default:"—" }}</dd>
+                    <dt>Área</dt><dd>{{ r.nombre_area|default:"—" }}</dd>
+                    <dt>Unidad</dt><dd>{{ r.unidad|default:"—" }}</dd>
+                    <dt>Recepción</dt><dd>{{ r.recepcion|default:"—" }}</dd>
+                    <dt>Presentación</dt><dd>{{ r.presentacion|default:"—" }}</dd>
+                    <dt>Posible acto de corrupción</dt><dd>{{ r.posible_acto_corrupcion|default:"—" }}</dd>
+                    <dt>Competencia</dt><dd>{{ r.competencia|default:"—" }}</dd>
+                    <dt>Estado de admisión</dt><dd>{{ r.estado_admision|default:"—" }}</dd>
+                    <dt>Tipo de proceso</dt><dd>{{ r.tipo_proceso|default:"—" }}</dd>
+                    <dt>Estado de flujo</dt><dd>{{ r.estado_flujo|default:"—" }}</dd>
+                    <dt>Estado general</dt><dd>{{ r.estado|default:"—" }}</dd>
+                </dl>
+            </dialog>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <!-- GRAFICOS -->
+
+    <section class="denuncias-graficos-grid">
+
+        {% for clave, figura in graficos.items %}
+
+            <article class="denuncias-grafico
+
+                {% if clave == 'evolucion_mensual' or clave == 'entidades' or clave == 'entidades_registradoras' or clave == 'actos_corrupcion' or clave == 'comparativo_mensual' or clave == 'ranking_involucradas' or clave == 'ranking_registradoras' or clave == 'cobertura' or clave == 'municipios' %}
+
+                    denuncias-grafico-ancho
+
+                {% endif %}">
+
+                <div id="grafico-{{ clave }}"
+
+                     class="denuncias-plot"
+
+                     aria-label="{{ figura.layout.title.text }}">
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+
+<!-- INDICADOR DE ESPERA -->
+
+<div id="espera-denuncias"
+
+     class="denuncias-carga"
+
+     role="status"
+
+     aria-live="polite"
+
+     hidden>
+
+    <div class="denuncias-carga-contenido">
+
+        <span class="denuncias-spinner"></span>
+
+        <strong>
+
+            Procesando información...
+
+        </strong>
+
+        <p>
+
+            Espere mientras se actualiza el dashboard.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- DATOS PARA PLOTLY -->
+
+{{ graficos|json_script:"datos-graficos-denuncias" }}
+
+
+<script src="{% static 'js/plotly.min.js' %}" defer></script>
+
+<script src="{% static 'js/dashboards/denuncias_sitpreco.js' %}?v=exportacion2" defer></script>
+
+
+{% endblock %}

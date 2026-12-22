@@ -1,0 +1,1064 @@
+{% extends 'base_sistema.html' %}
+{% load static l10n %}
+
+{% block titulo %}
+Detalle de alerta | Plataforma BI
+{% endblock %}
+
+{% block estilos %}
+
+<link rel="stylesheet"
+      href="{% static 'css/auditoria/panel.css' %}?v=2">
+
+<link rel="stylesheet"
+      href="{% static 'css/monitoreo/monitoreo.css' %}?v=2">
+
+{% endblock %}
+
+{% block contenido_sistema %}
+
+<div class="auditoria-panel monitoreo-panel">
+
+    <!-- CABECERA -->
+
+    <div class="auditoria-cabecera">
+
+        <h2>Detalle de alerta de seguridad</h2>
+
+        <p>
+            Consulta de información, evidencias
+            e historial de actuaciones.
+        </p>
+
+        <span class="mon-etiqueta-institucional">
+            INFORMACIÓN DE USO INSTITUCIONAL RESTRINGIDO
+        </span>
+
+    </div>
+
+    <div class="auditoria-acciones">
+
+        <a href="{% url 'monitoreo:inicio' %}"
+           class="auditoria-boton-secundario">
+
+            Volver al panel de monitoreo
+
+        </a>
+
+    </div>
+
+    <!-- RESUMEN DE LA ALERTA -->
+
+    <section class="auditoria-seccion">
+
+        <div class="mon-detalle-cabecera">
+
+            <div>
+
+                <h3>{{ alerta.titulo }}</h3>
+
+                <p class="mon-codigo-alerta">
+                    {{ alerta.codigo }}
+                </p>
+
+            </div>
+
+            <div class="mon-detalle-insignias">
+
+                <span class="mon-insignia criticidad-{{ alerta.criticidad|lower }}">
+
+                    {{ alerta.get_criticidad_display }}
+
+                </span>
+
+                <span class="mon-insignia mon-estado-{{ alerta.estado|lower }}">
+
+                    {{ alerta.get_estado_display }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="mon-descripcion">
+
+            {{ alerta.descripcion|linebreaksbr }}
+
+        </div>
+
+        <div class="mon-resumen-gestion">
+
+            <article class="mon-gestion-item">
+
+                <span>Eventos asociados</span>
+
+                <strong>
+                    {{ alerta.cantidad_eventos }}
+                </strong>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Registros contabilizados</span>
+
+                <strong>
+                    {{ alerta.cantidad_registros|default_if_none:"N/D" }}
+                </strong>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Evidencias vinculadas</span>
+
+                <strong>
+                    {{ total_evidencias }}
+                </strong>
+
+            </article>
+
+            <article class="mon-gestion-item">
+
+                <span>Actuaciones registradas</span>
+
+                <strong>
+                    {{ total_actuaciones }}
+                </strong>
+
+            </article>
+
+        </div>
+
+        <p class="mon-nota">
+
+            La cantidad de registros contabilizados
+            puede incluir registros repetidos en
+            diferentes operaciones de exportación.
+
+        </p>
+
+    </section>
+
+    <!-- INFORMACION GENERAL -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Información general</h3>
+
+        <dl class="auditoria-detalle-grid">
+
+            <div class="detalle-completo">
+
+                <dt>Código de alerta</dt>
+
+                <dd class="mon-codigo-alerta">
+                    {{ alerta.codigo }}
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Regla de detección</dt>
+
+                <dd>{{ alerta.regla.nombre }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Código de regla</dt>
+
+                <dd>{{ alerta.regla.codigo }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Tipo de detección</dt>
+
+                <dd>
+                    {{ alerta.regla.get_tipo_display }}
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Estado actual de la regla</dt>
+
+                <dd>
+
+                    {% if alerta.regla.activa %}
+
+                        <span class="mon-insignia mon-estado-activo">
+                            Activa
+                        </span>
+
+                    {% else %}
+
+                        <span class="mon-insignia mon-estado-inactivo">
+                            Inactiva
+                        </span>
+
+                    {% endif %}
+
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Criticidad de la alerta</dt>
+
+                <dd>
+
+                    <span class="mon-insignia criticidad-{{ alerta.criticidad|lower }}">
+
+                        {{ alerta.get_criticidad_display }}
+
+                    </span>
+
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Estado de atención</dt>
+
+                <dd>
+
+                    <span class="mon-insignia mon-estado-{{ alerta.estado|lower }}">
+
+                        {{ alerta.get_estado_display }}
+
+                    </span>
+
+                </dd>
+
+            </div>
+
+        </dl>
+
+    </section>
+
+    <!-- CONFIGURACION ACTUAL DE LA REGLA -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Configuración actual de la regla</h3>
+
+        <dl class="auditoria-detalle-grid">
+
+            <div>
+
+                <dt>Umbral configurado</dt>
+
+                <dd>{{ alerta.regla.umbral }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Ventana de detección</dt>
+
+                <dd>
+                    {{ alerta.regla.ventana_minutos }}
+                    minutos
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Intervalo de repetición</dt>
+
+                <dd>
+                    {{ alerta.regla.intervalo_repeticion_minutos }}
+                    minutos
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Notificación configurada</dt>
+
+                <dd>
+
+                    {% if alerta.regla.notificar %}
+
+                        Habilitada
+
+                    {% else %}
+
+                        Deshabilitada
+
+                    {% endif %}
+
+                </dd>
+
+            </div>
+
+        </dl>
+
+        <p class="mon-nota">
+
+            Estos valores corresponden a la configuración
+            actual de la regla y pueden diferir de los
+            existentes al momento de la detección.
+
+        </p>
+
+    </section>
+
+    <!-- USUARIO AFECTADO -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Información del usuario asociado</h3>
+
+        <dl class="auditoria-detalle-grid">
+
+            <div>
+
+                <dt>Usuario registrado en la alerta</dt>
+
+                <dd>
+
+                    {{ alerta.nombre_usuario|default:"Sin identificar" }}
+
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Cuenta vinculada</dt>
+
+                <dd>
+
+                    {% if alerta.usuario_afectado %}
+
+                        {{ alerta.usuario_afectado.username }}
+
+                    {% else %}
+
+                        Sin cuenta identificada
+
+                    {% endif %}
+
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Nombre completo actual</dt>
+
+                <dd>
+
+                    {% if alerta.usuario_afectado %}
+
+                        {{ alerta.usuario_afectado.get_full_name|default:"—" }}
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Dirección IP registrada</dt>
+
+                <dd>
+
+                    {{ alerta.direccion_ip|default:"—" }}
+
+                </dd>
+
+            </div>
+
+        </dl>
+
+        <p class="mon-nota">
+
+            La asociación de un usuario o dirección IP
+            con una alerta no constituye por sí sola
+            una atribución definitiva de responsabilidad.
+
+        </p>
+
+    </section>
+
+    <!-- INFORMACION TEMPORAL -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Información temporal</h3>
+
+        <dl class="auditoria-detalle-grid">
+
+            <div>
+
+                <dt>Fecha del primer evento</dt>
+
+                <dd>
+                    {{ alerta.fecha_primer_evento|date:"d/m/Y H:i:s" }}
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Fecha del último evento</dt>
+
+                <dd>
+                    {{ alerta.fecha_ultimo_evento|date:"d/m/Y H:i:s" }}
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Fecha de detección</dt>
+
+                <dd>
+                    {{ alerta.fecha_deteccion|date:"d/m/Y H:i:s" }}
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Última actualización</dt>
+
+                <dd>
+                    {{ alerta.fecha_actualizacion|date:"d/m/Y H:i:s" }}
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>Fecha de cierre</dt>
+
+                <dd>
+                    {{ alerta.fecha_cierre|date:"d/m/Y H:i:s"|default:"Sin cierre registrado" }}
+                </dd>
+
+            </div>
+
+        </dl>
+
+    </section>
+
+    <!-- RESPONSABLE -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Responsable de atención</h3>
+
+        {% if alerta.responsable %}
+
+            <dl class="auditoria-detalle-grid">
+
+                <div>
+
+                    <dt>Funcionario responsable</dt>
+
+                    <dd>
+
+                        {{ alerta.responsable.get_full_name|default:alerta.responsable.username }}
+
+                    </dd>
+
+                </div>
+
+                <div>
+
+                    <dt>Nombre de usuario</dt>
+
+                    <dd>
+                        {{ alerta.responsable.username }}
+                    </dd>
+
+                </div>
+
+                <div>
+
+                    <dt>Cargo</dt>
+
+                    <dd>
+                        {{ alerta.responsable.cargo|default:"—" }}
+                    </dd>
+
+                </div>
+
+                <div>
+
+                    <dt>Unidad organizacional</dt>
+
+                    <dd>
+                        {{ alerta.responsable.unidad|default:"—" }}
+                    </dd>
+
+                </div>
+
+            </dl>
+
+        {% else %}
+
+            <div class="auditoria-aviso">
+
+                La alerta no tiene un responsable asignado.
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- EVIDENCIAS -->
+
+    <section class="auditoria-seccion"
+             id="evidencias">
+
+        <div class="auditoria-tabla-cabecera">
+
+            <h3>Evidencias de auditoría</h3>
+
+            <span>
+                {{ total_evidencias }} evidencias
+            </span>
+
+        </div>
+
+        <div class="auditoria-tabla-scroll">
+
+            <table class="auditoria-tabla mon-tabla-evidencias">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID evento</th>
+                        <th>Fecha y hora</th>
+                        <th>Acción</th>
+                        <th>Resultado</th>
+                        <th>Usuario</th>
+                        <th>Módulo</th>
+                        <th>Dirección IP</th>
+                        <th>Registros</th>
+                        <th>Detalle</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for evidencia in evidencias %}
+
+                        <tr>
+
+                            <td>
+                                {{ evidencia.evento_id|unlocalize }}
+                            </td>
+
+                            <td class="auditoria-fecha">
+
+                                {{ evidencia.evento.fecha_evento|date:"d/m/Y H:i:s" }}
+
+                            </td>
+
+                            <td>
+
+                                {{ evidencia.evento.get_accion_display }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="auditoria-estado estado-{{ evidencia.evento.resultado|lower }}">
+
+                                    {{ evidencia.evento.get_resultado_display }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {{ evidencia.evento.nombre_usuario|default:"Sin identificar" }}
+
+                            </td>
+
+                            <td>
+
+                                {{ evidencia.evento.modulo|default:"—" }}
+
+                            </td>
+
+                            <td>
+
+                                {{ evidencia.evento.direccion_ip|default:"—" }}
+
+                            </td>
+
+                            <td>
+
+                                {{ evidencia.evento.cantidad_registros|default_if_none:"—" }}
+
+                            </td>
+
+                            <td>
+
+                                <a class="auditoria-enlace"
+                                   href="{% url 'auditoria:detalle' evidencia.evento_id %}">
+
+                                    Ver evento
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="auditoria-vacio">
+
+                                No existen evidencias vinculadas.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if pagina_evidencias.paginator.num_pages > 1 %}
+
+            <nav class="auditoria-paginacion"
+                 aria-label="Paginación de evidencias">
+
+                {% if pagina_evidencias.has_previous %}
+
+                    <a href="?{{ paginacion_url.evidencias }}&amp;pagina_evidencias={{ pagina_evidencias.previous_page_number|unlocalize }}#evidencias">
+
+                        Anterior
+
+                    </a>
+
+                {% endif %}
+
+                <span class="auditoria-pagina-actual">
+
+                    Página {{ pagina_evidencias.number }}
+                    de {{ pagina_evidencias.paginator.num_pages }}
+
+                </span>
+
+                {% if pagina_evidencias.has_next %}
+
+                    <a href="?{{ paginacion_url.evidencias }}&amp;pagina_evidencias={{ pagina_evidencias.next_page_number|unlocalize }}#evidencias">
+
+                        Siguiente
+
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+        <p class="mon-nota">
+
+            Cada evidencia permite consultar el registro
+            original almacenado en la auditoría centralizada.
+
+        </p>
+
+    </section>
+
+    <!-- HISTORIAL DE ACTUACIONES -->
+
+    <section class="auditoria-seccion"
+             id="actuaciones">
+
+        <div class="auditoria-tabla-cabecera">
+
+            <h3>Historial de actuaciones</h3>
+
+            <span>
+                {{ total_actuaciones }} actuaciones
+            </span>
+
+        </div>
+
+        <div class="mon-linea-tiempo">
+
+            {% for actuacion in actuaciones %}
+
+                <article class="mon-actuacion">
+
+                    <div class="mon-actuacion-cabecera">
+
+                        <strong>
+
+                            {{ actuacion.get_tipo_display }}
+
+                        </strong>
+
+                        <time>
+
+                            {{ actuacion.fecha_registro|date:"d/m/Y H:i:s" }}
+
+                        </time>
+
+                    </div>
+
+                    <div class="mon-actuacion-usuario">
+
+                        {% if actuacion.funcionario %}
+
+                            Funcionario:
+
+                            {{ actuacion.funcionario.get_full_name|default:actuacion.funcionario.username }}
+
+                        {% else %}
+
+                            Sin funcionario asociado
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="mon-actuacion-descripcion">
+
+                        {{ actuacion.descripcion|linebreaksbr }}
+
+                    </div>
+
+                    {% if actuacion.estado_anterior or actuacion.estado_nuevo %}
+
+                        <div class="mon-transicion">
+
+                            {% if actuacion.estado_anterior %}
+
+                                <span class="mon-insignia mon-estado-{{ actuacion.estado_anterior|lower }}">
+
+                                    {{ actuacion.get_estado_anterior_display }}
+
+                                </span>
+
+                            {% endif %}
+
+                            {% if actuacion.estado_anterior and actuacion.estado_nuevo %}
+
+                                <span aria-label="Cambia a">
+                                    →
+                                </span>
+
+                            {% endif %}
+
+                            {% if actuacion.estado_nuevo %}
+
+                                <span class="mon-insignia mon-estado-{{ actuacion.estado_nuevo|lower }}">
+
+                                    {{ actuacion.get_estado_nuevo_display }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endif %}
+
+                </article>
+
+            {% empty %}
+
+                <div class="auditoria-aviso">
+
+                    No existen actuaciones registradas.
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if pagina_actuaciones.paginator.num_pages > 1 %}
+
+            <nav class="auditoria-paginacion"
+                 aria-label="Paginación de actuaciones">
+
+                {% if pagina_actuaciones.has_previous %}
+
+                    <a href="?{{ paginacion_url.actuaciones }}&amp;pagina_actuaciones={{ pagina_actuaciones.previous_page_number|unlocalize }}#actuaciones">
+
+                        Anterior
+
+                    </a>
+
+                {% endif %}
+
+                <span class="auditoria-pagina-actual">
+
+                    Página {{ pagina_actuaciones.number }}
+                    de {{ pagina_actuaciones.paginator.num_pages }}
+
+                </span>
+
+                {% if pagina_actuaciones.has_next %}
+
+                    <a href="?{{ paginacion_url.actuaciones }}&amp;pagina_actuaciones={{ pagina_actuaciones.next_page_number|unlocalize }}#actuaciones">
+
+                        Siguiente
+
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    </section>
+
+    <!-- NOTIFICACIONES -->
+
+    <section class="auditoria-seccion"
+             id="notificaciones">
+
+        <div class="auditoria-tabla-cabecera">
+
+            <h3>Historial de notificaciones</h3>
+
+            <span>
+                {{ total_notificaciones }} notificaciones
+            </span>
+
+        </div>
+
+        <div class="auditoria-tabla-scroll">
+
+            <table class="auditoria-tabla mon-tabla-notificaciones">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Fecha de creación</th>
+                        <th>Destinatario</th>
+                        <th>Asunto</th>
+                        <th>Estado</th>
+                        <th>Intentos</th>
+                        <th>Último intento</th>
+                        <th>Próximo intento</th>
+                        <th>Fecha de envío</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for notificacion in notificaciones %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ notificacion.fecha_creacion|date:"d/m/Y H:i:s" }}
+
+                            </td>
+
+                            <td>
+
+                                {{ notificacion.destinatario }}
+
+                            </td>
+
+                            <td>
+
+                                {{ notificacion.asunto }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="mon-insignia mon-notificacion-{{ notificacion.estado|lower }}">
+
+                                    {{ notificacion.get_estado_display }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {{ notificacion.intentos }}
+
+                            </td>
+
+                            <td>
+
+                                {{ notificacion.fecha_ultimo_intento|date:"d/m/Y H:i:s"|default:"—" }}
+
+                            </td>
+
+                            <td>
+
+                                {{ notificacion.fecha_proximo_intento|date:"d/m/Y H:i:s"|default:"—" }}
+
+                            </td>
+
+                            <td>
+
+                                {{ notificacion.fecha_envio|date:"d/m/Y H:i:s"|default:"—" }}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="8"
+                                class="auditoria-vacio">
+
+                                No existen notificaciones registradas.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if pagina_notificaciones.paginator.num_pages > 1 %}
+
+            <nav class="auditoria-paginacion"
+                 aria-label="Paginación de notificaciones">
+
+                {% if pagina_notificaciones.has_previous %}
+
+                    <a href="?{{ paginacion_url.notificaciones }}&amp;pagina_notificaciones={{ pagina_notificaciones.previous_page_number|unlocalize }}#notificaciones">
+
+                        Anterior
+
+                    </a>
+
+                {% endif %}
+
+                <span class="auditoria-pagina-actual">
+
+                    Página {{ pagina_notificaciones.number }}
+                    de {{ pagina_notificaciones.paginator.num_pages }}
+
+                </span>
+
+                {% if pagina_notificaciones.has_next %}
+
+                    <a href="?{{ paginacion_url.notificaciones }}&amp;pagina_notificaciones={{ pagina_notificaciones.next_page_number|unlocalize }}#notificaciones">
+
+                        Siguiente
+
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    </section>
+
+    <!-- INFORMACION TECNICA -->
+
+    <section class="auditoria-seccion">
+
+        <h3>Información técnica de la alerta</h3>
+
+        <dl class="auditoria-detalle-grid">
+
+            <div class="detalle-completo">
+
+                <dt>Clave de agrupación</dt>
+
+                <dd class="mon-hash">
+                    {{ alerta.clave_agrupacion }}
+                </dd>
+
+            </div>
+
+            <div class="detalle-completo">
+
+                <dt>Huella de identificación</dt>
+
+                <dd class="mon-hash">
+                    {{ alerta.huella }}
+                </dd>
+
+            </div>
+
+        </dl>
+
+        <h4>Detalles adicionales</h4>
+
+        <pre class="auditoria-json">{{ detalles_formateados }}</pre>
+
+    </section>
+
+    <!-- AVISO DE SEGURIDAD -->
+
+    <div class="auditoria-aviso">
+
+        Esta interfaz es de solo lectura.
+        Las evidencias y actuaciones históricas
+        no pueden modificarse ni eliminarse
+        desde esta pantalla.
+
+    </div>
+
+    <div class="auditoria-acciones">
+
+        <a href="{% url 'monitoreo:inicio' %}"
+           class="auditoria-boton-secundario">
+
+            Volver al panel de monitoreo
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
