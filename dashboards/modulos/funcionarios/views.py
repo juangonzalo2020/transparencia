@@ -160,7 +160,7 @@ def obtener_filtros(request, tipo):
             normalizar_texto(
                 origen.get("departamento"), 100
             ).upper()
-            if tipo == "publicos"
+            if tipo in ("publicos", "financieros")
             else ""
         ),
 
@@ -475,7 +475,7 @@ def mostrar_dashboard(request, tipo):
             tipo=tipo,
             **filtros
         )
-        if tipo == "publicos"
+        if tipo in ("publicos", "financieros")
         else {}
     )
 

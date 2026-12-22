@@ -581,7 +581,103 @@
 
     <!-- FILTROS -->
 
-    <section class="funcionarios-panel">
+    
+{% if tipo == 'publicos' or tipo == 'financieros' %}
+
+<style>
+
+    .fp-navegacion {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 20px 0 25px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e1e1e1;
+    }
+
+    .fp-pestana {
+        padding: 13px 24px;
+        background: #ffffff;
+        color: #303030;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color .15s ease,
+                    color .15s ease;
+    }
+
+    .fp-pestana:hover {
+        border-color: #b8a15a;
+        background: #faf8f2;
+    }
+
+    .fp-pestana.activa {
+        background: #303030;
+        color: #ffffff;
+        border-color: #b8a15a;
+        border-bottom: 3px solid #b8a15a;
+    }
+
+    .fp-pestana:focus-visible {
+        outline: 2px solid #16836b;
+        outline-offset: 3px;
+    }
+
+    .fp-panel[hidden] {
+        display: none !important;
+    }
+
+    @media (max-width: 600px) {
+
+        .fp-pestana {
+            flex: 1 1 100%;
+        }
+
+    }
+
+</style>
+
+<nav class="fp-navegacion"
+     id="fp-navegacion"
+     role="tablist"
+     aria-label="Secciones de funcionarios publicos">
+
+    <button type="button"
+            id="fp-tab-consulta"
+            class="fp-pestana activa"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-consulta-funcionarios"
+            tabindex="0">
+
+        Consulta de funcionarios
+
+    </button>
+
+    <button type="button"
+            id="fp-tab-estadisticas"
+            class="fp-pestana"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-estadisticas-funcionarios"
+            tabindex="-1">
+
+        Estadísticas
+
+    </button>
+
+</nav>
+
+<div id="panel-consulta-funcionarios"
+     class="fp-panel"
+     role="tabpanel"
+     aria-labelledby="fp-tab-consulta">
+
+{% endif %}
+
+<section class="funcionarios-panel">
 
         <h3>Filtros de consulta</h3>
 
@@ -600,7 +696,7 @@
 
             <div class="funcionarios-filtros">
 
-                {% if tipo == 'publicos' %}
+                {% if tipo == 'publicos' or tipo == 'financieros' %}
 
                 <div class="funcionarios-campo">
 
@@ -630,7 +726,11 @@
 
                 </div>
 
-                <div class="funcionarios-campo">
+                {% endif %}
+
+{% if tipo == 'publicos' %}
+
+<div class="funcionarios-campo">
                     <label for="nivel_organizacion">Nivel de organización</label>
                     <select name="nivel_organizacion" id="nivel_organizacion">
                         <option value="">Todos los niveles</option>
@@ -855,11 +955,7 @@
 
     </section>
 
-    {% if tipo == 'publicos' %}
-        {% include 'dashboards/funcionarios/estadisticas_organizacion.html' %}
-        {% include 'dashboards/funcionarios/estadisticas_departamentales.html' %}
-        {% include 'dashboards/funcionarios/mapa_departamental.html' %}
-    {% endif %}
+    
 
 
     <!-- ======================================
@@ -929,12 +1025,13 @@
 
                         <th>Entidad</th>
 
-                        {% if tipo == 'publicos' %}
+                        {% if tipo == 'publicos' or tipo == 'financieros' %}
+<th>Departamento</th>
+{% endif %}
 
-                        <th>Departamento</th>
-                        <th>Nivel de organización</th>
-
-                        {% endif %}
+{% if tipo == 'publicos' %}
+<th>Nivel de organización</th>
+{% endif %}
 
                         <th>Cargo</th>
 
@@ -978,17 +1075,17 @@
 
                         </td>
 
-                        {% if tipo == 'publicos' %}
-
-                        <td>
+                        {% if tipo == 'publicos' or tipo == 'financieros' %}
+<td>
 
                             {{ funcionario.departamento|default:"SIN DEPARTAMENTO REGISTRADO" }}
 
                         </td>
+{% endif %}
 
-                        <td>{{ funcionario.nivel_organizacion|default:"SIN CLASIFICACION" }}</td>
-
-                        {% endif %}
+{% if tipo == 'publicos' %}
+<td>{{ funcionario.nivel_organizacion|default:"SIN CLASIFICACION" }}</td>
+{% endif %}
 
                         <td>
 
@@ -1034,7 +1131,7 @@
 
                     <tr>
 
-                        <td colspan="{% if tipo == 'publicos' %}{% if puede_ver_contactos %}10{% else %}8{% endif %}{% else %}{% if puede_ver_contactos %}8{% else %}6{% endif %}{% endif %}"
+                        <td colspan="{% if tipo == 'publicos' %}{% if puede_ver_contactos %}10{% else %}8{% endif %}{% else %}{% if puede_ver_contactos %}9{% else %}7{% endif %}{% endif %}"
                             class="sin-resultados">
 
                             No se encontraron funcionarios
@@ -1176,6 +1273,203 @@
     </section>
 
     {% endif %}
+
+
+{% if tipo == 'publicos' or tipo == 'financieros' %}
+
+</div>
+
+<div id="panel-estadisticas-funcionarios"
+     class="fp-panel"
+     role="tabpanel"
+     aria-labelledby="fp-tab-estadisticas"
+     hidden>
+
+    {% if tipo == 'publicos' %}
+
+        {% include 'dashboards/funcionarios/estadisticas_organizacion.html' %}
+
+    {% endif %}
+
+    {% include 'dashboards/funcionarios/estadisticas_departamentales.html' %}
+
+    {% include 'dashboards/funcionarios/mapa_departamental.html' %}
+
+</div>
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    function iniciarPestanas() {
+
+        const consulta = document.getElementById(
+            "panel-consulta-funcionarios"
+        );
+
+        const estadisticas = document.getElementById(
+            "panel-estadisticas-funcionarios"
+        );
+
+        const tabConsulta = document.getElementById(
+            "fp-tab-consulta"
+        );
+
+        const tabEstadisticas = document.getElementById(
+            "fp-tab-estadisticas"
+        );
+
+        if (!consulta || !estadisticas ||
+            !tabConsulta || !tabEstadisticas) {
+            return;
+        }
+
+        function activar(nombre) {
+
+            const mostrarConsulta = nombre === "consulta";
+
+            consulta.hidden = !mostrarConsulta;
+
+            estadisticas.hidden = mostrarConsulta;
+
+            tabConsulta.classList.toggle(
+                "activa",
+                mostrarConsulta
+            );
+
+            tabEstadisticas.classList.toggle(
+                "activa",
+                !mostrarConsulta
+            );
+
+            tabConsulta.setAttribute(
+                "aria-selected",
+                String(mostrarConsulta)
+            );
+
+            tabEstadisticas.setAttribute(
+                "aria-selected",
+                String(!mostrarConsulta)
+            );
+
+            tabConsulta.tabIndex = mostrarConsulta ? 0 : -1;
+
+            tabEstadisticas.tabIndex = mostrarConsulta ? -1 : 0;
+
+            if (!mostrarConsulta) {
+
+                requestAnimationFrame(function () {
+
+                    if (window.Plotly && window.Plotly.Plots) {
+
+                        estadisticas.querySelectorAll(
+                            ".js-plotly-plot"
+                        ).forEach(function (grafico) {
+
+                            try {
+
+                                Promise.resolve(
+                                    Plotly.Plots.resize(grafico)
+                                ).catch(function () {});
+
+                            } catch (error) {
+
+                                console.warn(
+                                    "No se pudo redimensionar un grafico."
+                                );
+
+                            }
+
+                        });
+
+                    }
+
+                    window.dispatchEvent(
+                        new Event("resize")
+                    );
+
+                });
+
+            }
+
+        }
+
+        tabConsulta.addEventListener("click", function () {
+
+            activar("consulta");
+
+        });
+
+        tabEstadisticas.addEventListener("click", function () {
+
+            activar("estadisticas");
+
+        });
+
+        [tabConsulta, tabEstadisticas].forEach(function (tab) {
+
+            tab.addEventListener("keydown", function (evento) {
+
+                let destino = null;
+
+                if (evento.key === "Home") {
+
+                    destino = tabConsulta;
+
+                } else if (evento.key === "End") {
+
+                    destino = tabEstadisticas;
+
+                } else if (
+                    evento.key === "ArrowLeft" ||
+                    evento.key === "ArrowRight"
+                ) {
+
+                    destino = tab === tabConsulta
+                        ? tabEstadisticas
+                        : tabConsulta;
+
+                }
+
+                if (destino) {
+
+                    evento.preventDefault();
+
+                    destino.click();
+
+                    destino.focus();
+
+                }
+
+            });
+
+        });
+
+        activar("consulta");
+
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            iniciarPestanas,
+            { once: true }
+        );
+
+    } else {
+
+        iniciarPestanas();
+
+    }
+
+})();
+
+</script>
+
+{% endif %}
 
 </div>
 

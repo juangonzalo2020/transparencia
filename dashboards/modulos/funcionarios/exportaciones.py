@@ -1496,7 +1496,7 @@ def exportar_funcionarios(request, tipo):
 
     # Evitar una exportacion mas amplia por un formulario antiguo
     # que no envie el nuevo filtro. Una seleccion vacia es valida.
-    if tipo == "publicos" and "departamento" not in request.POST:
+    if tipo in ("publicos", "financieros") and "departamento" not in request.POST:
 
         return HttpResponseBadRequest(
             "Actualice el dashboard antes de exportar."

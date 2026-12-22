@@ -1,7 +1,7 @@
 {% load static humanize %}
 
 <section class="funcionarios-panel mf-panel" aria-labelledby="mf-titulo">
-    <h3 id="mf-titulo">Distribución geográfica de funcionarios públicos</h3>
+    <h3 id="mf-titulo">Distribución geográfica de funcionarios {% if tipo == 'financieros' %}financieros{% else %}públicos{% endif %}</h3>
     <p class="mf-nota">
         Departamento registrado de la entidad. Seleccione un departamento
         en el mapa para aplicar el filtro correspondiente.

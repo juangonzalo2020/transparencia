@@ -89,7 +89,7 @@
       action="{% if tipo == 'publicos' %}{% url 'dashboards:funcionarios:exportar_publicos' %}{% else %}{% url 'dashboards:funcionarios:exportar_financieros' %}{% endif %}">
 
     {% csrf_token %}
-{% if tipo == 'publicos' %}
+{% if tipo == 'publicos' or tipo == 'financieros' %}
 
     <input type="hidden"
            name="departamento"

@@ -11,7 +11,7 @@ VISTAS = {
 
     "publicos": "sitpreco.v_funcionarios_publicos_departamento",
 
-    "financieros": "sitpreco.v_funcionarios_financieros",
+    "financieros": "sitpreco.v_funcionarios_financieros_departamento",
 
 }
 
@@ -477,7 +477,7 @@ def obtener_funcionarios(
     columna_departamento = (
         ", f.departamento AS departamento, f.nivel_organizacion AS nivel_organizacion"
         if tipo == "publicos"
-        else ""
+        else ", f.departamento AS departamento"
     )
     columnas_contacto = ""
 
@@ -1024,8 +1024,7 @@ def obtener_indicadores_roles(
 
 def obtener_departamentos(tipo="publicos"):
 
-    if tipo != "publicos":
-
+    if tipo not in ("publicos", "financieros"):
         return []
 
     vista = obtener_vista(tipo)
@@ -1064,7 +1063,7 @@ def obtener_estadisticas_departamentales(
     **filtros
 ):
 
-    if tipo != "publicos":
+    if tipo not in ("publicos", "financieros"):
         return {}
 
     vista = obtener_vista(tipo)

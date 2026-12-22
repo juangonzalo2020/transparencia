@@ -116,7 +116,7 @@ def transformar_entidad(entidad):
     }
 
 
-def descargar_entidades(token):
+def descargar_entidades_por_tipo(token, tipo_entidad):
 
     entidades = []
 
@@ -150,7 +150,7 @@ def descargar_entidades(token):
 
                 params={
 
-                    "tipoEntidad": "ENTIDAD",
+                    "tipoEntidad": tipo_entidad,
 
                     "limit": LIMITE,
 
@@ -365,7 +365,94 @@ def mostrar_resumen(entidades):
 
     print("=" * 60)
 
+def descargar_entidades(token):
 
+    tipos_entidad = (
+        "ENTIDAD",
+        "ENTIDAD_FINANCIERA",
+    )
+
+    catalogo = []
+
+    identificadores = set()
+
+    total_general = 0
+
+    for tipo in tipos_entidad:
+
+        print("=" * 60)
+
+        print("DESCARGANDO CATALOGO:", tipo)
+
+        print("=" * 60)
+
+        entidades, total_api = (
+            descargar_entidades_por_tipo(
+                token,
+                tipo
+            )
+        )
+
+        if total_api <= 0:
+
+            raise RuntimeError(
+                f"Catalogo vacio: {tipo}"
+            )
+
+        if len(entidades) != total_api:
+
+            raise RuntimeError(
+                f"Descarga incompleta: {tipo}"
+            )
+
+        for entidad in entidades:
+
+            identificador = entidad["id"]
+
+            if identificador in identificadores:
+
+                raise RuntimeError(
+                    "Identificador repetido entre catalogos."
+                )
+
+            if entidad.get("tipo_entidad") != tipo:
+
+                raise RuntimeError(
+                    f"Tipo de entidad incorrecto: {tipo}"
+                )
+
+            identificadores.add(
+                identificador
+            )
+
+            catalogo.append(entidad)
+
+        total_general += total_api
+
+        print("=" * 60)
+
+        print("CATALOGO VALIDADO:", tipo)
+
+        print("ENTIDADES:", len(entidades))
+
+        print("=" * 60)
+
+    if len(catalogo) != total_general:
+
+        raise RuntimeError(
+            "El catalogo completo no supero "
+            "la validacion de integridad."
+        )
+
+    print("=" * 60)
+
+    print("CATALOGO COMPLETO VALIDADO")
+
+    print("TOTAL ENTIDADES:", total_general)
+
+    print("=" * 60)
+
+    return catalogo, total_general
 def main():
 
     token = getpass(
