@@ -505,6 +505,22 @@ def obtener_funcionarios(
             ) AS correo_electronico
         """
 
+
+    if incluir_contactos:
+
+        columnas_contacto += """
+            ,
+
+            (
+                SELECT u.usuario
+
+                FROM sitpreco.usuarios u
+
+                WHERE u.id = f.id_funcionario
+
+            ) AS usuario
+        """
+
     sql = f"""
         SELECT
 

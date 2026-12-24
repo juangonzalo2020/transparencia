@@ -807,3 +807,18 @@ if _usuario_sync_denuncias and _password_sync_denuncias:
         "ATOMIC_REQUESTS": False,
 
     })
+
+# === Conexion exclusiva de lectura integral de denuncias ===
+import os as _os_integral
+from copy import deepcopy as _copiar_integral
+
+_password_integral = _os_integral.environ.get("SITPRECO_INTEGRAL_DB_PASSWORD", "")
+if _password_integral:
+    DATABASES["denuncias_integral"] = _copiar_integral(DATABASES["denuncias_detalle"])
+    DATABASES["denuncias_integral"].update({
+        "USER": "app_bi_denuncias_integral",
+        "PASSWORD": _password_integral,
+        "CONN_MAX_AGE": 0,
+    })
+    DATABASES["denuncias_integral"].get("OPTIONS", {}).pop("assume_role", None)
+del _password_integral

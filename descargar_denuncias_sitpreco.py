@@ -1,3 +1,5 @@
+import argparse
+import sys
 import json
 import math
 import time
@@ -59,9 +61,33 @@ CAMPOS = (
 
 def main():
 
-    token = getpass(
-        "Ingrese el Bearer Token de SITPRECO: "
-    ).strip()
+    parser = argparse.ArgumentParser(
+        description="Descarga de denuncias SITPRECO"
+    )
+
+    parser.add_argument(
+        "--token-stdin",
+        action="store_true",
+        help="Recibir el token mediante entrada estandar"
+    )
+
+    argumentos = parser.parse_args()
+
+    if argumentos.token_stdin:
+
+        token = sys.stdin.readline(16385).strip()
+
+    else:
+
+        token = getpass(
+            "Ingrese el Bearer Token de SITPRECO: "
+        ).strip()
+
+    if len(token) > 16384:
+
+        print("Longitud de token incorrecta.")
+
+        return 1
 
     if token.lower().startswith("bearer "):
 

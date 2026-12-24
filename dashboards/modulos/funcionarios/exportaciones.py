@@ -194,7 +194,12 @@ def obtener_columnas(
 
         ("nombre_completo", "Nombre completo", 42),
 
-        ("codigo_entidad", "Código", 14),
+        (
+            "usuario" if incluir_contactos
+            else "usuario_restringido",
+            "Usuario",
+            18
+        ),
 
         ("nombre_entidad", "Entidad", 55),
 
@@ -501,7 +506,7 @@ def generar_excel(
 
         campos_centrados = {
             "numero",
-            "codigo_entidad",
+            "usuario", "usuario_restringido",
             "celular",
             "estado",
         }
@@ -937,7 +942,7 @@ def generar_pdf(
 
                 "numero",
 
-                "codigo_entidad",
+                "usuario", "usuario_restringido",
 
                 "celular",
 

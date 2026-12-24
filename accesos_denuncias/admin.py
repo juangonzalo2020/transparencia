@@ -23,10 +23,29 @@ from .models import (
 # ADMINISTRACION DE ACCESOS
 # ==========================================
 
+class AccesoDenunciasIntegralForm(AccesoDenunciasAdminForm):
+    class Meta(AccesoDenunciasAdminForm.Meta):
+        campos_base = getattr(AccesoDenunciasAdminForm.Meta, "fields", None)
+        fields = (
+            tuple(campos_base) + ("puede_ver_reservadas",)
+            if isinstance(campos_base, (tuple, list))
+            and "puede_ver_reservadas" not in campos_base
+            else campos_base
+        )
+
+    def clean(self):
+        datos = super().clean()
+        if datos is None:
+            datos = self.cleaned_data
+        if datos.get("puede_ver_reservadas") and not datos.get("puede_ver_detalle"):
+            self.add_error("puede_ver_reservadas", "Requiere permiso de detalle.")
+        return datos
+
+
 @admin.register(AccesoDenunciasAdmin)
 class AccesoDenunciasAdminConfiguracion(admin.ModelAdmin):
 
-    form = AccesoDenunciasAdminForm
+    form = AccesoDenunciasIntegralForm
 
     list_display = (
 
@@ -45,6 +64,8 @@ class AccesoDenunciasAdminConfiguracion(admin.ModelAdmin):
         "puede_ver_contactos",
 
         "puede_ver_responsables",
+
+        "puede_ver_reservadas",
 
         "activo",
 
@@ -68,6 +89,8 @@ class AccesoDenunciasAdminConfiguracion(admin.ModelAdmin):
         "puede_ver_contactos",
 
         "puede_ver_responsables",
+
+        "puede_ver_reservadas",
 
     )
 
@@ -179,13 +202,15 @@ class AccesoDenunciasAdminConfiguracion(admin.ModelAdmin):
 
                     "puede_ver_responsables",
 
+                    "puede_ver_reservadas",
+
                 ),
 
                 "description": (
 
                     "Estos permisos no autorizan por sí solos "
 
-                    "el acceso a identidades reservadas."
+                    "el acceso a identidades reservadas. La consulta integral requiere autorización explícita."
 
                 ),
 
@@ -418,7 +443,7 @@ class AccesoDenunciasAdminConfiguracion(admin.ModelAdmin):
 
                     f"| Alcance: {acceso.alcance} "
 
-                    f"| Activo: {acceso.activo}"
+                    f"| Activo: {acceso.activo} | Integral: {acceso.puede_ver_reservadas}"
 
                 ),
 
@@ -431,6 +456,8 @@ class AccesoDenunciasAdminConfiguracion(admin.ModelAdmin):
                     "motivo": "Configuracion de acceso",
 
                     "permiso_contactos": acceso.puede_ver_contactos,
+
+                    "permiso_integral": acceso.puede_ver_reservadas,
 
                     "cantidad_registros": len(entidades),
 

@@ -14,7 +14,7 @@
 
         <span class="da-estado">
 
-            {{ ficha.general.estado|default:"SIN INFORMACIÓN" }}
+            {{ ficha.general.estado_nombre_catalogo|default:"SIN INFORMACIÓN" }}
 
         </span>
 
@@ -87,7 +87,7 @@
 
                 <strong>
 
-                    {{ ficha.general.estado_admision|default:"—" }}
+                    {{ ficha.general.estado_admision_nombre_catalogo|default:"—" }}
 
                 </strong>
 
@@ -99,7 +99,7 @@
 
                 <strong>
 
-                    {{ ficha.general.estado_investigacion|default:"—" }}
+                    {{ ficha.general.estado_investigacion_nombre_catalogo|default:"—" }}
 
                 </strong>
 
@@ -334,11 +334,11 @@
 
             <div>
 
-                <label>Identificador de área registradora</label>
+                <label>Área registradora</label>
 
                 <strong>
 
-                    {{ ficha.general.id_area_registradora|default:"—" }}
+                    {{ ficha.general.area_registradora_nombre|default:"—" }}
 
                 </strong>
 
@@ -346,11 +346,11 @@
 
             <div>
 
-                <label>Identificador de área asignada</label>
+                <label>Área asignada</label>
 
                 <strong>
 
-                    {{ ficha.general.id_area_actual_asignada|default:"—" }}
+                    {{ ficha.general.area_asignada_nombre|default:"—" }}
 
                 </strong>
 
@@ -358,11 +358,11 @@
 
             <div>
 
-                <label>Identificador de forma de recepción</label>
+                <label>Forma de recepción</label>
 
                 <strong>
 
-                    {{ ficha.general.id_forma_recepcion|default:"—" }}
+                    {{ ficha.general.forma_recepcion_nombre|default:"—" }}
 
                 </strong>
 
@@ -370,11 +370,11 @@
 
             <div>
 
-                <label>Identificador de forma de presentación</label>
+                <label>Forma de presentación</label>
 
                 <strong>
 
-                    {{ ficha.general.id_forma_presentacion|default:"—" }}
+                    {{ ficha.general.forma_presentacion_nombre|default:"—" }}
 
                 </strong>
 
@@ -398,7 +398,11 @@
             </summary>
 
 
-            {% for persona in ficha.participantes %}
+            {% for grupo in ficha.grupos_participantes %}
+                <h4 style="margin:16px 0 10px;color:#303030">
+                    {{ grupo.titulo }} ({{ grupo.personas|length }})
+                </h4>
+                {% for persona in grupo.personas %}
 
                 <article class="da-persona">
 
@@ -451,11 +455,11 @@
 
                         <div>
 
-                            <label>Identificador del tipo de participante</label>
+                            <label>Tipo de participante</label>
 
                             <strong>
 
-                                {{ persona.id_tipo_participante|default:"—" }}
+                                {{ persona.tipo_participante_nombre|default:"—" }}
 
                             </strong>
 
@@ -535,6 +539,8 @@
 
                 </article>
 
+                {% endfor %}
+
             {% empty %}
 
                 <div class="da-ficha-texto">
@@ -567,11 +573,11 @@
 
                 <div>
 
-                    <label>Identificador de usuario asignado</label>
+                    <label>Funcionario asignado</label>
 
                     <strong>
 
-                        {{ ficha.responsables.id_usuario_actual_asignado|default:"—" }}
+                        {% if ficha.responsables.id_usuario_actual_asignado %}{{ ficha.responsables.nombre_asignado|default:"Usuario no identificado" }}{% else %}—{% endif %}
 
                     </strong>
 
@@ -579,11 +585,11 @@
 
                 <div>
 
-                    <label>Identificador de usuario creador</label>
+                    <label>Funcionario que registró</label>
 
                     <strong>
 
-                        {{ ficha.responsables.user_created|default:"—" }}
+                        {% if ficha.responsables.user_created %}{{ ficha.responsables.nombre_creador|default:"Usuario no identificado" }}{% else %}—{% endif %}
 
                     </strong>
 
@@ -591,11 +597,11 @@
 
                 <div>
 
-                    <label>Identificador de usuario que actualizó</label>
+                    <label>Funcionario que actualizó</label>
 
                     <strong>
 
-                        {{ ficha.responsables.user_updated|default:"—" }}
+                        {% if ficha.responsables.user_updated %}{{ ficha.responsables.nombre_actualizador|default:"Usuario no identificado" }}{% else %}—{% endif %}
 
                     </strong>
 
@@ -680,9 +686,9 @@
 
                     <div>
 
-                        <label>Identificador del acto</label>
+                        <label>Tipo de acto</label>
 
-                        <strong>{{ acto.id_acto|default:"—" }}</strong>
+                        <strong>{{ acto.tipo_acto_nombre|default:"—" }}</strong>
 
                     </div>
 

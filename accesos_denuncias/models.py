@@ -83,6 +83,13 @@ class AccesoDenunciasAdmin(models.Model):
     )
 
 
+    puede_ver_reservadas = models.BooleanField(
+        default=False,
+        verbose_name="Puede realizar consultas integrales",
+        help_text="Incluye registros reservados, anónimos y eliminados dentro del alcance autorizado.",
+    )
+
+
     puede_ver_responsables = models.BooleanField(
 
         default=False,
@@ -143,6 +150,14 @@ class AccesoDenunciasAdmin(models.Model):
         ordering = ["usuario__username"]
 
         constraints = [
+
+            models.CheckConstraint(
+                condition=(
+                    models.Q(puede_ver_reservadas=False)
+                    | models.Q(puede_ver_detalle=True)
+                ),
+                name="da_integral_requiere_detalle",
+            ),
 
             # VALIDAR ALCANCE
 

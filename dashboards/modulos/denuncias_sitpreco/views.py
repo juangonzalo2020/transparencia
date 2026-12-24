@@ -602,6 +602,21 @@ def registrar_consulta(
 
 def mostrar_dashboard(request, tipo):
 
+    from dashboards.permisos import (
+        obtener_dashboards_autorizados,
+    )
+
+    codigos_autorizados = set(
+
+        obtener_dashboards_autorizados(
+            request.user
+        ).values_list(
+            "codigo",
+            flat=True
+        )
+
+    )
+
     configuracion = obtener_configuracion(
         tipo
     )
@@ -689,7 +704,16 @@ def mostrar_dashboard(request, tipo):
 
     contexto = {
 
+
         "tipo_dashboard": tipo,
+
+        "puede_ver_seguimiento_sitpreco": (
+            CODIGO_SEGUIMIENTO in codigos_autorizados
+        ),
+
+        "puede_ver_estadisticas_sitpreco": (
+            CODIGO_ESTADISTICAS in codigos_autorizados
+        ),
         "seccion": seccion,
         "secciones": secciones,
         "querystring": urlencode(filtros),

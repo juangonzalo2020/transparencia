@@ -137,3 +137,35 @@ class SincronizacionSITPRECOForm(forms.Form):
             )
 
         return token
+
+
+class SincronizacionTransparenciaForm(SincronizacionSITPRECOForm):
+    modulos = forms.MultipleChoiceField(
+        label="Módulos a actualizar",
+        choices=[
+            ("funcionarios", "Funcionarios públicos, financieros y catálogo de entidades"),
+            ("denuncias", "Denuncias SITPRECO: estadísticas y seguimiento"),
+        ],
+        initial=["funcionarios", "denuncias"],
+        widget=forms.CheckboxSelectMultiple,
+        required=True,
+    )
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("permitir_diferencia_publicos") and (
+            "funcionarios" not in datos.get("modulos", [])
+        ):
+            self.add_error(
+                "permitir_diferencia_publicos",
+                "Esta autorización solo corresponde al módulo de funcionarios."
+            )
+        return datos
+
+
+class SincronizacionAdministrativaForm(SincronizacionSITPRECOForm):
+    permitir_diferencia_publicos = None
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["token"].label = "Bearer Token SITPRECO Administración"

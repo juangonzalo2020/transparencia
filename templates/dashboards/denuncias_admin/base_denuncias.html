@@ -42,25 +42,23 @@ Gestión Administrativa de Denuncias | Plataforma BI
          PESTAÑAS DE NAVEGACION
     ======================================= -->
 
-    <nav class="da-pestanas">
+   <nav class="da-pestanas">
 
-        <a href="{% url 'dashboards:denuncias_admin:inicio' %}?{{ querystring }}"
+    <a href="{% url 'dashboards:denuncias_admin:consulta' %}?{{ querystring }}"
+       class="da-pestana {% if pestana_activa == 'consulta' %}activa{% endif %}">
 
-           class="da-pestana {% if pestana_activa == 'inicio' %}activa{% endif %}">
+        Consulta de denuncias
 
-            Resumen estadístico
+    </a>
 
-        </a>
+    <a href="{% url 'dashboards:denuncias_admin:inicio' %}?{{ querystring }}"
+       class="da-pestana {% if pestana_activa == 'inicio' %}activa{% endif %}">
 
-        <a href="{% url 'dashboards:denuncias_admin:consulta' %}?{{ querystring }}"
+        Resumen estadístico
 
-           class="da-pestana {% if pestana_activa == 'consulta' %}activa{% endif %}">
+    </a>
 
-            Consulta de denuncias
-
-        </a>
-
-    </nav>
+</nav>
 
 
     <!-- ======================================

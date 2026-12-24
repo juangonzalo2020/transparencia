@@ -1,3 +1,5 @@
+import argparse
+import sys
 import json
 import requests
 import math
@@ -42,9 +44,46 @@ CAMPOS = (
 
 def main():
 
-    token = getpass(
-        "Ingrese el Bearer Token: "
-    ).strip()
+    global CARPETA, ARCHIVO
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--token-stdin",
+        action="store_true"
+    )
+
+    parser.add_argument(
+        "--archivo",
+        type=Path,
+        default=None
+    )
+
+    argumentos = parser.parse_args()
+
+    if argumentos.archivo is not None:
+
+        ARCHIVO = argumentos.archivo.resolve()
+
+        CARPETA = ARCHIVO.parent
+
+
+    if argumentos.token_stdin:
+
+        token = sys.stdin.readline(16385).strip()
+
+    else:
+
+        token = getpass(
+            "Ingrese el Bearer Token: "
+        ).strip()
+
+    if len(token) > 16384:
+
+        print("Longitud de token incorrecta.")
+
+        return 1
+
 
     if token.lower().startswith("bearer "):
 

@@ -1,0 +1,32 @@
+warning: in the working copy of 'sincronizacion/forms.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sincronizacion/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sincronizacion/servicios.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sincronizacion/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'templates/sincronizacion/inicio.html', LF will be replaced by CRLF the next time Git touches it
+ .env.example                                       |   1 [32m+[m
+ accesos_denuncias/admin.py                         |  33 [32m+[m[31m-[m
+ accesos_denuncias/models.py                        |  15 [32m+[m
+ accesos_denuncias/permisos.py                      |   6 [32m+[m
+ config/settings.py                                 |  17 [32m+[m[31m-[m
+ .../denuncias_admin/consultas_restringidas.py      |  64 [32m++[m[31m-[m
+ dashboards/modulos/denuncias_admin/urls.py         |  37 [32m+[m[31m-[m
+ dashboards/modulos/denuncias_sitpreco/views.py     |  24 [32m+[m
+ dashboards/modulos/funcionarios/consultas.py       |  16 [32m+[m
+ dashboards/modulos/funcionarios/exportaciones.py   |  11 [32m+[m[31m-[m
+ descargar_denuncias_admin_completa.py              |  45 [32m+[m[31m-[m
+ descargar_denuncias_sitpreco.py                    |  32 [32m+[m[31m-[m
+ descargar_entidades_admin.py                       |  45 [32m+[m[31m-[m
+ importar_denuncias_admin.py                        |  22 [32m+[m
+ importar_denuncias_sitpreco.py                     |  17 [32m+[m[31m-[m
+ panel/views.py                                     | 130 [32m++++[m[31m-[m
+ sincronizacion/forms.py                            |  34 [32m+[m[31m-[m
+ sincronizacion/models.py                           |   7 [32m+[m[31m-[m
+ sincronizacion/servicios.py                        |  46 [32m+[m[31m-[m
+ sincronizacion/views.py                            |  89 [32m+[m[31m--[m
+ .../dashboards/denuncias_admin/base_denuncias.html |  22 [32m+[m[31m-[m
+ .../dashboards/denuncias_admin/detalle_modal.html  |  50 [32m+[m[31m-[m
+ .../denuncias_sitpreco/base_denuncias.html         | 126 [32m+++++[m
+ templates/dashboards/funcionarios/inicio.html      |   4 [32m+[m[31m-[m
+ templates/panel/inicio.html                        |  57 [32m+[m[31m-[m
+ templates/sincronizacion/inicio.html               | 625 [32m++++++[m[31m---------------[m
+ 26 files changed, 955 insertions(+), 620 deletions(-)

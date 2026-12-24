@@ -44,6 +44,8 @@ class PerfilAccesoDenuncias:
 
     puede_ver_responsables: bool
 
+    puede_ver_reservadas: bool = False
+
 
     @property
     def acceso_nacional(self):
@@ -200,6 +202,10 @@ def obtener_perfil_acceso(usuario):
         puede_ver_contactos=acceso.puede_ver_contactos,
 
         puede_ver_responsables=acceso.puede_ver_responsables,
+
+        puede_ver_reservadas=(
+            acceso.puede_ver_reservadas and acceso.puede_ver_detalle
+        ),
 
     )
 

@@ -92,6 +92,11 @@ class SincronizacionSITPRECO(models.Model):
     # RESULTADO GENERAL
     # ======================================
 
+    # Una ejecucion puede incluir varios modulos. Se conserva
+    # el historial anterior (listas vacias = funcionarios).
+    modulos = models.JSONField(default=list, blank=True)
+    resultados = models.JSONField(default=dict, blank=True)
+
     total_procesados = models.PositiveIntegerField(
         default=0
     )

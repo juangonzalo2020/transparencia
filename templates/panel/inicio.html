@@ -32,6 +32,8 @@ Panel principal | Plataforma BI
 
     <article class="dashboard-card">
 
+        <!-- ICONOS DE LOS DASHBOARDS -->
+
         <div class="dashboard-icono">
 
             {% if dashboard.codigo == 'funcionarios-publicos' %}
@@ -42,26 +44,25 @@ Panel principal | Plataforma BI
 
                 &#127974;
 
+            {% elif dashboard.codigo == 'seguimiento-institucional' %}
+
+                &#128202;
+
             {% elif dashboard.codigo == 'seguimiento-denuncias' %}
 
                 &#128203;
-{% elif dashboard.codigo == 'estadisticas-denuncias-sitpreco' %}
 
-    <a class="boton"
-       href="{% url 'dashboards:denuncias_sitpreco:estadisticas' %}">
+            {% elif dashboard.codigo == 'estadisticas-denuncias-sitpreco' %}
 
-        Abrir dashboard
+                &#128202;
 
-    </a>
+            {% elif dashboard.codigo == 'seguimiento-denuncias-sitpreco' %}
 
-{% elif dashboard.codigo == 'seguimiento-denuncias-sitpreco' %}
+                &#128203;
 
-    <a class="boton"
-       href="{% url 'dashboards:denuncias_sitpreco:seguimiento' %}">
+            {% elif dashboard.codigo == 'gestion-denuncias-admin' %}
 
-        Abrir dashboard
-
-    </a>
+                &#128193;
 
             {% else %}
 
@@ -71,14 +72,19 @@ Panel principal | Plataforma BI
 
         </div>
 
+        <!-- INFORMACION DEL DASHBOARD -->
+
         <span class="categoria">
+
             {{ dashboard.categoria }}
+
         </span>
 
         <h3>{{ dashboard.nombre }}</h3>
 
         <p>{{ dashboard.descripcion }}</p>
 
+        <!-- ENLACES DE NAVEGACION -->
 
         {% if dashboard.codigo == 'seguimiento-institucional' %}
 
@@ -116,14 +122,33 @@ Panel principal | Plataforma BI
 
             </a>
 
-{% elif dashboard.codigo == 'gestion-denuncias-admin' %}
+        {% elif dashboard.codigo == 'estadisticas-denuncias-sitpreco' %}
 
-    <a class="boton"
-       href="{% url 'dashboards:denuncias_admin:inicio' %}">
+            <a class="boton"
+               href="{% url 'dashboards:denuncias_sitpreco:estadisticas' %}">
 
-        Abrir dashboard
+                Abrir dashboard
 
-    </a>
+            </a>
+
+        {% elif dashboard.codigo == 'seguimiento-denuncias-sitpreco' %}
+
+            <a class="boton"
+               href="{% url 'dashboards:denuncias_sitpreco:seguimiento' %}">
+
+                Abrir dashboard
+
+            </a>
+
+        {% elif dashboard.codigo == 'gestion-denuncias-admin' %}
+
+            <a class="boton"
+               href="{% url 'dashboards:denuncias_admin:consulta' %}">
+
+                Abrir dashboard
+
+            </a>
+
         {% else %}
 
             <div class="alerta">

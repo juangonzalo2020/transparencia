@@ -320,7 +320,133 @@
 .denuncias-detalle dd {margin:0; overflow-wrap:anywhere;}
 .denuncias-detalle button {float:right;}
 
+
+
+/* NAVEGACION PRINCIPAL SITPRECO */
+
+.sitpreco-navegacion {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-bottom: 25px;
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid #dddddd;
+
+}
+
+.sitpreco-pestana {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 13px 24px;
+
+    background: #ffffff;
+    color: #303030;
+
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+
+    text-decoration: none;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition: background-color .2s;
+
+}
+
+.sitpreco-pestana:hover {
+
+    background: #f5f2e7;
+    border-color: #b9a35d;
+    color: #303030;
+
+}
+
+.sitpreco-pestana.activa {
+
+    background: #303030;
+    color: #ffffff;
+
+    border-color: #b9a35d;
+    border-bottom: 4px solid #b9a35d;
+
+}
+
+.sitpreco-pestana:focus-visible {
+
+    outline: 2px solid #b9a35d;
+    outline-offset: 3px;
+
+}
+
+@media (max-width: 600px) {
+
+    .sitpreco-navegacion {
+
+        flex-direction: column;
+
+    }
+
+    .sitpreco-pestana {
+
+        width: 100%;
+        box-sizing: border-box;
+
+    }
+
+}
+
+
 </style>
+
+
+<!-- NAVEGACION GENERAL DE DENUNCIAS SITPRECO -->
+
+<nav id="navegacion-sitpreco"
+     class="sitpreco-navegacion"
+     aria-label="Modulos de denuncias SITPRECO">
+
+    {% if puede_ver_seguimiento_sitpreco %}
+
+        <a href="{% url 'dashboards:denuncias_sitpreco:seguimiento' %}"
+
+           class="sitpreco-pestana {% if tipo_dashboard == 'seguimiento' %}activa{% endif %}"
+
+           {% if tipo_dashboard == 'seguimiento' %}
+               aria-current="page"
+           {% endif %}>
+
+            Seguimiento de denuncias
+
+        </a>
+
+    {% endif %}
+
+    {% if puede_ver_estadisticas_sitpreco %}
+
+        <a href="{% url 'dashboards:denuncias_sitpreco:estadisticas' %}"
+
+           class="sitpreco-pestana {% if tipo_dashboard == 'estadisticas' %}activa{% endif %}"
+
+           {% if tipo_dashboard == 'estadisticas' %}
+               aria-current="page"
+           {% endif %}>
+
+            Estadísticas de denuncias
+
+        </a>
+
+    {% endif %}
+
+</nav>
+
+
 
 
 <div class="denuncias-contenedor">

@@ -9,6 +9,8 @@ from accesos_denuncias.permisos import (
     PerfilAccesoDenuncias
 )
 
+from .parametros_admin import enriquecer_ficha_parametros
+
 from .consultas import (
 
     construir_where,
@@ -149,9 +151,27 @@ def obtener_busqueda_restringida(datos, perfil):
 # EJECUTAR CONSULTAS
 # ==========================================
 
-def ejecutar_consulta_restringida(sql, parametros):
+def ejecutar_consulta_restringida(sql, parametros, *, perfil=None):
 
-    with connections[CONEXION].cursor() as cursor:
+    conexion = CONEXION
+
+    if (
+        isinstance(perfil, PerfilAccesoDenuncias)
+        and perfil.puede_ver_detalle
+        and perfil.puede_ver_reservadas
+    ):
+        if "denuncias_integral" not in connections:
+            raise PermissionDenied("Consulta integral no configurada.")
+        conexion = "denuncias_integral"
+        # Solo se sustituyen nombres de vistas constantes, nunca parámetros.
+        vistas = {'v_denuncias_texto_autorizado': 'v_denuncias_texto_integral', 'v_denuncias_ficha': 'v_denuncias_ficha_integral', 'v_participantes_busqueda': 'v_participantes_busqueda_integral', 'v_participantes_ficha': 'v_participantes_ficha_integral', 'v_actos_ficha': 'v_actos_ficha_integral', 'v_presuntos_hechos_ficha': 'v_presuntos_hechos_ficha_integral', 'v_responsables_ficha': 'v_responsables_ficha_integral'}
+        for restringida, integral in vistas.items():
+            sql = sql.replace(
+                "sitpreco_admin_privado." + restringida,
+                "sitpreco_admin_privado." + integral,
+            )
+
+    with connections[conexion].cursor() as cursor:
 
         cursor.execute(
 
@@ -530,8 +550,9 @@ def obtener_listado_restringido(
 
         sql_total,
 
-        parametros
+        parametros,
 
+        perfil=perfil,
     )[0]["total"]
 
 
@@ -595,8 +616,9 @@ def obtener_listado_restringido(
 
             offset
 
-        ]
+        ],
 
+        perfil=perfil,
     )
 
 
@@ -788,8 +810,9 @@ def buscar_participantes(
 
         sql,
 
-        parametros
+        parametros,
 
+        perfil=perfil,
     )
 
 # ==========================================
@@ -850,8 +873,9 @@ def obtener_ficha_denuncia(denuncia_id, perfil):
 
         sql,
 
-        parametros + [str(denuncia_id)]
+        parametros + [str(denuncia_id)],
 
+        perfil=perfil,
     )
 
 
@@ -907,8 +931,9 @@ def obtener_ficha_denuncia(denuncia_id, perfil):
 
         """,
 
-        [str(denuncia_id)]
+        [str(denuncia_id)],
 
+        perfil=perfil,
     )
 
 
@@ -917,7 +942,7 @@ def obtener_ficha_denuncia(denuncia_id, perfil):
         # La informacion privada no esta disponible
         # segun las restricciones aplicadas en SQL.
 
-        return ficha
+        return enriquecer_ficha_parametros(ficha)
 
 
     ficha["detalle"] = detalle[0]
@@ -1020,8 +1045,9 @@ def obtener_ficha_denuncia(denuncia_id, perfil):
 
                 sql_participantes,
 
-                [str(denuncia_id)]
+                [str(denuncia_id)],
 
+                perfil=perfil,
             )
 
         )
@@ -1043,11 +1069,12 @@ def obtener_ficha_denuncia(denuncia_id, perfil):
 
                 user_created,
 
-                user_updated
-
+                user_updated,
+                nombre_asignado,
+                nombre_creador,
+                nombre_actualizador
             FROM
-
-                sitpreco_admin_privado.v_responsables_ficha
+                sitpreco_admin_privado.v_responsables_ficha_nombres
 
             WHERE
 
@@ -1055,8 +1082,9 @@ def obtener_ficha_denuncia(denuncia_id, perfil):
 
             """,
 
-            [str(denuncia_id)]
+            [str(denuncia_id)],
 
+            perfil=perfil,
         )
 
 
@@ -1095,8 +1123,9 @@ def obtener_ficha_denuncia(denuncia_id, perfil):
 
         """,
 
-        [str(denuncia_id)]
+        [str(denuncia_id)],
 
+        perfil=perfil,
     )
 
 
@@ -1126,8 +1155,9 @@ def obtener_ficha_denuncia(denuncia_id, perfil):
 
         """,
 
-        [str(denuncia_id)]
+        [str(denuncia_id)],
 
+        perfil=perfil,
     )
 
 
@@ -1168,4 +1198,4 @@ def obtener_ficha_denuncia(denuncia_id, perfil):
         })
 
 
-    return ficha
+    return enriquecer_ficha_parametros(ficha)

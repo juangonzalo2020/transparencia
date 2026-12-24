@@ -1065,6 +1065,8 @@ def importar(datos):
 
 def main():
 
+    global ARCHIVO_DENUNCIAS, ARCHIVO_ENTIDADES
+
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
@@ -1072,7 +1074,27 @@ def main():
         action="store_true"
     )
 
+    parser.add_argument(
+        "--archivo-denuncias",
+        type=Path,
+        default=ARCHIVO_DENUNCIAS
+    )
+
+    parser.add_argument(
+        "--archivo-entidades",
+        type=Path,
+        default=ARCHIVO_ENTIDADES
+    )
+
     argumentos = parser.parse_args()
+
+    ARCHIVO_DENUNCIAS = (
+        argumentos.archivo_denuncias.resolve()
+    )
+
+    ARCHIVO_ENTIDADES = (
+        argumentos.archivo_entidades.resolve()
+    )
 
     try:
 

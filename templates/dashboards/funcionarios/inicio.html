@@ -1021,7 +1021,7 @@
 
                         <th>Nombre completo</th>
 
-                        <th>Código</th>
+                        <th>Usuario</th>
 
                         <th>Entidad</th>
 
@@ -1065,7 +1065,7 @@
 
                         <td>
 
-                            {{ funcionario.codigo_entidad|default:"—" }}
+                            {% if puede_ver_contactos %}{{ funcionario.usuario|default:"—" }}{% else %}—{% endif %}
 
                         </td>
 

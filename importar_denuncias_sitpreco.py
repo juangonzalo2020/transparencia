@@ -126,15 +126,17 @@ def convertir_texto(valor, campo, numero):
 # LEER ARCHIVO JSON
 # ==========================================
 
-def cargar_archivo():
+def cargar_archivo(ruta=None):
 
-    if not ARCHIVO.is_file():
+    ruta = Path(ruta) if ruta is not None else ARCHIVO
+
+    if not ruta.is_file():
 
         raise ErrorImportacion(
             "No se encontro el archivo de denuncias."
         )
 
-    with ARCHIVO.open(
+    with ruta.open(
         encoding="utf-8-sig"
     ) as archivo:
 
@@ -650,6 +652,13 @@ def main():
 
     )
 
+    parser.add_argument(
+        "--archivo",
+        type=Path,
+        default=ARCHIVO,
+        help="Ruta del archivo JSON de denuncias"
+    )
+
     argumentos = parser.parse_args()
 
     try:
@@ -660,7 +669,7 @@ def main():
 
         print("=" * 60)
 
-        registros, fecha_descarga = cargar_archivo()
+        registros, fecha_descarga = cargar_archivo(argumentos.archivo)
 
         print(
             "Registros disponibles:",

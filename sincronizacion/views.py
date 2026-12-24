@@ -7,8 +7,9 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseBadRequest
 
 from django.shortcuts import (
     render,
@@ -30,7 +31,10 @@ from django.views.decorators.http import (
     require_POST,
 )
 
-from .forms import SincronizacionSITPRECOForm
+from .forms import (
+    SincronizacionTransparenciaForm,
+    SincronizacionAdministrativaForm,
+)
 
 from .models import SincronizacionSITPRECO
 
@@ -72,7 +76,7 @@ def verificar_permiso(request):
 # CONTEXTO DEL MODULO
 # ==========================================
 
-def obtener_contexto(formulario=None):
+def obtener_contexto(formulario=None, fuente=None):
 
     registros = (
         SincronizacionSITPRECO.objects
@@ -84,28 +88,28 @@ def obtener_contexto(formulario=None):
         estado="EN_CURSO"
     ).first()
 
-    ultima = registros.filter(
-        estado="EXITOSA"
+    finalizadas = registros.filter(fecha_fin__isnull=False)
+    ultima_funcionarios = finalizadas.filter(
+        Q(resultados__funcionarios__estado="EXITOSA")
+        | Q(modulos=[], estado="EXITOSA")
+    ).first()
+    ultima_denuncias = finalizadas.filter(
+        resultados__denuncias__estado="EXITOSA"
+    ).first()
+    ultima_admin = finalizadas.filter(
+        resultados__admin__estado="EXITOSA"
     ).first()
 
     return {
-
-        "formulario": (
-
-            formulario
-
-            if formulario is not None
-
-            else SincronizacionSITPRECOForm()
-
-        ),
-
+        "formulario": formulario if fuente == "transparencia"
+            else SincronizacionTransparenciaForm(auto_id="trans_%s"),
+        "formulario_admin": formulario if fuente == "admin"
+            else SincronizacionAdministrativaForm(auto_id="admin_%s"),
         "activa": activa,
-
-        "ultima": ultima,
-
+        "ultima_funcionarios": ultima_funcionarios,
+        "ultima_denuncias": ultima_denuncias,
+        "ultima_admin": ultima_admin,
         "historial": registros[:30],
-
     }
 
 
@@ -166,31 +170,31 @@ def iniciar(request):
 
         return redirect("sincronizacion:inicio")
 
-    formulario = SincronizacionSITPRECOForm(
-        request.POST
-    )
+    fuente = request.POST.get("fuente", "")
+    if fuente == "transparencia":
+        formulario = SincronizacionTransparenciaForm(
+            request.POST, auto_id="trans_%s"
+        )
+    elif fuente == "admin":
+        formulario = SincronizacionAdministrativaForm(
+            request.POST, auto_id="admin_%s"
+        )
+    else:
+        return HttpResponseBadRequest("Origen de sincronización incorrecto.")
 
     if not formulario.is_valid():
-
         return render(
-
-            request,
-
-            "sincronizacion/inicio.html",
-
-            obtener_contexto(formulario),
-
-            status=400
-
+            request, "sincronizacion/inicio.html",
+            obtener_contexto(formulario, fuente), status=400
         )
 
     token = formulario.cleaned_data.pop("token")
-
-    permitir_diferencia = (
-        formulario.cleaned_data[
-            "permitir_diferencia_publicos"
-        ]
-    )
+    if fuente == "admin":
+        modulos = ["admin"]
+        permitir_diferencia = False
+    else:
+        modulos = formulario.cleaned_data["modulos"]
+        permitir_diferencia = formulario.cleaned_data["permitir_diferencia_publicos"]
 
     try:
 
@@ -200,7 +204,8 @@ def iniciar(request):
 
             token=token,
 
-            permitir_diferencia=permitir_diferencia
+            permitir_diferencia=permitir_diferencia,
+            modulos=modulos
 
         )
 
@@ -312,6 +317,8 @@ def estado(request, codigo):
 
         "total_procesados": registro.total_procesados,
 
+        "modulos": registro.modulos,
+        "resultados": registro.resultados,
         "finalizado": registro.estado != "EN_CURSO",
 
     })

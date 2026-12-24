@@ -174,524 +174,253 @@ Sincronización SITPRECO | Plataforma BI
     font-size: 13px;
 }
 
+
+.sync-formularios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 20px;
+}
+.sync-formularios .sync-tarjeta { min-width: 0; }
+.sync-opciones { margin: 15px 0; font-size: 13px; }
+.sync-opciones label { display: flex; gap: 8px; align-items: baseline; margin: 8px 0; }
+.sync-opciones input { flex-shrink: 0; }
+.sync-modulo { padding: 12px 0; border-bottom: 1px solid #e4e4e4; }
+.sync-modulo:last-child { border-bottom: 0; }
+.sync-modulo p { margin: 6px 0; }
+.sync-fecha { display:block; margin-top:8px; font-size:12px; color:#555; }
+.sync-PENDIENTE { color:#666; background:#eee; }
 </style>
 
 
-<h2>SINCRONIZACIÓN SITPRECO</h2>
-
-<p>
-    Actualización del directorio institucional de
-    funcionarios públicos y financieros.
-</p>
-
+<h2>CENTRO DE SINCRONIZACIÓN SITPRECO</h2>
+<p>Actualice los datos de la Plataforma BI utilizando el token de acceso de cada sistema.</p>
 
 <div class="sync-contenedor">
-
-    <div class="sync-aviso">
-
-        <strong>Última sincronización desde la plataforma:</strong>
-
-        {% if ultima %}
-
-            {{ ultima.fecha_fin|date:"d/m/Y H:i:s" }}
-
-        {% else %}
-
-            Todavía no existen sincronizaciones
-            web finalizadas correctamente.
-
-        {% endif %}
-
-    </div>
-
-
-    <!-- INDICADORES -->
-
     <div class="sync-indicadores">
-
         <div class="sync-indicador">
-
-            <span class="sync-numero">
-
-                {% if ultima %}
-                    {{ ultima.publicos_recibidos }}
-                {% else %}
-                    —
-                {% endif %}
-
+            <span class="sync-etiqueta">Funcionarios públicos y financieros</span>
+            <strong class="sync-numero">
+                {% if ultima_funcionarios %}
+                    {{ ultima_funcionarios.publicos_recibidos|add:ultima_funcionarios.financieros_recibidos }}
+                {% else %}—{% endif %}
+            </strong>
+            <span class="sync-fecha">
+                {% if ultima_funcionarios %}
+                    Última ejecución confirmada: {{ ultima_funcionarios.fecha_fin|date:"d/m/Y H:i:s" }}
+                {% else %}Sin cargas web confirmadas{% endif %}
             </span>
-
-            <span class="sync-etiqueta">
-                Funcionarios no financieros
-            </span>
-
         </div>
-
         <div class="sync-indicador">
-
-            <span class="sync-numero">
-
-                {% if ultima %}
-                    {{ ultima.financieros_recibidos }}
-                {% else %}
-                    —
-                {% endif %}
-
+            <span class="sync-etiqueta">Denuncias SITPRECO</span>
+            <strong class="sync-numero">
+                {% if ultima_denuncias %}{{ ultima_denuncias.resultados.denuncias.cantidad }}{% else %}—{% endif %}
+            </strong>
+            <span class="sync-fecha">
+                {% if ultima_denuncias %}
+                    Última ejecución confirmada: {{ ultima_denuncias.fecha_fin|date:"d/m/Y H:i:s" }}
+                {% else %}Sin cargas web confirmadas{% endif %}
             </span>
-
-            <span class="sync-etiqueta">
-                Funcionarios financieros
-            </span>
-
         </div>
-
         <div class="sync-indicador">
-
-            <span class="sync-numero">
-
-                {% if ultima %}
-                    {{ ultima.total_procesados }}
-                {% else %}
-                    —
-                {% endif %}
-
+            <span class="sync-etiqueta">Denuncias administrativas</span>
+            <strong class="sync-numero">
+                {% if ultima_admin %}{{ ultima_admin.resultados.admin.cantidad }}{% else %}—{% endif %}
+            </strong>
+            <span class="sync-fecha">
+                {% if ultima_admin %}
+                    Última ejecución confirmada: {{ ultima_admin.fecha_fin|date:"d/m/Y H:i:s" }}
+                {% else %}Sin cargas web confirmadas{% endif %}
             </span>
-
-            <span class="sync-etiqueta">
-                Total de registros procesados
-            </span>
-
         </div>
-
     </div>
-
 
     {% if activa %}
-
-    <!-- PROGRESO EN TIEMPO REAL -->
-
-    <section class="sync-tarjeta"
-             id="sync-activa"
+    <section class="sync-tarjeta" id="sync-activa"
              data-url="{% url 'sincronizacion:estado' activa.codigo %}">
-
-        <h3>
-
-            <span class="sync-spinner"></span>
-
-            Sincronización en curso
-
-        </h3>
-
-        <p id="sync-fase" aria-live="polite">
-            {{ activa.fase }}
-        </p>
-
+        <h3><span class="sync-spinner" aria-hidden="true"></span> Sincronización en curso</h3>
+        <p id="sync-fase" role="status" aria-live="polite">{{ activa.fase }}</p>
         <div class="sync-aviso">
-
-            Puede continuar utilizando otros módulos.
-            La sincronización no requiere mantener
-            abierta esta página.
-
+            Puede utilizar otros módulos mientras se realiza la sincronización.
+            No inicie otra carga desde PowerShell durante este proceso.
         </div>
 
-        <strong>Funcionarios públicos</strong>
+        {% for clave, resultado in activa.resultados.items %}
+        <div class="sync-modulo">
+            <strong>{{ resultado.nombre }}</strong>
+            <span id="estado-{{ clave }}" class="sync-estado sync-{{ resultado.estado }}">{{ resultado.estado }}</span>
+            <p id="mensaje-{{ clave }}">{{ resultado.mensaje }}{% if resultado.cantidad != None %} · {{ resultado.cantidad }} registros{% endif %}</p>
+        </div>
+        {% endfor %}
 
-        <progress id="progreso-publicos"
-                  class="sync-progreso"
-                  max="{{ activa.publicos_api|default:1 }}"
-                  value="{{ activa.publicos_recibidos }}">
-
-        </progress>
-
-        <p id="cantidad-publicos">
-
-            {{ activa.publicos_recibidos }}
-            de {{ activa.publicos_api }} registros
-
-        </p>
-
-        <strong>Funcionarios financieros</strong>
-
-        <progress id="progreso-financieros"
-                  class="sync-progreso"
-                  max="{{ activa.financieros_api|default:1 }}"
-                  value="{{ activa.financieros_recibidos }}">
-
-        </progress>
-
-        <p id="cantidad-financieros">
-
-            {{ activa.financieros_recibidos }}
-            de {{ activa.financieros_api }} registros
-
-        </p>
-
-        <p class="sync-codigo">
-
-            Código de seguimiento:
-            {{ activa.codigo }}
-
-        </p>
-
+        {% if 'funcionarios' in activa.modulos or not activa.modulos %}
+        <div class="sync-modulo">
+            <strong>Funcionarios públicos</strong>
+            <progress id="progreso-publicos" class="sync-progreso" max="{{ activa.publicos_api|default:1 }}" value="{{ activa.publicos_recibidos }}"></progress>
+            <p id="cantidad-publicos">{{ activa.publicos_recibidos }} de {{ activa.publicos_api }} registros</p>
+            <strong>Funcionarios financieros</strong>
+            <progress id="progreso-financieros" class="sync-progreso" max="{{ activa.financieros_api|default:1 }}" value="{{ activa.financieros_recibidos }}"></progress>
+            <p id="cantidad-financieros">{{ activa.financieros_recibidos }} de {{ activa.financieros_api }} registros</p>
+        </div>
+        {% endif %}
+        <p class="sync-codigo">Código de seguimiento: {{ activa.codigo }}</p>
     </section>
-
     {% else %}
+    <div class="sync-formularios">
+        <section class="sync-tarjeta">
+            <h3>SITPRECO Transparencia</h3>
+            <p>Un token para funcionarios y denuncias del sistema de Transparencia.</p>
+            <form method="post" action="{% url 'sincronizacion:iniciar' %}"
+                  autocomplete="off" class="formulario-sync">
+                {% csrf_token %}
+                <input type="hidden" name="fuente" value="transparencia">
+                {{ formulario.non_field_errors }}
+                <label for="{{ formulario.token.id_for_label }}"><strong>{{ formulario.token.label }}</strong></label>
+                {{ formulario.token }}
+                {{ formulario.token.errors }}
+                <fieldset class="sync-opciones" style="border:0;padding:0">
+                    <legend><strong>{{ formulario.modulos.label }}</strong></legend>
+                    {{ formulario.modulos }}
+                    {{ formulario.modulos.errors }}
+                </fieldset>
+                <div class="sync-opciones">
+                    <label>{{ formulario.permitir_diferencia_publicos }} {{ formulario.permitir_diferencia_publicos.label }}</label>
+                    {{ formulario.permitir_diferencia_publicos.errors }}
+                </div>
+                <div class="sync-aviso">La autorización de diferencia solo corresponde a la validación de funcionarios por relaciones de roles. Las demás validaciones se mantienen.</div>
+                <button class="sync-boton" type="submit">Sincronizar Transparencia</button>
+            </form>
+        </section>
 
-    <!-- FORMULARIO -->
-
-    <section class="sync-tarjeta">
-
-        <h3>Nueva sincronización</h3>
-
-        <p>
-            Introduzca un token vigente obtenido
-            desde el sistema SITPRECO.
-        </p>
-
-        <form method="post"
-              action="{% url 'sincronizacion:iniciar' %}"
-              id="formulario-sync"
-              autocomplete="off">
-
-            {% csrf_token %}
-
-            {{ formulario.non_field_errors }}
-
-            <label for="{{ formulario.token.id_for_label }}">
-
-                <strong>Bearer Token SITPRECO</strong>
-
-            </label>
-
-            {{ formulario.token }}
-
-            {{ formulario.token.errors }}
-
-            <div>
-
-                <label>
-
-                    {{ formulario.permitir_diferencia_publicos }}
-
-                    {{ formulario.permitir_diferencia_publicos.label }}
-
-                </label>
-
-                {{ formulario.permitir_diferencia_publicos.errors }}
-
-            </div>
-
-            <div class="sync-aviso">
-
-                Esta autorización permite diferencias
-                del contador de funcionarios públicos
-                compatibles con las relaciones de roles,
-                con un desfase residual máximo de un registro.
-                Las demás validaciones permanecen activas.
-
-            </div>
-
-            <button type="submit"
-                    id="boton-sync"
-                    class="sync-boton">
-
-                Iniciar sincronización
-
-            </button>
-
-        </form>
-
-    </section>
-
+        <section class="sync-tarjeta">
+            <h3>SITPRECO Administración</h3>
+            <p>Actualización de denuncias administrativas, entidades, departamentos, detalles, participantes, actos y presuntos hechos.</p>
+            <form method="post" action="{% url 'sincronizacion:iniciar' %}"
+                  autocomplete="off" class="formulario-sync">
+                {% csrf_token %}
+                <input type="hidden" name="fuente" value="admin">
+                {{ formulario_admin.non_field_errors }}
+                <label for="{{ formulario_admin.token.id_for_label }}"><strong>{{ formulario_admin.token.label }}</strong></label>
+                {{ formulario_admin.token }}
+                {{ formulario_admin.token.errors }}
+                <div class="sync-aviso">
+                    La conciliación de relaciones ausentes requiere revisión y autorización aparte; no se ejecutará automáticamente desde este formulario.
+                </div>
+                <button class="sync-boton" type="submit">Sincronizar Administración</button>
+            </form>
+        </section>
+    </div>
     {% endif %}
 
-
-    <!-- HISTORIAL -->
-
     <section class="sync-tarjeta">
-
         <h3>Historial de sincronizaciones</h3>
-
         <div class="sync-tabla-contenedor">
-
             <table class="sync-tabla">
-
                 <thead>
-
-                    <tr>
-
-                        <th>Fecha y hora</th>
-
-                        <th>Responsable</th>
-
-                        <th>Públicos</th>
-
-                        <th>Financieros</th>
-
-                        <th>Total</th>
-
-                        <th>Duración</th>
-
-                        <th>Estado</th>
-
-                        <th>Resultado</th>
-
-                    </tr>
-
+                    <tr><th>Fecha y hora</th><th>Responsable</th><th>Módulo y resultado</th><th>Duración</th><th>Estado general</th><th>Resultado general</th></tr>
                 </thead>
-
                 <tbody>
-
                     {% for registro in historial %}
-
                     <tr>
-
+                        <td>{{ registro.fecha_inicio|date:"d/m/Y H:i:s" }}<div class="sync-codigo">{{ registro.codigo }}</div></td>
+                        <td>{% if registro.solicitado_por %}{{ registro.solicitado_por.get_full_name|default:registro.solicitado_por.username }}{% else %}Usuario no disponible{% endif %}</td>
                         <td>
-
-                            {{ registro.fecha_inicio|date:"d/m/Y H:i:s" }}
-
-                            <div class="sync-codigo">
-
-                                {{ registro.codigo }}
-
-                            </div>
-
-                        </td>
-
-                        <td>
-
-                            {% if registro.solicitado_por %}
-
-                                {{ registro.solicitado_por.get_full_name|default:registro.solicitado_por.username }}
-
-                            {% else %}
-
-                                Usuario no disponible
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-                            {{ registro.publicos_recibidos }}
-                        </td>
-
-                        <td>
-                            {{ registro.financieros_recibidos }}
-                        </td>
-
-                        <td>
-                            {{ registro.total_procesados }}
-                        </td>
-
-                        <td>
-
-                            {% if registro.fecha_fin %}
-
-                                {{ registro.duracion_segundos }} s
-
-                            {% else %}
-
-                                —
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-
-                            <span class="sync-estado sync-{{ registro.estado }}">
-
-                                {{ registro.get_estado_display }}
-
-                            </span>
-
-                        </td>
-
-                        <td>
-
-                            {{ registro.mensaje|default:registro.fase }}
-
-                            {% if registro.diferencia_autorizada %}
-
-                                <div class="sync-codigo">
-
-                                    Diferencia del contador autorizada.
-
+                            {% for clave, resultado in registro.resultados.items %}
+                                <div class="sync-modulo">
+                                    <strong>{{ resultado.nombre }}</strong>
+                                    <span class="sync-estado sync-{{ resultado.estado }}">{{ resultado.estado }}</span>
+                                    {% if resultado.cantidad != None %}
+                                        <p>{{ resultado.cantidad }} registros</p>
+                                    {% endif %}
+                                    <p>{{ resultado.mensaje }}</p>
+                                    {% if clave == "funcionarios" %}
+                                        <p>Públicos: {{ registro.publicos_recibidos }} · Financieros: {{ registro.financieros_recibidos }}</p>
+                                    {% endif %}
                                 </div>
-
+                            {% empty %}
+                                {% if not registro.modulos %}
+                                    <strong>Funcionarios</strong>
+                                    <p>Públicos: {{ registro.publicos_recibidos }} · Financieros: {{ registro.financieros_recibidos }}</p>
+                                    <p>Total procesado: {{ registro.total_procesados }}</p>
+                                {% else %}Sin resultados por módulo{% endif %}
+                            {% endfor %}
+                        </td>
+                        <td>{% if registro.fecha_fin %}{{ registro.duracion_segundos }} s{% else %}—{% endif %}</td>
+                        <td><span class="sync-estado sync-{{ registro.estado }}">{{ registro.get_estado_display }}</span></td>
+                        <td>
+                            {{ registro.mensaje|default:registro.fase }}
+                            {% if registro.diferencia_autorizada %}
+                                <div class="sync-codigo">Diferencia del contador autorizada.</div>
                             {% endif %}
-
                         </td>
-
                     </tr>
-
                     {% empty %}
-
-                    <tr>
-
-                        <td colspan="8">
-
-                            No existen sincronizaciones registradas.
-
-                        </td>
-
-                    </tr>
-
+                    <tr><td colspan="6">No existen sincronizaciones registradas.</td></tr>
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
-
     </section>
-
 </div>
 
-
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
-
-    const formulario = document.getElementById(
-        "formulario-sync"
-    );
-
-    const boton = document.getElementById(
-        "boton-sync"
-    );
-
-    if (formulario && boton) {
-
-        formulario.addEventListener("submit", function () {
-
-            boton.disabled = true;
-
-            boton.textContent = "Iniciando sincronización...";
-
+    let enviando = false;
+    document.querySelectorAll(".formulario-sync").forEach(function(formulario) {
+        formulario.addEventListener("submit", function(evento) {
+            if (enviando) { evento.preventDefault(); return; }
+            enviando = true;
+            document.querySelectorAll(".formulario-sync button").forEach(function(boton) {
+                boton.disabled = true;
+            });
+            formulario.querySelector("button").textContent = "Iniciando sincronización...";
         });
+    });
 
-    }
-
-    const activa = document.getElementById(
-        "sync-activa"
-    );
-
-    if (!activa) {
-
-        return;
-
-    }
-
+    const activa = document.getElementById("sync-activa");
+    if (!activa) return;
     const url = activa.dataset.url;
 
-
     function actualizarBarra(tipo, recibidos, total) {
-
-        const barra = document.getElementById(
-            "progreso-" + tipo
-        );
-
+        const barra = document.getElementById("progreso-" + tipo);
+        if (!barra) return;
         barra.max = total || 1;
-
         barra.value = recibidos || 0;
-
-        document.getElementById(
-            "cantidad-" + tipo
-
-        ).textContent =
-
-            Number(recibidos).toLocaleString("es-BO")
-
-            + " de "
-
-            + Number(total).toLocaleString("es-BO")
-
-            + " registros";
-
+        document.getElementById("cantidad-" + tipo).textContent =
+            Number(recibidos || 0).toLocaleString("es-BO") + " de " +
+            Number(total || 0).toLocaleString("es-BO") + " registros";
     }
-
 
     async function consultarEstado() {
-
         try {
-
             const respuesta = await fetch(url, {
-
-                method: "GET",
-
-                credentials: "same-origin",
-
-                cache: "no-store",
-
-                headers: {
-
-                    "Accept": "application/json"
-
-                }
-
+                method: "GET", credentials: "same-origin", cache: "no-store",
+                headers: {"Accept": "application/json"}
             });
-
-            if (!respuesta.ok) {
-
-                throw new Error("Consulta no disponible");
-
-            }
-
+            if (!respuesta.ok) throw new Error("Consulta no disponible");
             const datos = await respuesta.json();
-
-            document.getElementById(
-                "sync-fase"
-            ).textContent = datos.fase;
-
-            actualizarBarra(
-
-                "publicos",
-
-                datos.publicos_recibidos,
-
-                datos.publicos_api
-
-            );
-
-            actualizarBarra(
-
-                "financieros",
-
-                datos.financieros_recibidos,
-
-                datos.financieros_api
-
-            );
-
-            if (datos.finalizado) {
-
-                window.location.reload();
-
-                return;
-
-            }
-
-        } catch (error) {
-
-            document.getElementById(
-                "sync-fase"
-            ).textContent =
-
-                "Consultando nuevamente el estado...";
-
+            document.getElementById("sync-fase").textContent = datos.fase;
+            actualizarBarra("publicos", datos.publicos_recibidos, datos.publicos_api);
+            actualizarBarra("financieros", datos.financieros_recibidos, datos.financieros_api);
+            Object.entries(datos.resultados || {}).forEach(function([clave, resultado]) {
+                const estado = document.getElementById("estado-" + clave);
+                const mensaje = document.getElementById("mensaje-" + clave);
+                if (estado) {
+                    estado.textContent = resultado.estado;
+                    estado.className = "sync-estado sync-" + resultado.estado;
+                }
+                if (mensaje) {
+                    mensaje.textContent = resultado.mensaje +
+                        (resultado.cantidad == null ? "" : " · " +
+                          Number(resultado.cantidad).toLocaleString("es-BO") + " registros");
+                }
+            });
+            if (datos.finalizado) { window.location.reload(); return; }
+        } catch (_) {
+            document.getElementById("sync-fase").textContent = "Consultando nuevamente el estado...";
         }
-
         setTimeout(consultarEstado, 2000);
-
     }
-
     consultarEstado();
-
 });
-
 </script>
-
 {% endblock %}

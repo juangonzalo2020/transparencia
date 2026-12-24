@@ -18,6 +18,25 @@ from .models import SincronizacionSITPRECO
 
 logger = logging.getLogger(__name__)
 
+MODULOS = {
+    "funcionarios": "Funcionarios y catálogo de entidades",
+    "denuncias": "Denuncias SITPRECO",
+    "admin": "Gestión Administrativa de Denuncias",
+}
+
+
+def preparar_resultados(modulos):
+    return {
+        modulo: {
+            "nombre": MODULOS[modulo],
+            "estado": "PENDIENTE",
+            "cantidad": None,
+            "mensaje": "En espera",
+        }
+        for modulo in modulos
+    }
+
+
 BASE_DIR = Path(settings.BASE_DIR)
 
 
@@ -110,6 +129,8 @@ def actualizar(codigo, **campos):
                     "operacion": "SINCRONIZACION_SITPRECO",
 
                     "estado": registro.estado,
+                    "modulos": registro.modulos,
+                    "resultados": registro.resultados,
 
                     "cantidad_registros": (
                         registro.total_procesados
@@ -140,8 +161,21 @@ def actualizar(codigo, **campos):
 def iniciar_sincronizacion(
     request,
     token,
-    permitir_diferencia=False
+    permitir_diferencia=False,
+    modulos=None,
 ):
+    modulos = ["funcionarios"] if modulos is None else list(modulos)
+    if (
+        not modulos
+        or any(m not in MODULOS for m in modulos)
+        or len(set(modulos)) != len(modulos)
+        or ("admin" in modulos and modulos != ["admin"])
+        or (permitir_diferencia and "funcionarios" not in modulos)
+    ):
+        raise ErrorInicioSincronizacion("Selección de módulos incorrecta.")
+
+    modulos = [m for m in MODULOS if m in modulos]
+
 
     # ======================================
     # CREAR REGISTRO Y AUDITORIA OBLIGATORIA
@@ -155,7 +189,9 @@ def iniciar_sincronizacion(
 
             estado=SincronizacionSITPRECO.Estado.EN_CURSO,
 
-            fase="Preparando sincronización"
+            fase="Preparando sincronización",
+            modulos=modulos,
+            resultados=preparar_resultados(modulos)
 
         )
 
@@ -179,7 +215,7 @@ def iniciar_sincronizacion(
             ),
 
             detalles={
-
+                "modulos": modulos,
                 "operacion": (
 
                     "SINCRONIZACION_SITPRECO_CON_DIFERENCIA"
@@ -208,7 +244,7 @@ def iniciar_sincronizacion(
 
         str(BASE_DIR / "manage.py"),
 
-        "ejecutar_sitpreco",
+        "ejecutar_centro_sitpreco",
 
         str(registro.codigo),
 
